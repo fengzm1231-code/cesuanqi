@@ -118,6 +118,16 @@ details .body{padding-bottom:2px}
 .btn.pri{background:var(--p);border-color:var(--p);color:#fff}
 .btn:active{transform:scale(.985)}
 .btn.gh{color:var(--sub);font-weight:500;flex:0 0 33%}
+/* 台账经验值带入：轻强调按钮 */
+.btn.exp{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;height:46px;border-radius:11px;
+  border:1px solid #b9d5c6;background:linear-gradient(180deg,#f6faf7,#edf6f0);
+  color:var(--p);font-size:14px;font-weight:600;letter-spacing:.6px;
+}
+.btn.exp svg{flex:0 0 auto;opacity:.85}
+.btn.exp:active{transform:scale(.985);background:#e5f1ea}
+.hint.exp-hint{font-size:12px;line-height:1.65;color:var(--sub);margin:0 0 10px;padding-left:9px;border-left:2px solid var(--p-soft)}
 
 /* 底部结果条 */
 .dock{
@@ -411,6 +421,7 @@ details .body{padding-bottom:2px}
 .rv .k{color:var(--sub)}
 .rv .v{font-weight:600;font-variant-numeric:tabular-nums;color:var(--p)}
 .rv .v.bad{color:var(--dang)}
+#revOut .rv .v{flex:1;text-align:right}
 
 .toast{
   position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);
@@ -441,22 +452,7 @@ details .body{padding-bottom:2px}
 .covbar.warn i{background:var(--dang)}
 .covbar.over i{background:var(--warn)}
 
-/* 资金池 */
-.pl-inv{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line2)}
-.pl-inv:last-child{border-bottom:0}
-.pl-inv .nm{font-size:14px;font-weight:600;color:var(--ink)}
-.pl-inv .mt{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.5}
-.pl-inv .rt{text-align:right;flex:0 1 44%;min-width:118px}
-.pl-inv .rt b{display:block;font-size:14px;font-variant-numeric:tabular-nums;color:var(--p)}
-.pl-inv .rt i{font-style:normal;font-size:11px;color:var(--muted)}
-.pl-tag{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:5px;background:var(--p-soft);color:var(--p);margin-left:5px;vertical-align:1px}
-.pl-tag.off{background:#f0f0ee;color:var(--muted)}
-.pl-tag.warn{background:#fdf3e3;color:var(--warn)}
-.pl-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;justify-content:flex-end}
-.pl-note{font-size:11.5px;line-height:1.65;color:var(--sub);background:#fafbf8;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;margin-top:10px}
-.pl-note b{color:var(--ink)}
-.pl-note.d{background:#fdeeea;border-color:#f5d6d0;color:#8c2a22}
-.pl-note.d b{color:#8c2a22}
+
 /* 运距 · 路线对比 */
 .rt-plan{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
   text-align:left;background:#fafbf8;border:1px solid var(--line);border-radius:9px;padding:9px 11px;
@@ -488,11 +484,10 @@ details .body{padding-bottom:2px}
     <div class="brand">木片台账<em>鹏淼国贸林业部专用</em></div>
   </div>
   <div class="tabs">
-    <button data-nav="calc" class="on">测算</button>
+    <button data-nav="calc" class="on">算一车</button>
     <button data-nav="turn">周转</button>
     <button data-nav="ledger">台账</button>
     <button data-nav="sum">汇总</button>
-    <button data-nav="pool">资金池</button>
     <button data-nav="set">设置</button>
   </div>
 </header>
@@ -703,18 +698,18 @@ details .body{padding-bottom:2px}
           <input type="text" id="fMill" inputmode="decimal" placeholder="6" readonly></label>
       </div>
       <div class="hint" id="fTHint">一轮 = 上游 + 在途 + 账期 + 回款</div>
-      <div class="hint">账期指「到厂 → 收齐尾款」的天数，<b>自动 = 化验 + 付尾款 + 回款在途</b>，不用手填。一轮周期再往前加在途。预付款按 湿吨 × 50% × 当日厂价 估算。同样 30 万元：14 点前出磅、当天到账约撑 13.9 车/天；14 点后出磅、次日到账只剩 7.2 车——14 点这道分界线，就是全流程最敏感的一环。</div>
+      <div class="hint">账期指「到厂 → 收齐尾款」的天数，<b>自动 = 化验 + 付尾款 + 回款在途</b>，不用手填。一轮周期再往前加在途。预付款按 <b>磅单湿吨 × 50% × 当日厂价 × 80%</b> 估，尾款等检测结果。同样 30 万元：14 点前出磅、当天到账约撑 13.9 车/天；14 点后出磅、次日到账只剩 7.2 车——14 点这道分界线，就是全流程最敏感的一环。</div>
     </div>
 
     <div class="card" id="cardRoute">
       <div class="card-h"><b>跑多远 · 路怎么走</b><span id="rtBadge">未测算</span></div>
       <div class="hint" style="margin:0 0 10px">装货地到纸厂的实际里程，过路费按 6 轴货车的高速费率算，路线在地图上逐段看。</div>
 
-      <div class="flab">起点 <i>市 / 县 选，镇 选或手填</i></div>
+      <div class="flab">起点 <i>市 / 县 / 镇 依次选</i></div>
       <div class="g3">
         <label class="f"><select id="rtCity"><option value="">市</option></select></label>
         <label class="f"><select id="rtCounty"><option value="">县</option></select></label>
-        <label class="f"><input type="text" id="rtTown" list="rtTownDL" placeholder="镇 / 乡" autocomplete="off"><datalist id="rtTownDL"></datalist></label>
+        <label class="f"><select id="rtTown"><option value="">镇 / 乡</option></select></label>
       </div>
       <label class="f" style="margin-top:9px"><span>详细地点 <i>厂名 / 村名，越具体越准</i></span>
         <input type="text" id="rtFromDetail" placeholder="如 六景镇 XX木业" autocomplete="off"></label>
@@ -769,13 +764,17 @@ details .body{padding-bottom:2px}
         <div class="body">
           <label class="f"><span>Web 服务 Key</span>
             <input type="text" id="rtKey" placeholder="粘贴高德 Web服务 类型 Key"></label>
-          <div class="hint">在高德开放平台注册个人开发者，创建 Key 时服务平台选 <b>Web服务</b>（不是 Web端 JS API），免费配额 5000 次/日。<br>三种给法，任选其一：① 直接粘在这里（只存本机，不上传）；② 用 <b>地址?k=你的Key</b> 打开一次，页面存好后会自动抹掉地址；③ 写在源码顶部 <b>RT_CFG.amapKey</b>——这样发布出去别人打开即用，但公开仓库等于公开 Key，只建议放私有仓库。<br>填了 Key，镇一级有下拉、里程耗时过路费在途全自动；不填也能用，只是都得手填。</div>
+          <div class="hint">在高德开放平台注册个人开发者，创建 Key 时服务平台选 <b>Web服务</b>（不是 Web端 JS API），免费配额 5000 次/日。<br>三种给法，任选其一：① 直接粘在这里（只存本机，不上传）；② 用 <b>地址?k=你的Key</b> 打开一次，页面存好后会自动抹掉地址；③ 写在源码顶部 <b>RT_CFG.amapKey</b>——这样发布出去别人打开即用，但公开仓库等于公开 Key，只建议放私有仓库。<br>填了 Key，镇一级才有下拉候选，里程耗时过路费在途全自动；不填也能算，但镇选不了，里程等要手填。</div>
         </div>
       </details>
     </div>
 
     <div class="card">
-      <div class="card-h"><b>单车口径</b><span>默认跟随测算</span></div>
+      <div class="card-h"><b>单车口径</b><span>默认跟随算一车</span></div>
+      <div class="btns" style="margin-bottom:9px">
+        <button class="btn exp" id="btnExpFromLedger" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>从台账带入经验值</button>
+      </div>
+      <div class="hint exp-hint" id="expHint">按近 90 天台账的实际均值，一键带入这里和算一车页；都是估算参考，不改台账。</div>
       <div class="g2">
         <label class="f"><span>单车净利 <i>元</i></span>
           <input type="text" id="fNet" inputmode="decimal" placeholder="自动"></label>
@@ -879,129 +878,10 @@ details .body{padding-bottom:2px}
     </div>
   </section>
 
-  <!-- ================= 资金池 ================= -->
-  <section data-page="pool" style="display:none">
-
-    <div class="sum" id="plSumCard">
-      <div class="t" id="plNavT">每份净值</div>
-      <div class="v" id="plNav">—</div>
-      <div class="r">
-        <div>在册份数<b id="plShares">—</b></div>
-        <div>池子本金<b id="plCap">—</b></div>
-        <div>累计留存<b id="plKeep">—</b></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-h"><b>出资人</b><span id="plInvN">0 人</span></div>
-      <div id="plInvList"><div class="hint" style="margin:0">还没有出资人。点下面「新增出资人」登记第一份。</div></div>
-      <div class="btns" style="margin-top:12px">
-        <button class="btn pri" id="btnPoolAdd">新增出资人</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-h"><b>月度结算</b><span>按月分</span></div>
-      <div class="g2">
-        <label class="f"><span>结算月份</span>
-          <select id="plMonth"></select></label>
-        <div class="f"><span>操作</span>
-          <button class="mini" id="btnPoolPrev" style="height:46px">重算这个月</button></div>
-      </div>
-      <div id="plPrev"><div class="hint" style="margin:0">选月份后点「重算这个月」，看这个月能分多少。</div></div>
-      <div class="btns" style="margin-top:12px">
-        <button class="btn pri" id="btnPoolGen">生成分配表</button>
-      </div>
-      <div class="hint">生成时会把这一个月的净利、补亏、应分、代扣税款（含税目与税率）、每人到手金额全部存成快照。之后台账再改也不动这份已生成的月报。</div>
-    </div>
-
-    <div class="card">
-      <div class="card-h"><b>分配记录</b><span id="plHistN">0 期</span></div>
-      <div id="plHist"><div class="hint" style="margin:0">还没有生成过分配表。</div></div>
-    </div>
-
-    <div class="card">
-      <div class="card-h"><b>每人投入与分红</b><span id="plDetailN">—</span></div>
-      <div id="plDetail"><div class="hint" style="margin:0">还没有出资人。</div></div>
-      <div class="hint">每笔认购按到账日记日期和金额；每月分红列出已生成分配表的到手金额（未生成的不计）。点「明细」看这个人的完整对账单，退出的人也保留历史。</div>
-    </div>
-
-    <div class="card">
-      <div class="card-h"><b>退出窗口</b><span id="plWinT">—</span></div>
-      <div id="plWin"><div class="hint" style="margin:0">—</div></div>
-      <div id="plExitList"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-h"><b>池子参数</b><span>改完点保存</span></div>
-      <div class="g2">
-        <label class="f"><span>每份金额 <i>元</i></span>
-          <input type="text" id="pUnit" inputmode="decimal" placeholder="5000"></label>
-        <label class="f"><span>目标份数 <i>份</i></span>
-          <input type="text" id="pTarget" inputmode="numeric" placeholder="60"></label>
-      </div>
-      <div class="g2">
-        <label class="f"><span>出资人分成 <i>% 含税</i></span>
-          <input type="text" id="pInvPct" inputmode="decimal" placeholder="6"></label>
-        <label class="f"><span>代扣税率 <i>% · 可手填</i></span>
-          <input type="text" id="pTaxPct" inputmode="decimal" placeholder="20"></label>
-      </div>
-      <div class="flab">代扣税目 <i>选一种，税率跟着带出、也能手改</i></div>
-      <div class="fs" id="pTaxModeChips">
-        <button data-ptm="personal">个税 · 默认 20%</button>
-        <button data-ptm="business">经营所得 · 默认 5%</button>
-      </div>
-      <div class="g2">
-        <label class="f"><span>风险准备金 <i>% 净利 · 填 0</i></span>
-          <input type="text" id="pResPct" inputmode="decimal" placeholder="0"></label>
-        <label class="f"><span>人工 <i>元/月</i></span>
-          <input type="text" id="pLabor" inputmode="decimal" placeholder="18000"></label>
-      </div>
-      <div class="g2">
-        <label class="f"><span>办公 <i>元/月</i></span>
-          <input type="text" id="pOffice" inputmode="decimal" placeholder="3000"></label>
-        <label class="f"><span>差旅 <i>元/月</i></span>
-          <input type="text" id="pTravel" inputmode="decimal" placeholder="4000"></label>
-      </div>
-      <div class="g2">
-        <label class="f"><span>锁定期 <i>月</i></span>
-          <input type="text" id="pLock" inputmode="numeric" placeholder="6"></label>
-        <label class="f"><span>退出窗口月 <i>逗号分隔</i></span>
-          <input type="text" id="pExitMon" inputmode="numeric" placeholder="3,6,9,12"></label>
-      </div>
-      <div class="g2">
-        <label class="f"><span>提前申请 <i>天</i></span>
-          <input type="text" id="pNotice" inputmode="numeric" placeholder="30"></label>
-        <label class="f"><span>单次退出上限 <i>% 份数</i></span>
-          <input type="text" id="pExitCap" inputmode="decimal" placeholder="20"></label>
-      </div>
-      <label class="f" style="margin-top:10px"><span>经营方 <i>签约主体</i></span>
-        <input type="text" id="pOperator" placeholder="鹏淼国贸林业部"></label>
-      <div class="hint">6% 是含税口径：按「个税 20%」到手约 4.8%，按「经营所得 5%」约 5.7%，以实际认定税目为准，签约前到主管税务所确认。人工 / 办公 / 差旅按月自行填入，从经营方留存中支付，不进出资人的分红基数。本方案不设准备金，填 0。</div>
-      <div class="btns" style="margin-top:12px">
-        <button class="btn pri" id="btnPoolSaveP">保存参数</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-h"><b>导出与文书</b><span>发给出资人</span></div>
-      <div class="btns">
-        <button class="btn" id="btnPoolCsv">导出分配表 CSV</button>
-        <button class="btn" id="btnPoolLedger">导出出资台账 CSV</button>
-      </div>
-      <div class="btns" style="margin-top:10px">
-        <button class="btn" id="btnPoolPersonCsv">导出投入与分红明细 CSV</button>
-        <button class="btn" id="btnPoolSub">生成份额认购确认书</button>
-      </div>
-      <div class="hint">确认书里写明「共担风险、不保本、不是借贷」——这三句是这份文件最重要的话，别删。</div>
-    </div>
-
-  </section>
-
   <!-- ================= 设置 ================= -->
   <section data-page="set" style="display:none">
     <div class="card">
-      <div class="card-h"><b>默认价</b><span>保存后同步到测算页</span></div>
+      <div class="card-h"><b>默认价</b><span>保存后同步到算一车页</span></div>
       <div class="g2">
         <label class="f"><span>采购价 <i>元/湿吨</i></span><input type="text" inputmode="decimal" id="sPw" placeholder="0"></label>
         <label class="f"><span>纸厂价 <i>元/绝干吨</i></span><input type="text" inputmode="decimal" id="sPd" placeholder="0"></label>
@@ -1153,7 +1033,8 @@ details .body{padding-bottom:2px}
 function num(v){ const n = parseFloat(v); return isFinite(n) ? n : 0; }
 
 function compute(inp, P, mOv){
-  const M = (mOv !== undefined) ? mOv : num(inp.m)/100;
+  /* 含水率钳到 1%~95%，与 fundCalc 同一口径；否则 0% / 96% 会让两页结果打架 */
+  const M = Math.min(0.95, Math.max(0.01, (mOv !== undefined) ? mOv : num(inp.m)/100));
   const M0 = num(P.m0) > 0 ? num(P.m0)/100 : M;
   const wIn = num(inp.wIn), wOut = num(inp.wOut), imp = num(inp.impurity);
   const mode = String(inp.mode);
@@ -1268,57 +1149,39 @@ function compute(inp, P, mOv){
   };
 }
 
-function mStar(inp, P){
-  if(num(inp.wIn) <= 0 || (String(inp.mode)==='3' ? num(inp.pd3) : num(inp.pd)) <= 0) return null;
-  const f = m => compute(inp, P, m).net;
-  if(f(0.02) <= 0) return null;
-  if(f(0.72) > 0) return null;
-  let lo = 0.02, hi = 0.72;
-  for(let i=0;i<50;i++){
-    const mid = (lo+hi)/2;
-    if(f(mid) > 0) lo = mid; else hi = mid;
-  }
-  return (lo+hi)/2*100;
-}
-
-function logStar(inp, P){
-  if(String(inp.mode) !== '3' || num(inp.wIn) <= 0 || num(inp.pd3) <= 0) return null;
-  const f = p => { const c = Object.assign({}, inp, {plog:p}); return compute(c, P).net; };
-  if(f(0) <= 0) return null;
-  let lo = 0, hi = 2000;
-  if(f(hi) > 0) return null;
-  for(let i=0;i<50;i++){
-    const mid = (lo+hi)/2;
-    if(f(mid) > 0) lo = mid; else hi = mid;
-  }
-  return (lo+hi)/2;
-}
 // ==ENGINE-END==
 
 /* ================= 手机版应用层 ================= */
 const $ = id => document.getElementById(id);
 const K = {
   P:'wp_m_params_v1', R:'wp_m_records_v1', B:'wp_m_lastbackup',
-  S:'wp_m_snapshot_v1', H:'wp_m_bkbar_hide', POOL:'wp_m_pool_v1',
+  S:'wp_m_snapshot_v1', H:'wp_m_bkbar_hide',
   AK:'wp_m_amap_key'
 };
 /* 构建号：手机端怀疑「没更新」时，先看设置页最下面的版本号对不对得上。
    每次改完这页记得改这个时间，再同步到 发布到GitHub/mobile.html。 */
-const APP_BUILD = '2026-11-28 13:40';
+const APP_BUILD = '2026-11-29 01:32';
 
 /* 存储层：现在落在 localStorage。将来要换 IndexedDB 时只改 ST 的 get/set/del，
    业务代码和计算内核都不用动。set 失败（多为配额满）返回 false 并提示归档。 */
 const ST = {
   backend:'localStorage',
-  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ _storageBad = true; return null; } },
   set(k, v){ try{ localStorage.setItem(k, v); return true; }catch(e){ quotaWarn(); return false; } },
   del(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
 let _quotaWarned = false;
+let _storageBad = false;   // localStorage 被禁用 / 隐私模式
+let _loadFallback = '';    // 读取失败而被回退默认值的数据键
 function quotaWarn(){
   if(_quotaWarned) return;
   _quotaWarned = true;
-  if(typeof toast === 'function') toast('本机存储快满了，建议先按年归档');
+  if(typeof toast === 'function') toast('本机存储不可用或已满（隐私模式？），建议先导出备份');
+}
+function fallbackText(){
+  if(_storageBad) return '本机存储不可用（可能是隐私模式），本次改动不会保存。';
+  if(_loadFallback) return '本机数据读取失败（' + _loadFallback + '），已回退默认值；可到设置 → 数据与备份 → 回到上一份快照恢复。';
+  return '';
 }
 
 const DEF = {
@@ -1343,6 +1206,16 @@ const DEF = {
     moistOv:'',     // 含水率手工覆盖（%），'' = 自动
     netOv:'',       // 单车净利手工覆盖，'' = 自动
     costOv:'',      // 单车垫资手工覆盖，'' = 自动
+    expMoist:'',    // 从台账带入的含水率经验值（%），算一车页用
+    expImp:'',      // 从台账带入的扣杂经验值（吨），算一车页用
+    /* 预付款：过磅后按 磅单湿吨 × (1−扣水比例) × 当日厂价 × 预付比例 付 */
+    preMoist:50,    // 预付暂扣水分 %（固定按 50% 折，不等检测）
+    prePct:80,      // 预付按当日厂价的比例 %
+    /* 现金日历：今天真能发出几车 */
+    cashNow:0,      // 账面可用现金（元），0 = 按投入资金
+    safeCash:0,     // 安全垫（元），0 = 按 3 车垫资
+    capDayMax:0,    // 每天最多装几车（车源 / 场地），0 = 不限
+    millDayMax:0,   // 纸厂日收上限（车），0 = 不限
     /* 运距（13 米半挂口径，只留路线与车型，不再算车效成本） */
     route: {
       from:'', fromCity:'', fromCounty:'', fromTown:'', fromDetail:'',
@@ -1351,30 +1224,6 @@ const DEF = {
       axle:'6'        // 计费车型：高速按车（轴）型收费，6 轴 2.36 元/km
     }
   },
-  /* 外部资金池（合同型合作经营，不是借贷、不是股权） */
-  pool: {
-    ver:1,
-    unit:5000,          // 每份金额（元）
-    target:60,          // 目标份数
-    invPct:6,           // 投资人分成比例（可分配利润的 %，含税）
-    taxMode:'personal', // 代扣税目：personal 个税 / business 经营所得
-    taxPct:20,          // 当前生效代扣税率（%，可手填）
-    personalTaxPct:20,  // 个税默认税率（%）
-    businessTaxPct:5,   // 经营所得默认税率（% 核定口径，可手填）
-    reservePct:0,       // 风险准备金计提比例（本方案不设准备金）
-    reserveCapPct:20,   // 准备金累计上限（池子本金的 %）
-    laborMonth:18000,   // 人工（元/月，从经营方留存中支付）
-    officeMonth:3000,   // 办公（元/月）
-    travelMonth:4000,   // 差旅（元/月）
-    lockMonths:6,       // 锁定期（月）
-    exitMonths:'3,6,9,12', // 退出窗口月
-    noticeDays:30,      // 提前申请天数
-    exitCapPct:20,      // 单次退出上限（在册份数的 %）
-    reportDay:5,        // 月报日
-    payDay:10,          // 打款日
-    operator:'鹏淼国贸林业部',
-    startMonth:''       // 起算月，'' = 取最早认购日
-  }
 };
 
 function load(key, def){
@@ -1383,47 +1232,27 @@ function load(key, def){
     if(!raw) return JSON.parse(JSON.stringify(def));
     const v = JSON.parse(raw);
     return Array.isArray(def) ? (Array.isArray(v)?v:def) : Object.assign({}, def, v);
-  }catch(e){ return JSON.parse(JSON.stringify(def)); }
+  }catch(e){ _loadFallback = _loadFallback ? (_loadFallback + '、' + key) : key; return JSON.parse(JSON.stringify(def)); }
 }
 function save(key, v){
   return ST.set(key, JSON.stringify(v));
 }
 
 let P = load(K.P, DEF);
+/* 「资金变动·记一笔」已下线：把旧存档里残留的流水字段物理清掉 */
+if(P.fund && typeof P.fund === 'object' && Object.prototype.hasOwnProperty.call(P.fund, 'flows')){
+  delete P.fund.flows;
+  try{ save(K.P, P); }catch(e){}
+}
 let REC = load(K.R, []);
 
-/* ================= 资金池：数据层 ================= */
-const POOL_DEF = {ver:1, inv:[], dist:[], exits:[], seq:1};
-
-function poolP(){
-  const d = DEF.pool, v = (P.pool && typeof P.pool === 'object') ? P.pool : {};
-  const o = {};
-  Object.keys(d).forEach(k=>{ o[k] = (v[k] === undefined || v[k] === null) ? d[k] : v[k]; });
-  return o;
-}
-function poolSetP(o){ P.pool = o; save(K.P, P); }
-function poolLoad(){
-  try{
-    const raw = ST.get(K.POOL);
-    if(!raw) return JSON.parse(JSON.stringify(POOL_DEF));
-    const v = JSON.parse(raw) || {};
-    return {
-      ver: v.ver || 1,
-      inv: Array.isArray(v.inv) ? v.inv : [],
-      dist: Array.isArray(v.dist) ? v.dist : [],
-      exits: Array.isArray(v.exits) ? v.exits : [],
-      seq: Math.max(1, num(v.seq) || 1)
-    };
-  }catch(e){ return JSON.parse(JSON.stringify(POOL_DEF)); }
-}
-function poolSave(){ return ST.set(K.POOL, JSON.stringify(POOL)); }
-let POOL = poolLoad();
 let mode = '1';
 let _autoPd = null;      // 当前表单里「自动带出的挂牌价」快照，用来判断结算价是估还是实
 let filtMode = '';
 let grpBy = 'month';
 let _sheetId = null;
 let _revCtx = null;
+let _revAssume = {key:'', val:null};  // 反算的假设成交条件：填一项实际值，另两项重算
 
 /* ---- 小工具 ---- */
 function fmt(n, d){
@@ -1599,8 +1428,11 @@ function render(){
 
 /* ---- 反算：目标净利 → 价格上限 / 水分红线 ---- */
 function bisect(f, lo, hi){
-  if(!(f(lo) > 0)) return null;
-  if(!(f(hi) < 0)) return null;
+  const flo = f(lo), fhi = f(hi);
+  if(flo < 0 || fhi > 0) return null;
+  /* 边界恰好等于目标也算有解，不能因为严格不等号误报「达不到」 */
+  if(Math.abs(flo) < 1e-9) return lo;
+  if(Math.abs(fhi) < 1e-9) return hi;
   for(let i=0;i<60;i++){
     const mid = (lo+hi)/2;
     if(f(mid) > 0) lo = mid; else hi = mid;
@@ -1621,30 +1453,58 @@ function pdFor(inp, P, target){
 function mFor(inp, P, target){
   return bisect(m => compute(inp, P, m).net - target, 0.02, 0.78);
 }
+function revAssumeBase(inp){
+  const a = _revAssume;
+  if(!a || !a.key || a.val === null || !isFinite(a.val)) return inp;
+  if(a.key === 'buy')  return Object.assign({}, inp, {pw:a.val, plog:a.val});
+  if(a.key === 'sell') return Object.assign({}, inp, {pd:a.val, pd3:a.val});
+  if(a.key === 'm')    return Object.assign({}, inp, {m:a.val});
+  return inp;
+}
 function revUpdate(v){
   const box = $('revOut');
   if(!box || !_revCtx) return;
   const inp = _revCtx.inp, R = _revCtx.R;
   const tgt = num(v);
   const is3 = String(inp.mode) === '3';
-  const buy = is3 ? logFor(inp, P, tgt) : pwFor(inp, P, tgt);
-  const sell = pdFor(inp, P, tgt);
-  const mm = mFor(inp, P, tgt);
-  let h = '';
-  h += '<div class="rv"><span class="k">' + (is3 ? '最高原木价' : '最高采购价') + '</span><span class="v'
-    + (buy === null ? ' bad' : '') + '">'
-    + (buy === null ? '达不到' : '¥' + fmt(buy, 0) + (is3 ? ' /湿吨原木' : ' /湿吨')) + '</span></div>';
-  h += '<div class="rv"><span class="k">最低纸厂价</span><span class="v'
+  /* 三项上限各自假设「其余条件不变」，不是同时成立的一组解。
+     若填了实际成交条件，就把它当新基线，另两项在这个基线上重算。 */
+  const base = revAssumeBase(inp);
+  let buy  = is3 ? logFor(base, P, tgt) : pwFor(base, P, tgt);
+  let sell = pdFor(base, P, tgt);
+  let mm   = mFor(base, P, tgt);
+  /* 假设的那一项直接显示填入的实际值，避免「含水率上限」仍显示上限值造成误会 */
+  const av = _revAssume;
+  if(av.key && av.val !== null && isFinite(av.val)){
+    if(av.key === 'buy')  buy  = av.val;
+    if(av.key === 'sell') sell = av.val;
+    if(av.key === 'm')    mm   = av.val / 100;
+  }
+  let h = '<div class="hint" style="margin:2px 0 4px">三项各自按「其余条件不变」单独求解，<b>不能同时取到</b>。'
+    + '想看真实成交价的影响，在下面填一个实际值，另两项会重算。</div>';
+  const mark = k => (av.key === k && av.val !== null && isFinite(av.val)) ? ' <i style="font-style:normal;color:var(--muted);font-size:11px">实际</i>' : '';
+  h += '<div class="rv"><span class="k">' + (is3 ? '最高原木价' : '最高采购价') + mark('buy') + '</span><span class="v'
+    + (buy === null ? ' bad' : '') + '">' + (buy === null ? '达不到'
+    : '¥' + fmt(buy, 0) + (is3 ? ' /湿吨原木' : ' /湿吨')) + '</span></div>';
+  h += '<div class="rv"><span class="k">最低纸厂价' + mark('sell') + '</span><span class="v'
     + (sell === null ? ' bad' : '') + '">'
     + (sell === null ? '达不到' : '¥' + fmt(sell, 0) + ' /绝干吨') + '</span></div>';
-  h += '<div class="rv"><span class="k">含水率上限</span><span class="v'
+  h += '<div class="rv"><span class="k">含水率上限' + mark('m') + '</span><span class="v'
     + (mm === null ? ' bad' : '') + '">'
     + (mm === null ? '无解' : (mm*100).toFixed(2) + '%'
         + (mm > R.M ? '（还有 ' + ((mm - R.M)*100).toFixed(1) + ' 个点）' : '（已经超了）')) + '</span></div>';
   if(!tgt) h += '<div class="hint" style="margin-top:6px">目标填 0 就是打平价；填 500 就是这车至少要赚 500 时的价格上限。</div>';
   box.innerHTML = h;
+  const ao = $('revAssumeOut');
+  if(ao){
+    const a = _revAssume;
+    if(a.key && a.val !== null && isFinite(a.val)){
+      const label = a.key === 'buy' ? (is3 ? '原木价' : '采购价') : (a.key === 'sell' ? '纸厂价' : '含水率');
+      ao.textContent = '已按实际' + label + ' ' + (a.key === 'm' ? fmt(a.val,1) + '%' : '¥' + fmt(a.val,0))
+        + ' 重算，上面另两项已随之变化。这只是假设，不会写进台账。';
+    }else ao.textContent = '';
+  }
 }
-
 /* ---- 明细面板 ---- */
 function lineHTML(k, v, cls){
   return '<div class="line ' + (cls||'') + '"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>';
@@ -1659,7 +1519,7 @@ function detailHTML(inp, R, rec){
   }
   if(inp.basis === 'out') h += lineHTML('采购计价依据', '出厂湿重 ' + fmt(inp.wOut,2) + ' 吨');
   if(inp.mill) h += lineHTML('纸厂 / 品类',
-    inp.mill + (inp.cat ? ' · ' + inp.cat : '') + (inp.pdAt ? '　报价 ' + dFull(inp.pdAt) : ''));
+    esc(inp.mill) + (inp.cat ? ' · ' + esc(inp.cat) : '') + (inp.pdAt ? '　报价 ' + esc(dFull(inp.pdAt)) : ''));
   h += lineHTML('绝干吨 × 纸厂价', fmt(R.D,3) + ' 吨 × ¥' + fmt(R.pd,0));
   h += lineHTML('不含税收入', '¥' + fmt(R.revNet));
 
@@ -1675,7 +1535,7 @@ function detailHTML(inp, R, rec){
   h += lineHTML('附加税费', '−¥' + fmt(R.surtax));
   h += lineHTML('印花税', '−¥' + fmt(R.stamp));
   h += lineHTML('企业所得税', '−¥' + fmt(R.itax));
-  h += '<div class="line total ' + (R.net < 0 ? 'bad' : '') + '"><span class="k">本车净利</span><span class="v">¥' + fmt(R.net) + '</span></div>';
+  h += '<div class="line total ' + (R.net < 0 ? 'bad' : '') + '"><span class="k">本车净利</span><span class="v">' + (R.net < 0 ? '−¥' + fmt(-R.net) : '¥' + fmt(R.net)) + '</span></div>';
 
   h += '<div class="sheet-t">税</div>';
   h += lineHTML('销项税额（13%）', '¥' + fmt(R.outVat));
@@ -1705,6 +1565,13 @@ function detailHTML(inp, R, rec){
     h += '<div class="sheet-t">反算 · 填目标净利出上限</div>';
     h += '<div class="sf"><span>目标净利</span><input type="text" inputmode="decimal" id="tgtNet" value="0"><span>元/车</span></div>';
     h += '<div id="revOut"></div>';
+    h += '<div class="sf" style="margin-top:8px"><span>假设实际</span>'
+      + '<select id="revKey" style="flex:0 0 92px;height:34px;border:1px solid #dde2da;border-radius:9px;'
+      + 'padding:0 6px;font-size:12px;background:#fff;color:var(--ink)">'
+      + '<option value="buy">' + (String(R.mode||inp&&inp.mode)==='3' ? '原木价' : '采购价') + '</option>'
+      + '<option value="sell">纸厂价</option><option value="m">含水率%</option></select>'
+      + '<input type="text" inputmode="decimal" id="revVal" placeholder="填实际值" style="height:34px">'
+      + '</div><div id="revAssumeOut" class="hint" style="margin:2px 0 4px"></div>';
   }
   if(rec) h += actSection(rec);
   return h;
@@ -1770,6 +1637,21 @@ function openSheet(title, html, footer){
   $('sheet').classList.add('on');
   const t = $('tgtNet');
   if(t){ revUpdate(t.value); t.addEventListener('input', ()=> revUpdate(t.value)); }
+  const rk = $('revKey'), rv = $('revVal');
+  if(rk && rv){
+    const goAssume = ()=>{
+      const val = num(rv.value);
+      if(rv.value.trim() === '' || !(val > 0)){
+        _revAssume = {key:rk.value, val:null};
+        rv.value = '';
+      }else{
+        _revAssume = {key:rk.value, val:val};
+      }
+      revUpdate(t ? t.value : '0');
+    };
+    rk.onchange = ()=>{ _revAssume = {key:rk.value, val:null}; rv.value=''; revUpdate(t ? t.value : '0'); };
+    rv.onchange = goAssume;
+  }
 }
 function closeSheet(){ $('sheet').classList.remove('on'); }
 
@@ -1779,7 +1661,7 @@ $('btnSheet').onclick = ()=>{
   const ready = (inp.wIn > 0 || (mode === '3' && inp.logWet > 0 && inp.r > 0))
     && inp.pd > 0 && $('m').value.trim() !== '' && R.D > 0;
   if(!ready){ toast('先把湿重、含水率、价格填上'); return; }
-  _revCtx = {inp, R};
+  _revCtx = {inp, R}; _revAssume = {key:'', val:null};
   _sheetId = null;          // 这不是台账里的某一车，别让删除按钮挂到上一条
   openSheet('本车明细', detailHTML(inp, R));
 };
@@ -1886,7 +1768,7 @@ function renderRec(){
   if(!list.length){
     $('recList').innerHTML = '<div class="empty">' + (REC.length
       ? '这个筛选条件下没有记录'
-      : '还没有记录<br>在「测算」页填好一车后点保存') + '</div>';
+      : '还没有记录<br>在「算一车」页填好一车后点保存') + '</div>';
     return;
   }
   $('recList').innerHTML = list.map(r=>{
@@ -1920,7 +1802,7 @@ function recFoot(){
 
 function openRec(r){
   const i = r.inp || {}, o = r.out || {};
-  _revCtx = {inp:i, R:o};
+  _revCtx = {inp:i, R:o}; _revAssume = {key:'', val:null};
   _sheetId = r.id;
   openSheet((i.date || '未填日期') + (i.plate ? ' · ' + i.plate : ''), detailHTML(i, o, r), recFoot());
 }
@@ -1985,10 +1867,10 @@ $('btnSave').onclick = ()=>{
   if(inp.supplier && !P.supList.includes(inp.supplier)) P.supList.push(inp.supplier);
   if(inp.mill && !P.millList.includes(inp.mill)) P.millList.push(inp.mill);
   if(inp.plate && !P.plateList.includes(inp.plate)) P.plateList.push(inp.plate);
-  save(K.P, P); save(K.R, REC);
+  const okP = save(K.P, P), okR = save(K.R, REC);
   renderChips(); renderRec(); renderSum(); dataInfo();
   const fn = Object.keys(rec.flags || {}).length;
-  toast('已保存 · 净利 ¥' + fmt(R.net)
+  toast((okP && okR ? '已保存' : '本机存不下 · 刷新后会丢') + ' · 净利 ¥' + fmt(R.net)
     + (fn ? ' · ' + fn + ' 项是估算' : ' · 全部按实填'));
 };
 
@@ -2078,10 +1960,6 @@ const MILLS = [
 
 function millById(id){ return MILLS.find(m=> m.id === id) || null; }
 /* 这家厂的价从哪来 —— 用于台账里标渠道，避免把一手和二手混着用 */
-function millSrc(id){
-  const m = millById(id);
-  return (m && m.src) || null;
-}
 function millByName(n){ return MILLS.find(m=> m.name === n) || null; }
 
 /* 报价只有一个真源：联网/粘贴拿到的 prices.json。
@@ -2148,8 +2026,6 @@ function catsOf(mill){
   return out;
 }
 function refPrice(mid, cat){ return pxEntry(mid, cat).p; }
-function refDate(mid, cat){ return pxEntry(mid, cat).at; }
-
 /* ===== 上一期报价 =====
    两路来源：
    1) PX_PREV —— 内置种子，只写有据可查的调价，价来自 prices.json 说明里的调价链；
@@ -3095,6 +2971,10 @@ function applyParams(){
     const el = $(id); if(el) el.value = v;
   });
   if(P.ticket) $('ticket').value = P.ticket;
+  /* 台账经验值带回：带入过就恢复，没带入过保持空白 */
+  const exp = fundP();
+  if(exp.expMoist !== '' && exp.expMoist !== null && exp.expMoist !== undefined && $('m')) $('m').value = exp.expMoist;
+  if(exp.expImp !== '' && exp.expImp !== null && exp.expImp !== undefined && $('impurity')) $('impurity').value = exp.expImp;
   if($('procBasis')) $('procBasis').value = P.procBasis === 'chip' ? 'chip' : 'log';
   syncProcUnit();
 }
@@ -3120,7 +3000,6 @@ $('btnSaveSet').onclick = ()=>{
     px: P.px || {}, pxAt: P.pxAt || '',
     pxSrc: P.pxSrc || '', pxMeta: P.pxMeta || {}, catAdd: P.catAdd || {},
     fund: fundP(),
-    pool: poolP(),
     autoPx: P.autoPx !== false
   };
   save(K.P, P);
@@ -3302,11 +3181,6 @@ function tMoney(n){
   return (neg ? '-¥' : '¥') + s;
 }
 /* 纸厂账期天数（到厂 → 收齐尾款）= 化验 + 付尾款 + 回款在途，不含出磅预付款那一档 */
-function fundSeq(f){
-  return Math.max(0, num(f.labDays))
-       + Math.max(0, num(f.tailDays)) + Math.max(0, num(f.collectDays));
-}
-
 function fillTurn(){
   const f = fundP();
   const put = (id, v, blankZero)=>{
@@ -3326,6 +3200,10 @@ function fillTurn(){
   /* 账期只读，自动 = 化验 + 付尾款 + 回款在途（不含出磅预付款那一档） */
   put('fMill', num(f.labDays) + num(f.tailDays) + num(f.collectDays), false);
   put('fReal', f.realCapDay, true);
+  put('fCash', f.cashNow, true);
+  put('fSafe', f.safeCash, true);
+  put('fCapDay', f.capDayMax, true);
+  put('fMillDay', f.millDayMax, true);
   put('fMoist', f.moistOv, false);
   put('fNet', f.netOv, false);
   put('fCost', f.costOv, false);
@@ -3369,6 +3247,14 @@ function readFundForm(){
   f.moistOv = v('fMoist') === '' ? '' : num(v('fMoist'));
   f.netOv = v('fNet') === '' ? '' : num(v('fNet'));
   f.costOv = v('fCost') === '' ? '' : num(v('fCost'));
+  /* 台账经验值带入后要跟着周转参数一起落盘，刷新才不丢 */
+  f.expMoist = v('m');
+  f.expImp = v('impurity');
+  /* 这四个输入在精简版界面里已移除：元素不存在时不能把已存值读成 0 写回 */
+  if($('fCash')) f.cashNow = num(v('fCash'));
+  if($('fSafe')) f.safeCash = num(v('fSafe'));
+  if($('fCapDay')) f.capDayMax = num(v('fCapDay'));
+  if($('fMillDay')) f.millDayMax = num(v('fMillDay'));
   /* 运距 */
   const rt = f.route || (f.route = {});
   rt.from = rtFromText();
@@ -3383,6 +3269,45 @@ function readFundForm(){
   return f;
 }
 function saveFund(){ P.fund = readFundForm(); save(K.P, P); }
+
+/* ---- 台账经验值 → 规划参数：一键带入，明确标估，不改写台账事实 ---- */
+function ledgerExp(){
+  const now = Date.now();
+  const rs = REC.filter(r=>{
+    if(!r || !r.out) return false;
+    const d = String((r.inp||{}).date||'');
+    return /^\d{4}-\d{2}-\d{2}$/.test(d) && Date.parse(d) >= now - 90*86400000;
+  }).sort((a,b)=> String((b.inp||{}).date||'').localeCompare(String((a.inp||{}).date||''))).slice(0,30);
+  const avg = fn=>{
+    const vs = rs.map(fn).filter(x=> isFinite(x) && x>0);
+    return vs.length ? vs.reduce((a,b)=>a+b,0)/vs.length : 0;
+  };
+  const verified = rs.filter(r=> r.act && r.actOut).length;
+  return {
+    n: rs.length, verified,
+    moist: avg(r=>{ const a=r.actOut; const m=a&&isFinite(a.M)?a.M:num((r.inp||{}).m)/100; return (m>0&&m<0.95)?m*100:0; }),
+    impurity: avg(r=>num((r.inp||{}).impurity)),
+    net: avg(r=>{ const a=r.actOut; return isFinite(a&&a.net)?a.net:num((r.out||{}).net); }),
+    cost: avg(r=>{ const o=r.out||{}; let c=num(o.costTax); if(!(c>0)) c=num(o.revTax)-num(o.grossTax); return c; }),
+    pace: ledgerPace()
+  };
+}
+function expFromLedger(){
+  const e = ledgerExp();
+  if(e.n < 3){ toast('台账不足 3 车，先多记几车'); return; }
+  const put = (id,v)=>{ const el=$(id); if(el) el.value=String(v); };
+  if(e.moist>0){ put('m', e.moist.toFixed(1)); put('fMoist', e.moist.toFixed(1)); }
+  if(e.impurity>0) put('impurity', e.impurity.toFixed(2));
+  if(e.net>0) put('fNet', Math.round(e.net));
+  if(e.cost>0) put('fCost', Math.round(e.cost));
+  if(e.pace.q>0) put('fReal', e.pace.q.toFixed(2));
+  saveFund();
+  try{ render(); }catch(err){}
+  renderTurn();
+  if($('expHint')) $('expHint').innerHTML = '已按近 <b>'+e.n+'</b> 车均值带入（其中 <b>'+e.verified+'</b> 车已核）：含水率 '+fmt(e.moist,1)+'%、净利 ¥'+fmt(e.net,0)+'、垫资 ¥'+fmt(e.cost,0)+'、'+fmt(e.pace.q,2)+' 车/天。都是<b>估算参考</b>，台账事实没变。';
+  toast('已带入 '+e.n+' 车的经验值');
+}
+if($('btnExpFromLedger')) $('btnExpFromLedger').onclick = expFromLedger;
 
 /* 单车净利 / 垫资 / 含水率：优先当前测算，其次台账最近 30 车均值 */
 function autoBase(){
@@ -3461,9 +3386,14 @@ function fundCalc(f, base){
 
   let m = num(base.moist);
   if(f.moistOv !== '' && f.moistOv !== undefined && f.moistOv !== null) m = num(f.moistOv) / 100;
-  if(!(m > 0 && m < 0.95)) m = 0.45;
+  /* 与 compute 同一口径；越界值钳到 1%~95%，不再偷偷按 45% 算预付款 */
+  m = Math.min(0.95, Math.max(0.01, m));
 
-  const cov = 0.5 / Math.max(0.05, 1 - m);           // 预付款 / 含税销售额
+  /* 预付款 = 磅单湿吨 × 50% × 当日厂价 × 80%
+     → 占含税销售额 = 0.5 × 0.8 ÷ (1−含水率) */
+  const pm = Math.max(1, Math.min(100, num(f.preMoist) > 0 ? num(f.preMoist) : 50)) / 100;
+  const pp = Math.max(1, Math.min(100, num(f.prePct) > 0 ? num(f.prePct) : 80)) / 100;
+  const cov = (pm * pp) / Math.max(0.05, 1 - m);     // 预付款 / 含税销售额
   const rev = num(base.rev) > 0 ? num(base.rev) : (C > 0 ? C / 0.9 : 0);
   const adv = Math.max(0, rev * cov);                // 预付款金额
   const rest = Math.max(0, rev - adv);               // 尾款金额
@@ -3512,7 +3442,7 @@ function fundCalc(f, base){
 function fundTips(r){
   const out = [];
   if(r.state === 'loss'){
-    out.push(['d', '这个价差做周转是 <b>亏的</b>，转得越多亏得越多。先去测算页把价差修好，再回来看能放大到多少。']);
+    out.push(['d', '这个价差做周转是 <b>亏的</b>，转得越多亏得越多。先去算一车页把价差修好，再回来看能放大到多少。']);
     return out;
   }
   /* 预付款结构：真正压钱的是到厂前那几天 */
@@ -3649,9 +3579,9 @@ function renderTurn(){
     if(f.netOv !== '' || f.costOv !== '' || f.moistOv !== ''){
       h = '手工指定：净利 ¥' + fmt(base.net,0) + ' / 垫资 ¥' + fmt(base.cost,0) + ' / ' + mTxt + '，不再跟随测算。';
     }else if(ab.from === 'calc'){
-      h = '取自测算页当前这车：净利 ¥' + fmt(base.net,0) + '、垫资 ¥' + fmt(base.cost,0) + '、' + mTxt + '，改测算会跟着变。';
+      h = '取自算一车页当前这车：净利 ¥' + fmt(base.net,0) + '、垫资 ¥' + fmt(base.cost,0) + '、' + mTxt + '，改这车会跟着变。';
     }else if(ab.from === 'ledger'){
-      h = '测算页还没算，按台账最近 ' + ab.n + ' 车均值：净利 ¥' + fmt(base.net,0) + '、垫资 ¥' + fmt(base.cost,0) + '、' + mTxt + '。';
+      h = '算一车页还没算，按台账最近 ' + ab.n + ' 车均值：净利 ¥' + fmt(base.net,0) + '、垫资 ¥' + fmt(base.cost,0) + '、' + mTxt + '。';
     }else{
       h = '还没有测算或台账，请手工填单车净利与垫资。';
     }
@@ -3668,7 +3598,8 @@ function renderTurn(){
   document.querySelectorAll('#fDayChips button').forEach(b=>{
     b.classList.toggle('on', Math.abs(num(b.dataset.fd) - r.D) < 1e-9);
   });
-  document.querySelectorAll('#fPreChips button').forEach(b=>{
+
+document.querySelectorAll('#fPreChips button').forEach(b=>{
     b.classList.toggle('on', num(b.dataset.fp) === num(f.preDay));
   });
 
@@ -3710,7 +3641,7 @@ function renderTurn(){
   h += lineHTML('单车净利（已扣完税）', '¥' + fmt(r.net, 0));
   h += lineHTML('单车利润率', pct(r.rTurn));
   h += '<div class="sheet-t">回款侧</div>';
-  h += lineHTML('预付款（湿吨×50%×厂价）', '¥' + fmt(r.adv, 0));
+  h += lineHTML('预付款（湿吨×50%×厂价×80%）', '¥' + fmt(r.adv, 0));
   h += '<div class="covbar' + (r.advCover >= 1 ? ' over' : '') + '"><i style="width:' + Math.min(100, Math.max(0, r.advCover*100)) + '%"></i></div>';
   h += lineHTML('　占含税货款', pct(r.advCover) + (r.advCover >= 1 ? '（超付，结算要退）' : ''));
   h += lineHTML('尾款（结算价 − 预付）', '¥' + fmt(r.rest, 0));
@@ -3764,7 +3695,7 @@ function renderTurn(){
 
 function fundSync(){
   const ab = autoBase();
-  if(ab.from === 'none'){ toast('测算页还没算，也没有台账记录'); return; }
+  if(ab.from === 'none'){ toast('算一车页还没算，也没有台账记录'); return; }
   const f = fundP();
   f.ver = 2;
   f.netOv = ''; f.costOv = ''; f.moistOv = '';
@@ -3774,812 +3705,6 @@ function fundSync(){
   if($('fMoist')) $('fMoist').value = '';
   renderTurn();
   toast(ab.from === 'calc' ? '已按当前测算联动' : '已按台账最近 ' + ab.n + ' 车均值联动');
-}
-
-/* ================= 资金池：计算层 =================
-   口径：合同型合作经营。投资人按「可分配利润 × 分成比例」按份分，
-   盈亏共担、不保本、不保底。所有金额在「分」上取整，Σ每人 = 投资人合计。 */
-const poolR2 = n => Math.round((isFinite(n) ? n : 0) * 100) / 100;
-const monthOK = s => /^\d{4}-(0[1-9]|1[0-2])$/.test(String(s || ''));
-function monthDays(m){
-  if(!monthOK(m)) return 0;
-  return new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate();
-}
-function todayMonth(){ return today().slice(0, 7); }
-function prevMonth(m){
-  if(!monthOK(m)) return '';
-  const y = +m.slice(0, 4), mo = +m.slice(5, 7);
-  return mo === 1 ? (y - 1) + '-12' : y + '-' + (mo - 1 < 10 ? '0' : '') + (mo - 1);
-}
-function addMonthsYMD(ymd, n){
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(ymd || ''))) return '';
-  const t = new Date(+ymd.slice(0, 4), +ymd.slice(5, 7) - 1 + n, +ymd.slice(8, 10));
-  const p = x => (x < 10 ? '0' : '') + x;
-  return t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate());
-}
-function daysBetween(a, b){
-  const A = new Date(a + 'T00:00:00'), B = new Date(b + 'T00:00:00');
-  return Math.round((B - A) / 86400000);
-}
-
-function invById(id){ return POOL.inv.find(x => String(x.id) === String(id)) || null; }
-function invLots(inv){ return (inv && Array.isArray(inv.lots)) ? inv.lots : []; }
-/* 代扣税目名称：个税 / 经营所得，按实际情况认定 */
-function taxLabel(mode){ return String(mode) === 'business' ? '经营所得税' : '个人所得税'; }
-/* 认购批次的单价与金额：新数据记当时单价，旧数据按当前每份金额折算 */
-function lotUnit(l, unit){ return num(l && l.u) > 0 ? num(l.u) : unit; }
-function lotAmt(l, unit){ return poolR2(Math.max(0, num(l && l.n)) * lotUnit(l, unit)); }
-function invInvest(inv, unit){
-  return poolR2(invLots(inv).reduce((t, l) => t + lotAmt(l, unit), 0));
-}
-/* 某人的每月分红明细（按已生成的分配表快照） */
-function invPaidRows(id){
-  return distSorted().map(d => {
-    const it = (d.items || []).find(x => String(x.invId) === String(id));
-    if(!it) return null;
-    return {m:d.m, amt:num(it.amt), tax:num(it.tax),
-      net: it.net === undefined ? num(it.amt) : num(it.net),
-      paid:!!d.paid, taxName: taxLabel(d.taxMode || poolP().taxMode)};
-  }).filter(Boolean);
-}
-function invShares(inv){
-  if(!inv || inv.status === 'out') return 0;
-  return invLots(inv).reduce((s, l) => s + Math.max(0, num(l.n)), 0);
-}
-function poolShares(){ return POOL.inv.reduce((s, x) => s + invShares(x), 0); }
-function poolCapital(){ return poolShares() * (num(poolP().unit) || 0); }
-function poolActive(){ return POOL.inv.filter(x => invShares(x) > 0); }
-function invFirstDate(inv){
-  const ds = invLots(inv).map(l => String(l.d || '')).filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s)).sort();
-  return ds[0] || '';
-}
-function invCanExit(inv){
-  const f = invFirstDate(inv);
-  return f ? addMonthsYMD(f, Math.max(0, num(poolP().lockMonths))) : '';
-}
-/* 该批次在给定月份内被占用的天数：月中新进只算到手那天起 */
-function lotDaysInMonth(lot, m){
-  const dim = monthDays(m);
-  if(!dim) return 0;
-  const d = String(lot.d || '').slice(0, 10);
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return dim;
-  const lm = d.slice(0, 7);
-  if(lm < m) return dim;
-  if(lm > m) return 0;
-  return Math.max(0, dim - (+d.slice(8, 10)) + 1);
-}
-function monthRecs(m){
-  return REC.filter(r => String((r.inp || {}).date || '').slice(0, 7) === m);
-}
-function monthNet(m){ return monthRecs(m).reduce((s, r) => s + num((r.out || {}).net), 0); }
-function distSorted(){ return POOL.dist.slice().sort((a, b) => String(a.m).localeCompare(String(b.m))); }
-
-/* 未弥补亏损：只由已生成的分配表推算，保证「净利润 − 准备金」能吃掉历史亏损 */
-function poolCarryBefore(m){
-  let carry = 0;
-  distSorted().forEach(d => {
-    if(String(d.m) >= m) return;
-    const av = num(d.net) - num(d.reserve);
-    if(av >= 0) carry = Math.max(0, carry - av);
-    else carry += -av;
-  });
-  return poolR2(carry);
-}
-/* 累计留存 = 截至某月的全部净利 − 已分配总额（= 累计风险准备金 − 未弥补亏损）
-   退出净值只用它的「负值」部分：赚的钱已经按月分掉了，留存是池子抵御亏损的缓冲，
-   不归出资人；只有累计亏损吃掉全部准备金之后，净值才低于面值——这才是共担风险的落点。 */
-function poolKeep(upto){
-  let net = 0, dis = 0;
-  REC.forEach(r => {
-    const m = String((r.inp || {}).date || '').slice(0, 7);
-    if(monthOK(m) && m <= upto) net += num((r.out || {}).net);
-  });
-  POOL.dist.forEach(d => { if(String(d.m) <= upto) dis += num(d.dist); });
-  return poolR2(net - dis);
-}
-function navOf(unit, sh, keep){
-  if(sh <= 0) return Math.max(0, unit);
-  return Math.max(0, poolR2(unit + Math.min(0, keep) / sh));
-}
-function poolNav(m){
-  const unit = num(poolP().unit) || 5000;
-  const sh = poolShares();
-  const keep = poolKeep(m);
-  return {unit, sh, keep, nav: navOf(unit, sh, keep)};
-}
-
-/* 月度结算：净利 → 准备金 → 补亏 → 可分配 → 按份分 */
-function poolCalc(m){
-  const p = poolP();
-  const unit = num(p.unit) || 5000;
-  const sh = poolShares();
-  const cap = sh * unit;
-  const recs = monthRecs(m);
-  const N = poolR2(monthNet(m));
-  const carryIn = poolCarryBefore(m);
-  const reserveCap = poolR2(cap * Math.max(0, num(p.reserveCapPct)) / 100);
-  const reserveAcc = distSorted().filter(d => String(d.m) < m)
-    .reduce((s, d) => s + num(d.reserve), 0);
-  let reserve = 0;
-  if(N > 0 && num(p.reservePct) > 0){
-    reserve = Math.min(N * num(p.reservePct) / 100, Math.max(0, reserveCap - reserveAcc));
-  }
-  reserve = poolR2(reserve);
-  const avail = poolR2(N - reserve);
-  const carryUsed = poolR2(Math.min(carryIn, Math.max(0, avail)));
-  const dist = poolR2(Math.max(0, avail - carryIn));
-  const invPct = Math.max(0, Math.min(100, num(p.invPct)));
-  const invTotal = poolR2(dist * invPct / 100);
-  /* 税目二选一：个税 / 经营所得，税率可手填 */
-  const taxMode = String(p.taxMode) === 'business' ? 'business' : 'personal';
-  const taxName = taxLabel(taxMode);
-  const taxPct = Math.max(0, Math.min(100, num(p.taxPct)));
-  const taxTotal = poolR2(invTotal * taxPct / 100);
-  const netTotal = poolR2(invTotal - taxTotal);
-  const opAmt = poolR2(dist - invTotal);
-  /* 人工 / 办公 / 差旅三项自行填入，从经营方留存中支付 */
-  const costLabor = poolR2(Math.max(0, num(p.laborMonth)));
-  const costOffice = poolR2(Math.max(0, num(p.officeMonth)));
-  const costTravel = poolR2(Math.max(0, num(p.travelMonth)));
-  const labor = poolR2(costLabor + costOffice + costTravel);
-  const opNet = poolR2(opAmt - labor);
-
-  const rows = [];
-  let tw = 0;
-  POOL.inv.forEach(v => {
-    const s = invShares(v);
-    if(s <= 0) return;
-    let w = 0;
-    invLots(v).forEach(l => { w += Math.max(0, num(l.n)) * lotDaysInMonth(l, m); });
-    if(w <= 0) return;
-    rows.push({invId:v.id, name:v.name, shares:s, w});
-    tw += w;
-  });
-
-  const items = [];
-  if(invTotal > 0 && rows.length && tw > 0){
-    const cents = Math.round(invTotal * 100);
-    const parts = rows.map(r => Math.round(cents * r.w / tw));
-    parts[0] = cents - parts.slice(1).reduce((a, b) => a + b, 0);
-    rows.forEach((r, i) => items.push({
-      invId:r.invId, name:r.name, shares:r.shares, amt: parts[i] / 100,
-      tax: poolR2(parts[i] / 100 * taxPct / 100),
-      net: poolR2(parts[i] / 100 * (1 - taxPct / 100))
-    }));
-  }
-
-  const nv = poolNav(m);
-  const hasRec = POOL.dist.some(d => String(d.m) === m);
-  const keep = hasRec ? nv.keep : poolR2(nv.keep - dist);
-  const nav = navOf(unit, sh, keep);
-
-  return {
-    m, unit, shares:sh, capital:cap, cars:recs.length, N,
-    carryIn, carryUsed, reserve, reserveAcc, reserveCap,
-    reserveLeft: poolR2(Math.max(0, reserveCap - reserveAcc - reserve)),
-    avail, dist, invPct, invTotal, taxMode, taxName, taxPct, taxTotal, netTotal, opAmt,
-    labor, costLabor, costOffice, costTravel, opNet,
-    perShare: sh > 0 ? poolR2(invTotal / sh) : 0,
-    perShareNet: sh > 0 ? poolR2(netTotal / sh) : 0,
-    items, keep, nav, target: num(p.target)
-  };
-}
-
-/* 退出结算价：申请日上一月末的每份净值 × 份数 */
-function exitQuote(id, n){
-  const inv = invById(id);
-  const have = invShares(inv);
-  const sh = Math.max(0, Math.min(Math.floor(num(n)), have));
-  const m = prevMonth(todayMonth()) || todayMonth();
-  const nv = poolNav(m);
-  return {shares:sh, month:m, nav:nv.nav, amt:poolR2(sh * nv.nav), unit:nv.unit, have};
-}
-/* 下次可申请的退出窗口：取第一个「申请截止日 ≥ 今天」的窗口月 */
-function exitWin(){
-  const p = poolP();
-  const ms = String(p.exitMonths || '').split(',').map(s => parseInt(s, 10))
-    .filter(n => n >= 1 && n <= 12);
-  const list = ms.length ? ms : [3, 6, 9, 12];
-  const nd = Math.max(0, num(p.noticeDays));
-  const t = today();
-  const ty = +t.slice(0, 4), tm = +t.slice(5, 7);
-  const p2 = x => (x < 10 ? '0' : '') + x;
-  for(let k = 0; k < 30; k++){
-    const yy = ty + Math.floor((tm - 1 + k) / 12);
-    const mm = ((tm - 1 + k) % 12) + 1;
-    if(list.indexOf(mm) < 0) continue;
-    const wd = yy + '-' + p2(mm) + '-01';
-    const dl = new Date(yy, mm - 1, 1);
-    dl.setDate(dl.getDate() - nd);
-    const dls = dl.getFullYear() + '-' + p2(dl.getMonth() + 1) + '-' + p2(dl.getDate());
-    if(dls < t) continue;
-    return {ym: wd.slice(0, 7), date: wd, days: daysBetween(t, wd), deadline: dls,
-            notice: daysBetween(t, dls), open: t >= dls};
-  }
-  return null;
-}
-/* 从最新批次往前扣份 */
-function takeShares(id, n){
-  const inv = invById(id);
-  if(!inv) return 0;
-  let left = Math.max(0, Math.floor(num(n)));
-  invLots(inv).slice().sort((a, b) => String(b.d || '').localeCompare(String(a.d || '')))
-    .forEach(l => {
-      if(left <= 0) return;
-      const have = Math.max(0, num(l.n));
-      const cut = Math.min(have, left);
-      l.n = have - cut;
-      left -= cut;
-    });
-  inv.lots = invLots(inv).filter(l => Math.max(0, num(l.n)) > 0);
-  if(invShares(inv) <= 0) inv.status = 'out';
-  return Math.max(0, Math.floor(num(n))) - left;
-}
-
-/* ================= 资金池：渲染 ================= */
-function fillPool(){
-  const p = poolP();
-  const put = (id, v) => { const el = $(id); if(el) el.value = v; };
-  put('pUnit', p.unit); put('pTarget', p.target); put('pInvPct', p.invPct);
-  put('pTaxPct', p.taxPct);
-  put('pResPct', p.reservePct); put('pResCap', p.reserveCapPct);
-  put('pLabor', p.laborMonth); put('pOffice', p.officeMonth); put('pTravel', p.travelMonth);
-  put('pLock', p.lockMonths); put('pExitMon', p.exitMonths);
-  put('pNotice', p.noticeDays); put('pExitCap', p.exitCapPct);
-  put('pOperator', p.operator);
-}
-function readPoolP(){
-  const v = id => ($(id) ? $(id).value.trim() : '');
-  const p = poolP();
-  p.unit = num(v('pUnit')) || 5000;
-  p.target = Math.max(0, Math.floor(num(v('pTarget'))));
-  p.invPct = Math.max(0, Math.min(100, num(v('pInvPct'))));
-  p.taxPct = Math.max(0, Math.min(100, num(v('pTaxPct'))));
-  if(p.taxMode === 'business') p.businessTaxPct = p.taxPct; else p.personalTaxPct = p.taxPct;
-  p.reservePct = Math.max(0, Math.min(100, num(v('pResPct'))));
-  p.reserveCapPct = $('pResCap') ? Math.max(0, num(v('pResCap'))) : 20;
-  p.laborMonth = Math.max(0, num(v('pLabor')));
-  p.officeMonth = Math.max(0, num(v('pOffice')));
-  p.travelMonth = Math.max(0, num(v('pTravel')));
-  p.lockMonths = Math.max(0, Math.floor(num(v('pLock'))));
-  p.exitMonths = v('pExitMon').replace(/[^\d,]/g, '') || '3,6,9,12';
-  p.noticeDays = Math.max(0, Math.floor(num(v('pNotice'))));
-  p.exitCapPct = Math.max(0, Math.min(100, num(v('pExitCap'))));
-  p.operator = v('pOperator') || '鹏淼国贸林业部';
-  return p;
-}
-
-function fillPoolMonth(){
-  const sel = $('plMonth');
-  if(!sel) return;
-  const keep = sel.value;
-  const set = new Set();
-  REC.forEach(r => { const m = String((r.inp || {}).date || '').slice(0, 7); if(monthOK(m)) set.add(m); });
-  POOL.dist.forEach(d => { if(monthOK(d.m)) set.add(d.m); });
-  const tm = todayMonth();
-  set.add(tm); set.add(prevMonth(tm));
-  const arr = [...set].filter(monthOK).sort().reverse();
-  sel.innerHTML = arr.map(m => '<option value="' + m + '">' + m
-    + (POOL.dist.some(d => String(d.m) === m) ? '（已生成）' : '') + '</option>').join('');
-  if(keep && arr.indexOf(keep) >= 0) sel.value = keep;
-}
-
-function renderPoolPrev(){
-  const box = $('plPrev');
-  const sel = $('plMonth');
-  if(!box || !sel) return null;
-  const m = sel.value;
-  if(!monthOK(m)){ box.innerHTML = '<div class="hint" style="margin:0">先选月份</div>'; return null; }
-  const r = poolCalc(m);
-  const p = poolP();
-  const rec = POOL.dist.find(d => String(d.m) === m);
-
-  let h = '';
-  h += '<div class="sheet-t">这个月赚了多少</div>';
-  h += lineHTML('车数', fmt(r.cars, 0) + ' 车');
-  h += lineHTML('净利（已扣流转税与企业所得税）', '¥' + fmt(r.N, 0));
-  if(r.reserve > 0) h += lineHTML('计提风险准备金 ' + fmt(num(p.reservePct), 0) + '%', '-¥' + fmt(r.reserve, 0));
-  h += lineHTML('弥补以前亏损', '-¥' + fmt(r.carryUsed, 0));
-  h += lineHTML('可分配利润', '¥' + fmt(r.dist, 0), 'total');
-
-  h += '<div class="sheet-t">怎么分（在册 ' + fmt(r.shares, 0) + ' 份）</div>';
-  h += lineHTML('出资人合计 ' + fmt(r.invPct, 0) + '%（含税）', '¥' + fmt(r.invTotal, 0));
-  h += lineHTML('代扣' + r.taxName + ' ' + fmt(r.taxPct, 0) + '%', '-¥' + fmt(r.taxTotal, 0));
-  h += lineHTML('出资人实付合计', '¥' + fmt(r.netTotal, 0), 'total');
-  h += lineHTML('每份', '¥' + fmt(r.perShare, 2) + ' → 到手 ¥' + fmt(r.perShareNet, 2));
-  h += lineHTML('分配后每份净值', '¥' + fmt(r.nav, 2));
-
-  h += '<div class="sheet-t">经营方</div>';
-  h += lineHTML('留存（可分配 − 出资人应分）', '¥' + fmt(r.opAmt, 0));
-  h += lineHTML('减：人工 / 办公 / 差旅', '-¥' + fmt(r.labor, 0));
-  h += '<div class="pl-note" style="margin-top:4px;padding:7px 10px">人工 ¥' + fmt(r.costLabor, 0)
-    + ' · 办公 ¥' + fmt(r.costOffice, 0) + ' · 差旅 ¥' + fmt(r.costTravel, 0)
-    + '（元/月，在「池子参数」里自行填入）</div>';
-  h += lineHTML('经营方所得', '¥' + fmt(r.opNet, 0), 'total' + (r.opNet < 0 ? ' bad' : ''));
-  if(r.opNet < 0){
-    h += '<div class="pl-note d">这个月净利<b>不够付人工 / 办公 / 差旅</b>，要从以前月份的留存里补。这也是「你一年真正赚多少」和「净利」不是同一个数的原因。</div>';
-  }else{
-    h += '<div class="pl-note">每份每月到手 ' + fmt(r.perShareNet, 2) + ' 元，是从「净利 × ' + fmt(r.invPct, 0)
-      + '% ÷ 在册份数」算出来的；份数多、车没跟上，每份就被摊薄。经营方这 ' + fmt(r.opNet, 0)
-      + ' 元里还含你自己的工资与全部经营风险。</div>';
-  }
-
-  if(r.dist <= 0){
-    h += '<div class="pl-note">这个月不分配。' + (r.N <= 0
-      ? '该月净利为 <b>¥' + fmt(r.N, 0) + '</b>，亏损会记成「待弥补」，从后面月份的利润里优先补回来，<b>不要求出资人追加钱</b>。'
-      : '利润全部用于补以前亏损，出资人这个月拿 0。') + '</div>';
-  }
-
-  if(r.items.length){
-    h += '<div class="sheet-t">每人应分 / 代扣 / 到手</div>';
-    r.items.forEach(x => {
-      h += lineHTML(esc(x.name) + '　' + fmt(x.shares, 0) + ' 份',
-        fmt(x.amt, 2) + ' − ' + fmt(x.tax, 2) + ' = <b>' + fmt(x.net, 2) + '</b>');
-    });
-  }else if(r.dist > 0){
-    h += '<div class="pl-note d">有可分配利润，但<b>没有在册份数</b>，钱分不出去。先登记出资人。</div>';
-  }
-
-  if(rec){
-    h += '<div class="pl-note">' + (rec.paid
-      ? '<b>该月已生成并标记发放</b>（' + esc(rec.paidAt) + '），数字锁定，台账再改也不动。'
-      : '<b>该月已生成分配表，还没标记发放。</b>上面是按当前台账重算的结果，若与已生成的不同，以已生成的为准。') + '</div>';
-  }
-  box.innerHTML = h;
-  return r;
-}
-
-function renderPoolHist(){
-  const box = $('plHist'), n = $('plHistN');
-  if(!box) return;
-  const arr = distSorted().slice().reverse();
-  if(n) n.textContent = arr.length + ' 期';
-  if(!arr.length){
-    box.innerHTML = '<div class="hint" style="margin:0">还没有生成过分配表。</div>';
-    return;
-  }
-  box.innerHTML = arr.map(d => {
-    const st = d.paid ? '<span class="pl-tag">已发放</span>' : '<span class="pl-tag warn">待发放</span>';
-    return '<div class="pl-inv"><div><div class="nm">' + esc(d.m) + st + '</div>'
-      + '<div class="mt">' + fmt(num(d.cars), 0) + ' 车 · 净利 ¥' + fmt(num(d.net), 0)
-      + ' · 可分配 ¥' + fmt(num(d.dist), 0)
-      + '<br>投资人 ' + tMoney(num(d.invTotal)) + ' · 每份 ¥' + fmt(num(d.perShare), 2) + '</div></div>'
-      + '<div class="rt"><b>' + tMoney(num(d.invTotal)) + '</b><i>投资人合计</i>'
-      + '<div class="pl-acts">'
-      + (d.paid ? '' : '<button class="mini" data-pact="pay" data-id="' + esc(d.id) + '">标记已发</button>')
-      + '<button class="mini" data-pact="distcsv" data-id="' + esc(d.id) + '">明细</button>'
-      + '</div></div></div>';
-  }).join('');
-}
-
-/* 每人投入与分红：什么时候投、投多少、每月分多少 */
-function poolDetailText(inv){
-  const p = poolP();
-  const unit = num(p.unit) || 5000;
-  const lots = invLots(inv).slice().sort((a,b)=> String(a.d||'').localeCompare(String(b.d||'')));
-  const rows = invPaidRows(inv.id);
-  const invest = invInvest(inv, unit);
-  const totalNet = rows.reduce((t,x)=> t + x.net, 0);
-  const L = [];
-  L.push('投入与分红对账单 · ' + inv.name);
-  L.push('（每份面值 ¥' + fmt(unit,0) + '；当前代扣税目：' + taxLabel(p.taxMode) + ' ' + fmt(num(p.taxPct),0) + '%）');
-  L.push('');
-  L.push('一、投入明细（按到账日）');
-  if(lots.length){
-    lots.forEach(l => L.push('  ' + (l.d || '—') + '　' + fmt(num(l.n),0) + ' 份 × ¥'
-      + fmt(lotUnit(l,unit),0) + ' = ' + tMoney(lotAmt(l,unit))));
-  }else L.push('  无');
-  L.push('  合计：' + lots.length + ' 笔，' + tMoney(invest));
-  L.push('  首投日期：' + (invFirstDate(inv) || '—') + '　当前在册：' + fmt(invShares(inv),0) + ' 份');
-  L.push('');
-  L.push('二、每月分红（已生成的分配表）');
-  if(rows.length){
-    rows.forEach(x => L.push('  ' + x.m + '　应分 ¥' + fmt(x.amt,2) + ' − 代扣' + x.taxName
-      + ' ¥' + fmt(x.tax,2) + ' = 到手 ¥' + fmt(x.net,2) + (x.paid ? '　已发放' : '　待发放')));
-  }else L.push('  还没有生成分配表');
-  L.push('  累计到手：' + tMoney(totalNet));
-  L.push('');
-  L.push('说明：分红 = 当月净利 × ' + fmt(num(p.invPct),0) + '% ÷ 在册份数，按份·天折算，不保本、不保底。');
-  return L.join('\n');
-}
-
-function renderPoolDetail(){
-  const box = $('plDetail');
-  if(!box) return;
-  const unit = num(poolP().unit) || 5000;
-  if($('plDetailN')) $('plDetailN').textContent = POOL.inv.length + ' 人 · ' + POOL.dist.length + ' 期';
-  if(!POOL.inv.length){
-    box.innerHTML = '<div class="hint" style="margin:0">还没有出资人。</div>';
-    return;
-  }
-  box.innerHTML = POOL.inv.map(v => {
-    const lots = invLots(v).slice().sort((a,b)=> String(a.d||'').localeCompare(String(b.d||'')));
-    const invest = invInvest(v, unit);
-    const rows = invPaidRows(v.id);
-    const totalNet = rows.reduce((t,x)=> t + x.net, 0);
-    const show = rows.slice(-6), older = rows.slice(0, -6);
-    let h = '<div class="pl-inv"><div><div class="nm">' + esc(v.name)
-      + (v.status === 'out' ? '<span class="pl-tag off">已退出</span>' : '') + '</div>'
-      + '<div class="mt"><b>投入</b>：' + lots.length + ' 笔 · 合计 ' + tMoney(invest) + '<br>';
-    h += lots.length ? lots.map(l => '　' + esc(l.d || '—') + '　' + fmt(num(l.n),0) + ' 份 = '
-      + tMoney(lotAmt(l, unit))).join('<br>') : '　—';
-    h += '<br><b>每月分红（到手）</b>：累计 ' + tMoney(totalNet) + '<br>';
-    if(older.length) h += '　更早 ' + older.length + ' 期合计 '
-      + tMoney(older.reduce((t,x)=>t+x.net,0)) + '<br>';
-    h += show.length ? show.map(x => '　' + esc(x.m) + '　¥' + fmt(x.net,2)
-      + (x.paid ? '' : '（待发放）')).join('<br>') : '　还没有生成分配表';
-    h += '</div></div><div class="rt"><b>' + tMoney(totalNet) + '</b><i>累计到手</i>'
-      + '<div class="pl-acts"><button class="mini" data-pact="detail" data-id="' + esc(v.id) + '">明细</button></div>'
-      + '</div></div>';
-    return h;
-  }).join('');
-}
-
-function poolInvDetailSheet(id){
-  const inv = invById(id);
-  if(!inv) return;
-  const txt = poolDetailText(inv);
-  openSheet('对账单 · ' + inv.name,
-    '<div class="hint" style="margin:0 0 10px">投入按到账日逐笔记，分红按已生成的月报逐月列。可直接复制发微信。</div>'
-    + '<textarea readonly style="width:100%;height:46vh;border:1px solid #dde2da;border-radius:11px;'
-    + 'padding:10px;font-size:12px;line-height:1.6;font-family:inherit;background:#fbfcf9;'
-    + 'resize:none;color:var(--ink)">' + esc(txt) + '</textarea>'
-    + '<div class="btns" style="margin-top:12px"><button class="btn pri" id="plCopyDetail">复制全文</button></div>');
-  const b = $('plCopyDetail');
-  if(b) b.onclick = ()=> copyText(txt);
-}
-
-/* 投入 + 分红长表：一行一条记录，Excel 里按姓名 / 类型筛选即可 */
-function exportPoolPerson(){
-  const unit = num(poolP().unit) || 5000;
-  const rows = [['姓名','类型','日期/月份','份数','每份金额','投入金额','分红(含税)','代扣税款','代扣税目','到手金额','状态']];
-  POOL.inv.forEach(v => {
-    const lots = invLots(v).slice().sort((a,b)=> String(a.d||'').localeCompare(String(b.d||'')));
-    lots.forEach(l => rows.push([
-      v.name, '投入', l.d || '', fmt(num(l.n),0).replace(/,/g,''),
-      fmt(lotUnit(l,unit),0).replace(/,/g,''), fmt(lotAmt(l,unit),2).replace(/,/g,''),
-      '', '', '', '', v.status === 'out' ? '已退出' : '在册'
-    ]));
-    const prs = invPaidRows(v.id);
-    prs.forEach(x => rows.push([
-      v.name, '分红', x.m, '', '', '',
-      fmt(x.amt,2).replace(/,/g,''), fmt(x.tax,2).replace(/,/g,''), x.taxName,
-      fmt(x.net,2).replace(/,/g,''), x.paid ? '已发放' : '待发放'
-    ]));
-    rows.push([v.name, '小计', '', '', '',
-      fmt(invInvest(v,unit),2).replace(/,/g,''), '',
-      fmt(prs.reduce((t,x)=>t+x.tax,0),2).replace(/,/g,''), '',
-      fmt(prs.reduce((t,x)=>t+x.net,0),2).replace(/,/g,''), '']);
-  });
-  download('投入与分红明细-' + today() + '.csv', toCSV(rows));
-}
-
-function renderPoolExits(){
-  const box = $('plExitList');
-  if(!box) return;
-  if(!POOL.exits.length){ box.innerHTML = ''; return; }
-  box.innerHTML = '<div class="sheet-t">退出记录</div>'
-    + POOL.exits.slice().reverse().map(x =>
-      '<div class="pl-inv"><div><div class="nm">' + esc(x.name)
-      + (x.status === 'done' ? '<span class="pl-tag off">已结算</span>' : '<span class="pl-tag warn">待付款</span>')
-      + '</div><div class="mt">' + fmt(num(x.shares), 0) + ' 份 · 净值 ¥' + fmt(num(x.nav), 2)
-      + ' · ' + esc(x.month) + ' 月末 · 申请 ' + esc(x.at) + '</div></div>'
-      + '<div class="rt"><b>' + tMoney(num(x.amt)) + '</b><i>应结</i>'
-      + (x.status === 'done' ? '' : '<div class="pl-acts"><button class="mini" data-pact="exitdone" data-id="'
-        + esc(x.id) + '">已付</button></div>')
-      + '</div></div>').join('');
-}
-
-function renderPool(){
-  if(!$('plNav')) return;
-  const p = poolP();
-  document.querySelectorAll('#pTaxModeChips button').forEach(b=>{
-    b.classList.toggle('on', b.dataset.ptm === String(p.taxMode || 'personal'));
-  });
-  const nv = poolNav(todayMonth());
-  const sh = nv.sh, unit = nv.unit, cap = sh * unit;
-
-  $('plNav').textContent = '¥' + fmt(nv.nav, 2);
-  $('plNavT').textContent = '每份净值 · ' + (nv.nav < unit
-    ? '低于面值（亏损已超准备金）' : '面值（亏损由准备金吸收）');
-  $('plShares').textContent = fmt(sh, 0);
-  $('plCap').textContent = tMoney(cap);
-  $('plKeep').textContent = tMoney(nv.keep);
-  $('plSumCard').classList.toggle('loss', nv.nav < unit);
-
-  /* 出资人 */
-  const active = poolActive();
-  if($('plInvN')) $('plInvN').textContent = active.length + ' 人 · ' + fmt(sh, 0) + ' 份'
-    + (num(p.target) > 0 ? ' / 目标 ' + fmt(num(p.target), 0) + ' 份' : '');
-  if($('plInvList')){
-    if(!POOL.inv.length){
-      $('plInvList').innerHTML = '<div class="hint" style="margin:0">还没有出资人。点下面「新增出资人」登记第一份。</div>';
-    }else{
-      $('plInvList').innerHTML = POOL.inv.map(v => {
-        const s = invShares(v);
-        const rows = invPaidRows(v.id);
-        const paidNet = rows.reduce((t, x) => t + x.net, 0);
-        const invest = invInvest(v, unit);
-        const lots = invLots(v);
-        const can = invCanExit(v);
-        const tag = v.status === 'out' ? '<span class="pl-tag off">已退出</span>'
-          : (can && can > today() ? '<span class="pl-tag warn">锁定至 ' + can.slice(5) + '</span>' : '');
-        return '<div class="pl-inv"><div><div class="nm">' + esc(v.name) + tag + '</div>'
-          + '<div class="mt">' + fmt(s, 0) + ' 份 · 累计投入 ' + tMoney(invest)
-          + (v.phone ? ' · ' + esc(v.phone) : '')
-          + '<br>首投 ' + (invFirstDate(v) || '—') + ' · ' + lots.length + ' 笔 · 累计到手 ' + tMoney(paidNet)
-          + '</div></div>'
-          + '<div class="rt"><b>' + fmt(s, 0) + '</b><i>份</i>'
-          + '<div class="pl-acts"><button class="mini" data-pact="detail" data-id="' + esc(v.id) + '">明细</button>'
-          + '<button class="mini" data-pact="addlot" data-id="' + esc(v.id) + '">加份</button>'
-          + (s > 0 ? '<button class="mini" data-pact="exit" data-id="' + esc(v.id) + '">退出</button>' : '')
-          + '</div></div></div>';
-      }).join('');
-    }
-  }
-
-  /* 退出窗口 */
-  const w = exitWin();
-  if($('plWin')){
-    if(!w){
-      if($('plWinT')) $('plWinT').textContent = '—';
-      $('plWin').innerHTML = '<div class="hint" style="margin:0">退出窗口月没设对，去下面参数里改成 3,6,9,12 这种格式。</div>';
-    }else{
-      if($('plWinT')) $('plWinT').textContent = w.ym + ' 窗口';
-      const capSh = Math.max(1, Math.floor(sh * Math.max(0, num(p.exitCapPct)) / 100));
-      let h = '';
-      h += lineHTML('下次窗口日', w.date + '（' + fmt(w.days, 0) + ' 天后）');
-      h += lineHTML('申请截止', w.deadline + (w.open ? ' · 窗口已开' : '（还有 ' + fmt(w.notice, 0) + ' 天）'));
-      h += lineHTML('单次上限 ' + fmt(num(p.exitCapPct), 0) + '%', fmt(capSh, 0) + ' 份 · ' + tMoney(capSh * unit));
-      h += lineHTML('锁定期', fmt(num(p.lockMonths), 0) + ' 个月');
-      h += lineHTML('窗口月', String(p.exitMonths).split(',').join(' / ') + ' 月');
-      $('plWin').innerHTML = h;
-    }
-  }
-  renderPoolExits();
-  fillPoolMonth();
-  renderPoolPrev();
-  renderPoolHist();
-  renderPoolDetail();
-}
-
-/* ================= 资金池：表单与动作 ================= */
-function poolForm(title, html, onOk){
-  openSheet(title, html + '<div class="btns" style="margin-top:14px">'
-    + '<button class="btn pri" id="plOk">确定</button></div>');
-  $('plOk').onclick = ()=>{ if(onOk() !== false) closeSheet(); };
-}
-
-function poolAddSheet(){
-  const unit = num(poolP().unit) || 5000;
-  poolForm('新增出资人',
-    '<div class="g2">'
-    + '<label class="f"><span>姓名</span><input type="text" id="npName" placeholder="张三"></label>'
-    + '<label class="f"><span>手机号 <i>可不填</i></span><input type="text" id="npPhone" inputmode="tel"></label>'
-    + '</div>'
-    + '<div class="g2">'
-    + '<label class="f"><span>认购份数 <i>每份 ' + fmt(unit, 0) + ' 元</i></span>'
-    + '<input type="text" id="npLots" inputmode="numeric" placeholder="10"></label>'
-    + '<label class="f"><span>认购日期 <i>到账日</i></span>'
-    + '<input type="text" id="npDate" value="' + today() + '"></label>'
-    + '</div>'
-    + '<div class="hint">1 份起。日期用于「月中新进的按持有天数折算」，请填实际到账那天。</div>',
-    ()=>{
-      const name = $('npName').value.trim();
-      const n = Math.floor(num($('npLots').value));
-      if(!name){ toast('先填姓名'); return false; }
-      if(n <= 0){ toast('份数要大于 0'); return false; }
-      const d = $('npDate').value.trim() || today();
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){ toast('日期写成 2026-11-26'); return false; }
-      POOL.inv.push({
-        id:'i' + (POOL.seq++), name, phone:$('npPhone').value.trim(),
-        lots:[{id:'l' + (POOL.seq++), d, n, u:unit}],
-        status:'in', at:new Date().toISOString()
-      });
-      poolSave(); renderPool();
-      toast('已登记 ' + name + ' ' + n + ' 份 · ' + tMoney(n * unit));
-    });
-}
-
-function poolLotSheet(id){
-  const inv = invById(id);
-  if(!inv) return;
-  const unit = num(poolP().unit) || 5000;
-  poolForm('加份 · ' + inv.name,
-    '<div class="g2">'
-    + '<label class="f"><span>增加份数 <i>每份 ' + fmt(unit, 0) + ' 元</i></span>'
-    + '<input type="text" id="nlN" inputmode="numeric" placeholder="5"></label>'
-    + '<label class="f"><span>到账日期</span>'
-    + '<input type="text" id="nlD" value="' + today() + '"></label>'
-    + '</div>'
-    + '<div class="hint">当前 ' + fmt(invShares(inv), 0) + ' 份。每一批单独记日期，这样新加的钱只从到账那天开始算分配。</div>',
-    ()=>{
-      const n = Math.floor(num($('nlN').value));
-      if(n <= 0){ toast('份数要大于 0'); return false; }
-      const d = $('nlD').value.trim() || today();
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){ toast('日期写成 2026-11-26'); return false; }
-      if(!Array.isArray(inv.lots)) inv.lots = [];
-      inv.lots.push({id:'l' + (POOL.seq++), d, n, u:unit});
-      if(inv.status === 'out') inv.status = 'in';
-      poolSave(); renderPool();
-      toast('已加 ' + n + ' 份');
-    });
-}
-
-function poolExitSheet(id){
-  const inv = invById(id);
-  if(!inv) return;
-  const have = invShares(inv);
-  const can = invCanExit(inv);
-  const q = exitQuote(id, have);
-  poolForm('退出 · ' + inv.name,
-    '<div class="pl-note">按 <b>' + q.month + ' 月末</b> 净值 <b>¥' + fmt(q.nav, 2) + '</b> / 份 结算。'
-    + (can && can > today() ? '<br><b style="color:#a2650e">该出资人锁定到 ' + can + '，正常应在窗口期申请；这里仍可登记，但建议先谈好。</b>' : '')
-    + '</div>'
-    + '<div class="g2">'
-    + '<label class="f"><span>退出份数 <i>最多 ' + fmt(have, 0) + ' 份</i></span>'
-    + '<input type="text" id="nxN" inputmode="numeric" value="' + fmt(have, 0).replace(/,/g, '') + '"></label>'
-    + '<label class="f"><span>应结金额 <i>元 · 自动</i></span>'
-    + '<input type="text" id="nxAmt" value="' + fmt(q.amt, 2).replace(/,/g, '') + '" readonly></label>'
-    + '</div>'
-    + '<div class="hint">应结 = 份数 × 每份净值。本方案不设准备金，净值平时等于面值；亏损当月即按份数下调净值，盈利先补回面值再分红——亏的钱由出资人一起担，这就是「共担风险」的落点。</div>',
-    ()=>{
-      const n = Math.floor(num($('nxN').value));
-      if(n <= 0 || n > have){ toast('份数要在 1 ~ ' + have + ' 之间'); return false; }
-      const qq = exitQuote(id, n);
-      POOL.exits.push({
-        id:'x' + (POOL.seq++), invId:id, name:inv.name, shares:n,
-        month:qq.month, nav:qq.nav, amt:qq.amt, at:today(), status:'doing'
-      });
-      takeShares(id, n);
-      poolSave(); renderPool();
-      toast(inv.name + ' 退出 ' + n + ' 份，应结 ¥' + fmt(qq.amt, 2));
-    });
-}
-
-function genDist(){
-  const m = $('plMonth').value;
-  if(!monthOK(m)){ toast('先选月份'); return; }
-  const r = poolCalc(m);
-  const exist = POOL.dist.find(d => String(d.m) === m);
-  if(exist && exist.paid){ toast('该月已标记发放，不能再重算'); return; }
-  if(!r.shares){ toast('还没有在册份数，先登记出资人'); return; }
-  const rec = {
-    id: exist ? exist.id : ('d' + (POOL.seq++)),
-    m, at:new Date().toISOString(),
-    net:r.N, cars:r.cars, reserve:r.reserve, carryIn:r.carryIn, carryUsed:r.carryUsed,
-    dist:r.dist, invPct:r.invPct, invTotal:r.invTotal, perShare:r.perShare,
-    taxMode:r.taxMode, taxName:r.taxName, taxPct:r.taxPct, taxTotal:r.taxTotal,
-    netTotal:r.netTotal, perShareNet:r.perShareNet,
-    shares:r.shares, nav:r.nav, items:r.items, opAmt:r.opAmt,
-    labor:r.labor, costLabor:r.costLabor, costOffice:r.costOffice, costTravel:r.costTravel, opNet:r.opNet,
-    paid:false, paidAt:''
-  };
-  if(exist) POOL.dist[POOL.dist.indexOf(exist)] = rec;
-  else POOL.dist.push(rec);
-  POOL.dist.sort((a, b) => String(a.m).localeCompare(String(b.m)));
-  poolSave(); renderPool();
-  toast(m + ' 分配表已生成：可分配 ¥' + fmt(r.dist, 0) + '，应分 ¥' + fmt(r.invTotal, 0)
-    + '，代扣后实付 ¥' + fmt(r.netTotal, 0));
-}
-
-function markDistPaid(id){
-  const d = POOL.dist.find(x => String(x.id) === String(id));
-  if(!d) return;
-  if(!confirm('确认 ' + d.m + ' 的钱已全部打给出资人？\n标记后这份月报锁定，不再随台账重算。')) return;
-  d.paid = true; d.paidAt = today();
-  poolSave(); renderPool(); toast('已标记发放');
-}
-
-function exportPoolDist(id){
-  const d = POOL.dist.find(x => String(x.id) === String(id));
-  if(!d) return;
-  const rows = [['月份', '姓名', '份数', '应分（含税）',
-    '代扣' + taxLabel(d.taxMode || poolP().taxMode) + '(' + fmt(num(d.taxPct),0) + '%)',
-    '实付到手', '发放状态']];
-  (d.items || []).forEach(x => rows.push([
-    d.m, x.name, x.shares,
-    fmt(num(x.amt), 2).replace(/,/g, ''),
-    fmt(num(x.tax), 2).replace(/,/g, ''),
-    fmt(x.net === undefined ? num(x.amt) : num(x.net), 2).replace(/,/g, ''),
-    d.paid ? '已发放' : '待发放'
-  ]));
-  rows.push(['合计', '', d.shares,
-    fmt(num(d.invTotal), 2).replace(/,/g, ''),
-    fmt(num(d.taxTotal), 2).replace(/,/g, ''),
-    fmt(d.netTotal === undefined ? num(d.invTotal) : num(d.netTotal), 2).replace(/,/g, ''), '']);
-  download('月度分配表-' + d.m + '.csv', toCSV(rows));
-}
-
-function exportPoolLedger(){
-  const unit = num(poolP().unit) || 5000;
-  const rows = [['姓名', '手机', '在册份数', '累计投入', '首投日期',
-    '投入明细(日期 份数×单价=金额)', '累计应分(含税)', '累计代扣', '累计到手',
-    '每月分红(月:到手)', '状态', '锁定期至']];
-  POOL.inv.forEach(v => {
-    const lots = invLots(v).slice().sort((a,b)=> String(a.d||'').localeCompare(String(b.d||'')));
-    const prs = invPaidRows(v.id);
-    const paid = prs.reduce((t,x)=> t + x.amt, 0);
-    const tax = prs.reduce((t,x)=> t + x.tax, 0);
-    const paidNet = prs.reduce((t,x)=> t + x.net, 0);
-    rows.push([
-      v.name, v.phone || '', fmt(invShares(v),0), fmt(invInvest(v,unit),2).replace(/,/g,''), invFirstDate(v),
-      lots.map(l => (l.d || '') + ' ' + fmt(num(l.n),0) + '×' + fmt(lotUnit(l,unit),0)
-        + '=' + fmt(lotAmt(l,unit),0)).join(' | '),
-      fmt(paid,2).replace(/,/g,''), fmt(tax,2).replace(/,/g,''), fmt(paidNet,2).replace(/,/g,''),
-      prs.map(x => x.m + ':' + fmt(x.net,2)).join(' | '),
-      v.status === 'out' ? '已退出' : '在册', invCanExit(v)
-    ]);
-  });
-  download('出资台账-' + today() + '.csv', toCSV(rows));
-}
-
-function subText(id){
-  const inv = invById(id);
-  if(!inv) return '';
-  const p = poolP();
-  const s = invShares(inv);
-  const unit = num(p.unit) || 5000;
-  return [
-    '份额认购确认书',
-    '',
-    '甲方（经营方）：' + (p.operator || '鹏淼国贸林业部'),
-    '乙方（出资方）：' + inv.name + (inv.phone ? '　电话：' + inv.phone : ''),
-    '',
-    '一、合作性质',
-    '双方系木片购销项目的合作经营关系，依《合作经营协议》共同投资、共担风险、共享收益。',
-    '本确认书不是借款、不是股权投资，乙方不成为甲方股东、不办理工商登记。',
-    '',
-    '二、认购份额',
-    '认购 ' + fmt(s, 0) + ' 份，每份 ' + fmt(unit, 0) + ' 元，合计 ' + fmt(s * unit, 0) + ' 元。',
-    '认购日期：' + (invFirstDate(inv) || '—') + '。',
-    '',
-    '三、收益与风险',
-    '甲方按月度可分配利润的 ' + fmt(num(p.invPct), 0) + '% 向全体出资人分配（含税），按「份·天」折算，同份同权。',
-    '分配额由甲方按 ' + fmt(num(p.taxPct), 0) + '% 代扣' + taxLabel(p.taxMode)
-      + '后支付（税目以主管税务机关实际认定为准），乙方实得为分配额的 '
-      + fmt(100 - num(p.taxPct), 0) + '%，税款由甲方申报缴纳，乙方不再另行承担。',
-    '盈亏共担：当月无利润或亏损时不分配，且不补发、不保底。',
-    '本金不保本：退出时按届时每份净值结算，净值可能低于 ' + fmt(unit, 0) + ' 元。',
-    '',
-    '四、分配与退出',
-    '每月 ' + fmt(num(p.reportDay), 0) + ' 日出上月经营月报，' + fmt(num(p.payDay), 0) + ' 日前打款。',
-    '锁定期 ' + fmt(num(p.lockMonths), 0) + ' 个月；期满后每年 ' + String(p.exitMonths)
-      + ' 月开放退出窗口，须提前 ' + fmt(num(p.noticeDays), 0) + ' 天书面申请。',
-    '单次退出不超过在册份数的 ' + fmt(num(p.exitCapPct), 0) + '%，超出部分排队。',
-    '',
-    '五、乙方的权利',
-    '1. 每月收到经营月报；2. 查阅本项目收支凭证；3. 对停止经营、清算、变更分成比例等重大事项有知情权与表决权。',
-    '',
-    '六、资金用途',
-    '仅限木片采购付款、运费、加工费及本项目直接相关的经营支出，不得挪用。',
-    '',
-    '七、其他',
-    '本确认书与《合作经营协议》《风险揭示书》共同构成完整约定。一式两份，双方各持一份。',
-    '',
-    '甲方（盖章）：____________________',
-    '乙方（签字）：____________________',
-    '日期：' + today()
-  ].join('\n');
-}
-
-function poolSubSheet(id){
-  let inv = id ? invById(id) : null;
-  if(!inv){
-    const act = poolActive()[0] || POOL.inv[0];
-    if(!act){ toast('先登记出资人'); return; }
-    inv = act;
-  }
-  const txt = subText(inv.id);
-  openSheet('份额认购确认书',
-    '<div class="hint" style="margin:0 0 10px">' + esc(inv.name) + ' · ' + fmt(invShares(inv), 0)
-    + ' 份。可直接复制发微信，打印后双方签字。</div>'
-    + '<textarea readonly style="width:100%;height:46vh;border:1px solid #dde2da;border-radius:11px;'
-    + 'padding:10px;font-size:12px;line-height:1.6;font-family:inherit;background:#fbfcf9;'
-    + 'resize:none;color:var(--ink)">' + esc(txt) + '</textarea>'
-    + '<div class="btns" style="margin-top:12px"><button class="btn pri" id="plCopySub">复制全文</button></div>');
-  const b = $('plCopySub');
-  if(b) b.onclick = ()=> copyText(txt);
 }
 
 /* ---- 备份 / 合并同步 / 快照 / 归档 ---- */
@@ -4669,6 +3794,7 @@ function showImport(d){
 function applyImport(kind){
   const d = _pendingImport;
   if(!d){ closeSheet(); return; }
+  if(kind === 'replace' && !confirm('覆盖导入会清掉当前全部台账和参数（会先自动存一份快照），确定继续？')) return;
   const snapOk = snapshot('导入前');
   if(!snapOk && kind === 'replace'){ toast('快照存不下，先导出备份再覆盖'); return; }
   let added = 0, updated = 0;
@@ -4676,13 +3802,6 @@ function applyImport(kind){
     REC = (Array.isArray(d.REC) ? d.REC : []).filter(r=> r && r.inp);
     P = Object.assign({}, DEF, d.P || {});
     P.fund = fundP();
-    P.pool = poolP();
-    if(d.POOL && typeof d.POOL === 'object' && Array.isArray(d.POOL.inv)){
-      POOL = Object.assign({}, POOL_DEF, d.POOL, {
-        inv: d.POOL.inv || [], dist: d.POOL.dist || [], exits: d.POOL.exits || []
-      });
-      poolSave();
-    }
     added = REC.length;
   }else{
     const plan = planImport(d);
@@ -4717,44 +3836,10 @@ function applyImport(kind){
       });
       P.fund = cur;
     }
-    /* 资金池参数：只补还是默认值的那些，别把本机调过的覆盖掉 */
-    const sp = src.pool;
-    if(sp && typeof sp === 'object'){
-      const cur = poolP();
-      Object.keys(DEF.pool).forEach(k=>{
-        const dv = DEF.pool[k];
-        const isDef = cur[k] === dv || cur[k] === undefined || cur[k] === null || cur[k] === '';
-        if(isDef && sp[k] !== undefined && sp[k] !== null && sp[k] !== '') cur[k] = sp[k];
-      });
-      P.pool = cur;
-    }
-    /* 出资人按姓名并集，分配记录按月份并集，已有的不动 */
-    const dp2 = (d.POOL && typeof d.POOL === 'object') ? d.POOL : null;
-    if(dp2){
-      const names = new Set(POOL.inv.map(v=> String(v.name || '')));
-      (Array.isArray(dp2.inv) ? dp2.inv : []).forEach(v=>{
-        if(!v || !v.name || names.has(String(v.name))) return;
-        names.add(String(v.name));
-        POOL.inv.push(Object.assign({}, v, {id:'i' + (POOL.seq++)}));
-      });
-      const ms = new Set(POOL.dist.map(x=> String(x.m)));
-      (Array.isArray(dp2.dist) ? dp2.dist : []).forEach(x=>{
-        if(!x || !x.m || ms.has(String(x.m))) return;
-        ms.add(String(x.m));
-        POOL.dist.push(Object.assign({}, x, {id:'d' + (POOL.seq++)}));
-      });
-      POOL.dist.sort((a, b)=> String(a.m).localeCompare(String(b.m)));
-      const xs = new Set(POOL.exits.map(x=> String(x.id)));
-      (Array.isArray(dp2.exits) ? dp2.exits : []).forEach(x=>{
-        if(!x || xs.has(String(x.id))) return;
-        xs.add(String(x.id));
-        POOL.exits.push(x);
-      });
-      poolSave();
-    }
   }
   REC.sort((a, b)=> String((b.inp || {}).date || '').localeCompare(String((a.inp || {}).date || '')));
   save(K.R, REC); save(K.P, P);
+  if(!_storageBad) _loadFallback = '';
   _pendingImport = null;
   closeSheet();
   fillSet(); applyParams(); renderChips(); renderRec(); renderSum(); render(); dataInfo();
@@ -4763,7 +3848,7 @@ function applyImport(kind){
 
 function snapshot(tag){
   try{
-    return ST.set(K.S, JSON.stringify({at: new Date().toISOString(), tag: tag || '', P, REC, POOL}));
+    return ST.set(K.S, JSON.stringify({at: new Date().toISOString(), tag: tag || '', P, REC}));
   }catch(e){ return false; }
 }
 /* 备份时间以裸字符串存；老版本可能存成了带引号的 JSON 串，读时剥掉 */
@@ -4776,6 +3861,8 @@ function markBackup(){
 function snapInfo(){
   const el = $('snapHint');
   if(!el) return;
+  const fb = fallbackText();
+  if(fb){ el.textContent = fb + (ST.get(K.S) ? ' 也可点下方按钮回到上一份快照。' : ' 本机没有快照，只能重新录入。'); return; }
   const raw = ST.get(K.S);
   if(!raw){ el.textContent = '还没有快照。每次导入、归档、清空前会自动留一份。'; return; }
   try{
@@ -4788,9 +3875,9 @@ function snapInfo(){
 function dataInfo(){
   let bytes = 0;
   try{
-    bytes = new Blob([JSON.stringify(P), JSON.stringify(REC), JSON.stringify(POOL), ST.get(K.S) || '']).size;
+    bytes = new Blob([JSON.stringify(P), JSON.stringify(REC), ST.get(K.S) || '']).size;
   }catch(e){
-    bytes = JSON.stringify(P).length + JSON.stringify(REC).length + JSON.stringify(POOL).length + (ST.get(K.S) || '').length;
+    bytes = JSON.stringify(P).length + JSON.stringify(REC).length + (ST.get(K.S) || '').length;
   }
   const dates = REC.map(r=> String((r.inp || {}).date || '')).filter(Boolean).sort();
   const range = dates.length ? (dates[0] + ' ~ ' + dates[dates.length - 1]) : '暂无记录';
@@ -4828,11 +3915,11 @@ function renderBkBar(){
 }
 
 function doBackup(){
-  const data = {v:5, app:'mobile', P, REC, POOL, at:new Date().toISOString()};
+  const data = {v:5, app:'mobile', P, REC, at:new Date().toISOString()};
   download('木片台账备份-' + today() + '.json', JSON.stringify(data, null, 2), 'application/json');
   markBackup();
   dataInfo();
-  toast('已导出 ' + REC.length + ' 车' + (POOL.inv.length ? ' + ' + POOL.inv.length + ' 位出资人' : '') + ' 备份');
+  toast('已导出 ' + REC.length + ' 车备份');
 }
 
 /* 按年归档 */
@@ -4901,17 +3988,10 @@ $('btnSnap').onclick = ()=>{
   snapshot('恢复前');
   P = Object.assign({}, DEF, s.P || {});
   P.fund = fundP();
-  P.pool = poolP();
   REC = Array.isArray(s.REC) ? s.REC : [];
-  if(s.POOL && typeof s.POOL === 'object'){
-    POOL = Object.assign({}, POOL_DEF, s.POOL, {
-      inv: s.POOL.inv || [], dist: s.POOL.dist || [], exits: s.POOL.exits || []
-    });
-    poolSave();
-  }
   save(K.P, P); save(K.R, REC);
+  if(!_storageBad) _loadFallback = '';
   fillSet(); applyParams(); renderChips(); renderRec(); renderSum(); render(); dataInfo();
-  if($('plNav')) renderPool();
   toast('已回到快照');
 };
 
@@ -4990,8 +4070,8 @@ const GX = {
 
 function rtOpts(sel, list, ph){
   if(!sel) return;
-  sel.innerHTML = '<option value="">' + ph + '</option>'
-    + list.map(n=> '<option value="' + n + '">' + n + '</option>').join('');
+  sel.innerHTML = '<option value="">' + esc(ph) + '</option>'
+    + list.map(n=> '<option value="' + esc(n) + '">' + esc(n) + '</option>').join('');
 }
 
 function rtFillCity(){
@@ -5014,7 +4094,7 @@ async function rtTree(city, key){
   }catch(e){}
   if(!key) return null;
   const u = 'https://restapi.amap.com/v3/config/district?keywords=' + encodeURIComponent(city)
-    + '&subdistrict=3&extensions=base&key=' + key;
+    + '&subdistrict=3&extensions=base&key=' + encodeURIComponent(key);
   const d = await rtJSONP(u);
   if(!d || d.status !== '1' || !d.districts || !d.districts.length) return null;
   const root = d.districts[0];
@@ -5062,23 +4142,17 @@ async function rtFillCounty(keep){
   }
 }
 
-/* 镇一级用「输入框 + 候选」，有数据可下拉，没数据可手打，不会出现空着没得选 */
+/* 镇一级和市、县同为下拉；候选来自行政区划树（需填高德 Key） */
 function rtFillTown(keep){
   const city = ($('rtCity') || {}).value || '';
   const county = ($('rtCounty') || {}).value || '';
-  const list = rtTownList(city, county);
-  const dl = $('rtTownDL');
-  if(dl) dl.innerHTML = list.map(n=> '<option value="' + n + '"></option>').join('');
-  const inp = $('rtTown');
-  if(inp){
-    inp.placeholder = list.length ? ('镇/乡 · ' + list.length + ' 个可选') : '镇 / 乡（手填）';
-    if(keep){
-      const w = (fundP().route || {}).fromTown || '';
-      if(w) inp.value = w;
-    }else{
-      inp.value = '';
-    }
-  }
+  const list = rtTownList(city, county).slice();
+  const sel = $('rtTown');
+  /* 已存过的镇即使暂时没有候选（没 Key / 缓存没加载）也要留在下拉里，刷新不丢 */
+  const want = keep ? ((fundP().route || {}).fromTown || '') : '';
+  if(want && list.indexOf(want) < 0) list.unshift(want);
+  rtOpts(sel, list, '镇 / 乡');
+  if(sel && want) sel.value = want;
   rtSyncFrom();
 }
 
@@ -5096,9 +4170,9 @@ function rtSyncFrom(){
   const county = (($('rtCounty') || {}).value || '').trim();
   const town = (($('rtTown') || {}).value || '').trim();
   const det = (($('rtFromDetail') || {}).value || '').trim();
-  if(!city){ el.textContent = '先选市，再选县；镇没有选项就直接写，最后补上厂名。'; return; }
+  if(!city){ el.textContent = '先选市，再选县，最后选镇；镇一级要先填高德 Key 才有候选，最后补上厂名。'; return; }
   const parts = [city, county, town, det].filter(Boolean);
-  el.innerHTML = '按这段地址定位：<b>' + parts.join(' ') + '</b>'
+  el.innerHTML = '按这段地址定位：<b>' + esc(parts.join(' ')) + '</b>'
     + (parts.length < 3 ? '　<i style="font-style:normal;color:var(--muted)">写得越具体越准</i>' : '');
 }
 
@@ -5194,6 +4268,8 @@ function rtLfLoad(cb){
     const l = document.createElement('link');
     l.id = 'lfCss'; l.rel = 'stylesheet';
     l.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';
+    l.integrity = 'sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H';
+    l.crossOrigin = 'anonymous';
     document.head.appendChild(l);
   }
   const srcs = [
@@ -5208,6 +4284,9 @@ function rtLfLoad(cb){
     if(i >= srcs.length) return fire(false);
     const sc = document.createElement('script');
     sc.src = srcs[i++];
+    /* 四个源的 1.9.4 文件字节完全一致（实测 sha384 相同），统一校验；均支持 CORS */
+    sc.integrity = 'sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH';
+    sc.crossOrigin = 'anonymous';
     sc.onload = ()=> fire(!!window.L);
     sc.onerror = ()=>{ if(sc.parentNode) sc.parentNode.removeChild(sc); next(); };
     document.head.appendChild(sc);
@@ -5256,7 +4335,7 @@ function rtStaticURL(r, key){
     + '&size=750*400&scale=1&paths=6,0x1e5442,0.9:' + line
     + '&markers=mid,0x1e5442,A:' + a[0].toFixed(5) + ',' + a[1].toFixed(5)
     + '|mid,0xb93b2f,B:' + c[0].toFixed(5) + ',' + c[1].toFixed(5)
-    + '&key=' + key;
+    + '&key=' + encodeURIComponent(key);
 }
 
 /* 地图组件或瓦片废了，退回静态图；再不行就只留文字 */
@@ -5266,7 +4345,7 @@ function rtMapFallback(){
   const key = rtKey();
   if(RT_M.map){ try{ RT_M.map.remove(); }catch(e){} RT_M.map = null; }
   if(key && r && r.pts && r.pts.length > 1){
-    box.innerHTML = '<img src="' + rtStaticURL(r, key) + '" alt="路线图" '
+    box.innerHTML = '<img src="' + esc(rtStaticURL(r, key)) + '" alt="路线图" '
       + 'style="width:100%;height:100%;object-fit:cover;display:block">';
     if($('rtMapTag')) $('rtMapTag').textContent = '静态路线图';
   }else{
@@ -5309,7 +4388,7 @@ function rtRoadRender(r){
   const legs = ((r && r.legs) || []).filter(x=> x.km >= 0.3);
   if(!legs.length){ box.innerHTML = '<div class="hint" style="margin:0">算过之后这里出分段路书。</div>'; return; }
   let h = '';
-  legs.slice(0, 14).forEach(x=> h += lineHTML(x.road, fmt(x.km, 1) + ' km · ' + fmt(x.min, 0) + ' 分'));
+  legs.slice(0, 14).forEach(x=> h += lineHTML(esc(x.road), fmt(x.km, 1) + ' km · ' + fmt(x.min, 0) + ' 分'));
   if(legs.length > 14) h += '<div class="hint" style="margin:7px 0 0">还有 ' + (legs.length - 14) + ' 段短路口，略去。</div>';
   box.innerHTML = h;
 }
@@ -5363,17 +4442,17 @@ function rtJSONP(url, ms){
 function rtAmapErr(d){
   const i = (d && d.info) || '未知错误';
   if(/INVALID|USERKEY|USER_KEY|QUOTA|DAILY_QUERY_OVER_LIMIT|OVER_LIMIT|FORBIDDEN/i.test(i))
-    return '高德拒绝了这次请求：' + i + '（Key 不对、类型不是「Web服务」，或当天配额用完）';
-  return i;
+    return '高德拒绝了这次请求：' + esc(i) + '（Key 不对、类型不是「Web服务」，或当天配额用完）';
+  return esc(i);
 }
 
 async function rtGeo(addr, key){
   const a = encodeURIComponent(addr);
-  let d = await rtJSONP('https://restapi.amap.com/v3/geocode/geo?address=' + a + '&key=' + key);
+  let d = await rtJSONP('https://restapi.amap.com/v3/geocode/geo?address=' + a + '&key=' + encodeURIComponent(key));
   if(d && d.status === '0' && /INVALID|USERKEY|USER_KEY|QUOTA|LIMIT|FORBIDDEN/i.test(d.info || ''))
     throw new Error(rtAmapErr(d));
   if(d && d.status === '1' && d.geocodes && d.geocodes.length) return d.geocodes[0].location;
-  d = await rtJSONP('https://restapi.amap.com/v3/place/text?keywords=' + a + '&offset=1&page=1&key=' + key);
+  d = await rtJSONP('https://restapi.amap.com/v3/place/text?keywords=' + a + '&offset=1&page=1&key=' + encodeURIComponent(key));
   if(d && d.status === '0' && /INVALID|USERKEY|USER_KEY|QUOTA|LIMIT|FORBIDDEN/i.test(d.info || ''))
     throw new Error(rtAmapErr(d));
   if(d && d.status === '1' && d.pois && d.pois.length) return d.pois[0].location;
@@ -5382,7 +4461,7 @@ async function rtGeo(addr, key){
 
 async function rtDrive(ori, dst, strat, key){
   const u = 'https://restapi.amap.com/v3/direction/driving?origin=' + ori + '&destination=' + dst
-    + '&strategy=' + strat + '&extensions=base&key=' + key;
+    + '&strategy=' + strat + '&extensions=base&key=' + encodeURIComponent(key);
   const d = await rtJSONP(u);
   if(!d || d.status !== '1' || !d.route || !d.route.paths || !d.route.paths.length)
     throw new Error((d && d.status === '0') ? rtAmapErr(d) : '没算出路线');
@@ -5545,7 +4624,7 @@ async function rtGo(onlyCode, silent){
     if(silent){
       const bd = $('rtBadge'); if(bd) bd.textContent = '自动测算失败';
       const out = $('rtOut');
-      if(out) out.insertAdjacentHTML('afterbegin', '<div class="hint" style="margin:0 0 8px;color:var(--warn)">自动测算没成：' + m + '　（点按钮重试，或手填里程）</div>');
+      if(out) out.insertAdjacentHTML('afterbegin', '<div class="hint" style="margin:0 0 8px;color:var(--warn)">自动测算没成：' + esc(m) + '　（点按钮重试，或手填里程）</div>');
     }else{
       alert('测算失败：' + m);
     }
@@ -5637,7 +4716,7 @@ document.addEventListener('change', ev=>{
 
 document.addEventListener('input', ev=>{
   const id = ev.target && ev.target.id;
-  if(id === 'rtFromDetail' || id === 'rtTown'){ rtSyncFrom(); rtAutoSoon(); }
+  if(id === 'rtFromDetail'){ rtSyncFrom(); rtAutoSoon(); }
 });
 
 function go(page){
@@ -5655,7 +4734,6 @@ function go(page){
     /* 页面曾 display:none，回来时地图容器尺寸变了，得重新量一次 */
     if(RT_M.map) setTimeout(()=>{ try{ RT_M.map.invalidateSize(); }catch(e){} }, 120);
   }
-  if(page === 'pool'){ fillPool(); renderPool(); }
 }
 document.querySelectorAll('[data-nav]').forEach(b=> b.onclick = ()=> go(b.dataset.nav));
 
@@ -5705,62 +4783,6 @@ $('grp').addEventListener('click', e=>{
   renderSum();
 });
 
-/* ---- 资金池：交互 ---- */
-if($('btnPoolAdd')) $('btnPoolAdd').onclick = ()=> poolAddSheet();
-if($('btnPoolPrev')) $('btnPoolPrev').onclick = ()=>{ renderPoolPrev(); toast('已按当前台账重算'); };
-if($('plMonth')) $('plMonth').onchange = ()=> renderPoolPrev();
-if($('btnPoolGen')) $('btnPoolGen').onclick = genDist;
-if($('btnPoolSaveP')) $('btnPoolSaveP').onclick = ()=>{
-  const p = readPoolP();
-  poolSetP(p);
-  fillPool(); renderPool();
-  toast('池子参数已保存');
-};
-if($('btnPoolCsv')) $('btnPoolCsv').onclick = ()=>{
-  const m = $('plMonth') ? $('plMonth').value : '';
-  let rec = POOL.dist.find(d=> String(d.m) === m);
-  if(!rec){
-    rec = distSorted().slice(-1)[0];
-    if(!rec){ toast('还没有生成过分配表'); return; }
-  }
-  exportPoolDist(rec.id);
-};
-if($('btnPoolLedger')) $('btnPoolLedger').onclick = exportPoolLedger;
-if($('btnPoolPersonCsv')) $('btnPoolPersonCsv').onclick = exportPoolPerson;
-if($('btnPoolSub')) $('btnPoolSub').onclick = ()=> poolSubSheet('');
-
-/* 代扣税目切换：带出各自默认税率，仍允许在输入框手改 */
-document.querySelectorAll('#pTaxModeChips button').forEach(b=>{
-  b.onclick = ()=>{
-    const p = poolP();
-    p.taxMode = b.dataset.ptm;
-    p.taxPct = p.taxMode === 'business' ? num(p.businessTaxPct) : num(p.personalTaxPct);
-    if(!(p.taxPct > 0)) p.taxPct = p.taxMode === 'business' ? 5 : 20;
-    poolSetP(p);
-    fillPool(); renderPool();
-    toast('已切换为' + taxLabel(p.taxMode) + '，代扣 ' + fmt(num(p.taxPct),0) + '%');
-  };
-});
-
-const _poolSec = document.querySelector('[data-page="pool"]');
-if(_poolSec) _poolSec.addEventListener('click', e=>{
-  const b = e.target.closest('[data-pact]');
-  if(!b) return;
-  const a = b.dataset.pact, id = b.dataset.id;
-  if(a === 'detail'){ poolInvDetailSheet(id); return; }
-  if(a === 'addlot'){ poolLotSheet(id); return; }
-  if(a === 'exit'){ poolExitSheet(id); return; }
-  if(a === 'pay'){ markDistPaid(id); return; }
-  if(a === 'distcsv'){ exportPoolDist(id); return; }
-  if(a === 'exitdone'){
-    const x = POOL.exits.find(y=> String(y.id) === String(id));
-    if(!x) return;
-    x.status = 'done'; x.doneAt = today();
-    poolSave(); renderPool(); toast('已标记结算完成');
-    return;
-  }
-});
-
 /* ---- 启动 ---- */
 (function init(){
   $('date').value = today();
@@ -5771,11 +4793,15 @@ if(_poolSec) _poolSec.addEventListener('click', e=>{
   renderChips();
   renderRec();
   renderSum();
-  fillPool();
   try{ rtKeyFromUrl(); }catch(e){}
   try{ rtFillCity(); rtFillMills(); }catch(e){}
   go('calc');
   render();
+  const fb = fallbackText();
+  if(fb){
+    toast(_storageBad ? '本机存储不可用，改动不会保存' : '数据读取失败，已回退默认值');
+    if($('snapHint')) $('snapHint').textContent = fb + (ST.get(K.S) ? ' 可点下方「回到上一份快照」恢复。' : ' 本机没有快照，只能重新录入。');
+  }
   try{ if($('verTag')) $('verTag').textContent = '当前：手机全能版 · ' + APP_BUILD; }catch(e){}
   /* 打开就静默拉一次最新报价；900ms 让首屏先画完，别抢资源 */
   setTimeout(()=>{ try{ autoPx(); }catch(e){} }, 900);
