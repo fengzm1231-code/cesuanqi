@@ -467,6 +467,7 @@ details .body{padding-bottom:2px}
 .doc-sum>div{text-align:center;min-width:0}
 .doc-sum span{display:block;font-size:11px;color:var(--muted)}
 .doc-sum b{display:block;margin-top:4px;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:1099px){.doc-sum{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px;padding:11px 12px}.doc-sum b{font-size:13.5px}}
 .doc-todo{color:var(--muted);font-weight:400}
 .doc-cmp{padding:10px 14px;border-bottom:1px solid var(--line2);background:#fff}
 .doc-cmp-t{font-size:11px;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
@@ -1535,11 +1536,11 @@ details.fold>.body{padding-top:5px}
       </div>
       <div class="calc-line" id="chipLine" style="display:none">
         <span>出片量</span><b id="chipOut">—</b>
-        <button class="mini" id="btnChipFill" type="button" style="margin-left:auto;align-self:center">按这个填湿重</button>
+        <button class="mini" id="btnChipFill" type="button" style="margin-left:auto;align-self:center">按出片量填写湿重</button>
       </div>
       <div class="calc-line">
         <span>绝干吨</span><b id="dryOut">—</b>
-        <small id="dryHint">填湿重与含水率自动换算</small>
+        <small id="dryHint">输入湿重与含水率自动换算</small>
       </div>
     </div>
       </div>
@@ -1548,7 +1549,7 @@ details.fold>.body{padding-top:5px}
       <div class="card-h"><b>纸厂与价格</b><span class="ch-r"><span id="priceHint">元 / 湿吨</span><button class="mini" id="btnPxFetch2" type="button">一键查最新报价</button></span></div>
       <label class="f"><span>纸厂</span><select id="mill"></select></label>
       <label class="f" style="margin-top:10px"><span>品类 / 等级</span><select id="cat"></select></label>
-      <div class="pxn" id="pxNote">选纸厂和品类，自动带出挂牌价；也可直接手填成交价</div>
+      <div class="pxn" id="pxNote">选择纸厂与品类自动带出挂牌价；亦可直接填写成交价</div>
       <div class="g2" style="margin-top:10px">
         <label class="f" id="fPw"><span id="lbPw">采购价 <i>元/湿吨</i></span>
           <input type="text" inputmode="decimal" id="pw" placeholder="0"></label>
@@ -1575,7 +1576,7 @@ details.fold>.body{padding-top:5px}
           <input type="text" inputmode="decimal" id="plog" placeholder="0"></label>
       </div>
       <div class="g2" id="rowLog2" style="display:none">
-        <label class="f"><span>出片率 <i>% · 出片÷原木</i></span>
+        <label class="f"><span>出片率 <i>% · 出片量 ÷ 原木湿吨</i></span>
           <input type="text" inputmode="decimal" id="r" placeholder="60~70"></label>
         <label class="f"><span>加工费 <i id="procUnit">元/湿吨原木</i></span>
           <input type="text" inputmode="decimal" id="process" placeholder="0"></label>
@@ -1637,7 +1638,7 @@ details.fold>.body{padding-top:5px}
     </div>
 
     <div class="btns">
-      <button class="btn pri" id="btnSave">保存这车</button>
+      <button class="btn pri" id="btnSave">保存本车</button>
       <button class="btn gh" id="btnClear">清空</button>
     </div>
   </section>
@@ -1658,14 +1659,14 @@ details.fold>.body{padding-top:5px}
     <div class="turn-grid">
       <div class="turn-col turn-in">
         <div class="card">
-          <div class="card-h"><b>投多少钱</b><span>本金 × 天数</span></div>
+          <div class="card-h"><b>投资规模</b><span>本金 × 运营天数</span></div>
           <div class="g2">
             <label class="f"><span>投入资金 <i>万元</i></span>
               <input type="text" id="fCap" inputmode="decimal" placeholder="如 50"></label>
             <label class="f"><span>资金年化利率 <i>% · 自有填 0</i></span>
               <input type="text" id="fRate" inputmode="decimal" placeholder="自有填 0"></label>
           </div>
-          <div class="flab" style="margin-top:13px">一年实际能跑多少天 <i>点一个，或自己填</i></div>
+          <div class="flab" style="margin-top:13px">年有效运营天数 <i>选择预设值或手动输入</i></div>
           <div class="dayrow">
             <div class="fs" id="fDayChips" style="margin:0">
               <button data-fd="365">365</button>
@@ -1675,27 +1676,27 @@ details.fold>.body{padding-top:5px}
             </div>
             <input type="text" id="fActiveDays" inputmode="numeric" placeholder="自定义">
           </div>
-          <div class="hint">雨天、检修、春节都停，288 天 ≈ 月均 24 个工作日；利润与年化都按这个折算。</div>
+          <div class="hint">雨季、检修与春节期间停运；288 天约合月均 24 个工作日，利润与年化收益率均按此折算。</div>
           <details class="fold"><summary>口径与依据</summary>
             <div class="body">
-              <div class="hint" style="margin:0 0 6px">实体经营不可能 365 天连轴转：雨季、道路管制、纸厂检修、春节都会停，木片与运输受影响尤其大。雨季长的年份可填 250 天；填 365 是「连续满跑」的理论口径，不宜对外说。</div>
-              <div class="hint" style="margin:0">自有资金利率填 0；用流贷或托盘资金，填实际年化。</div>
+              <div class="hint" style="margin:0 0 6px">雨季、道路管制、纸厂检修与春节均会停运，木片与运输尤为明显。雨季较长年份可填 250 天；365 天为连续满负荷理论口径，不宜对外披露。</div>
+              <div class="hint" style="margin:0">自有资金利率填 0；使用流动资金贷款或托盘资金时，按实际年化利率填写。</div>
             </div>
           </details>
         </div>
 
         <div class="card">
-          <div class="card-h"><b>钱什么时候回来</b><span id="tBadge">—</span></div>
+          <div class="card-h"><b>资金回笼周期</b><span id="tBadge">—</span></div>
           <div class="g2">
             <label class="f"><span>在途运输 <i>天</i></span>
               <input type="text" id="fTransit" inputmode="decimal" placeholder="2"></label>
             <label class="f"><span>上游付款占用 <i>天</i></span>
               <input type="text" id="fUp" inputmode="decimal" placeholder="0"></label>
           </div>
-          <div class="flab" style="margin-top:13px">出磅时段 <i>14 点是分界</i></div>
+          <div class="flab" style="margin-top:13px">出磅时段 <i>以 14 点为界</i></div>
           <div class="fs" id="fPreChips">
-            <button data-fp="0">14 点前 · 当天结</button>
-            <button data-fp="1">14 点后 · 次日结</button>
+            <button data-fp="0">14 点前 · 当日结算</button>
+            <button data-fp="1">14 点后 · 次日结算</button>
           </div>
           <div class="g3">
             <label class="f"><span>化验 <i>天</i></span>
@@ -1706,16 +1707,16 @@ details.fold>.body{padding-top:5px}
               <input type="text" id="fCollect" inputmode="decimal" placeholder="0"></label>
           </div>
           <div class="hint" id="fTHint">一轮 = 上游 + 在途 + 账期</div>
-          <details class="fold"><summary>账期怎么来的</summary>
+          <details class="fold"><summary>账期构成</summary>
             <div class="body">
-              <div class="hint" style="margin:0">账期 = 化验 + 付尾款 + 回款在途，自动算、不用手填；一轮再往前加在途运输与上游占用。预付款按 <b>磅单湿吨 × 50% × 当日厂价 × 80%</b> 估，尾款等检测结果。</div>
-              <div class="hint" style="margin:6px 0 0">同样 30 万元：14 点前出磅、当天到账约撑 13.9 车/天；14 点后出磅、次日到账只剩 7.2 车——这道分界线是全流程最敏感的一环。</div>
+              <div class="hint" style="margin:0">账期 = 化验 + 付尾款 + 回款在途，系统自动计算；一轮周转另计在途运输与上游付款占用。<br>预付款按 <b>磅单湿吨 × 50% × 当日厂价 × 80%</b> 估算，尾款待检测结果确定。</div>
+              <div class="hint" style="margin:6px 0 0">同样 30 万元：14 点前出磅、当日到账可支撑约 13.9 车/天；14 点后出磅、次日到账仅 7.2 车。该时段划分是全流程敏感度最高的环节。</div>
             </div>
           </details>
         </div>
 
         <div class="card">
-          <div class="card-h"><b>单车口径</b><span id="tSrcTag">跟随测算</span></div>
+          <div class="card-h"><b>单车参数</b><span id="tSrcTag">跟随测算</span></div>
           <div class="fs" id="fSrcChips">
             <button type="button" id="btnSrcCalc" data-act="fund-sync" class="on">跟随当前测算</button>
             <button type="button" id="btnExpFromLedger">取台账均值</button>
@@ -1734,30 +1735,30 @@ details.fold>.body{padding-top:5px}
                 <button type="button" class="mini" id="btnRealFromLedger" data-act="real-from-ledger" title="按台账日均填入">取</button></div></label>
           </div>
           <div class="hint" id="fBaseHint">—</div>
-          <div class="hint exp-hint" id="expHint">台账均值只作参考，不改台账。</div>
+          <div class="hint exp-hint" id="expHint">台账均值仅作参考，不改变台账数据。</div>
         </div>
 
         <div class="card">
-          <div class="card-h"><b>这笔账怎么跑</b><span id="tMode">—</span></div>
+          <div class="card-h"><b>周转测算</b><span id="tMode">—</span></div>
           <div id="tLines"><div class="hint" style="margin:0">先填投入资金</div></div>
           <div class="card-sep"></div>
-          <div class="flab" style="margin:0 0 8px">几句实在话</div>
+          <div class="flab" style="margin:0 0 8px">测算说明</div>
           <div id="tTips"></div>
         </div>
 
         <div class="card">
-          <div class="card-h"><b>钱多了能赚多少</b><span id="tCmpTag">—</span></div>
+          <div class="card-h"><b>收益测算</b><span id="tCmpTag">—</span></div>
           <div class="pane-tabs" id="tPaneTabs">
-            <button type="button" data-tp="a" class="on">本金不变</button>
-            <button type="button" data-tp="b">利润滚进去</button>
+            <button type="button" data-tp="a" class="on">单利口径</button>
+            <button type="button" data-tp="b">复利口径</button>
           </div>
           <div id="tPaneA">
             <div id="tGrid"></div>
-            <div class="hint">账期只影响同时在途多少车，不影响利润。</div>
+            <div class="hint">账期仅影响同时在途车辆数，不影响单车利润。</div>
           </div>
           <div id="tPaneB" hidden>
-            <div class="hint" style="margin:0 0 2px">赚的钱一分不花全并回本金，钱一到账就多发几车；利息按日扣，停雨天不计利润但仍付息。</div>
-            <div class="flab" style="margin:11px 0 7px">滚多久 <i>填数字，右边选单位</i></div>
+            <div class="hint" style="margin:0 0 2px">测算前提：利润全额并回本金，回款到账即增加发车量；利息按日计提，停运日不计利润但仍计息。</div>
+            <div class="flab" style="margin:11px 0 7px">测算期限 <i>输入数值 · 右侧选择单位</i></div>
             <div class="dayrow">
               <input type="text" id="fCmpN" inputmode="decimal" placeholder="3">
               <div class="fs" id="fCmpUnit" style="margin:0">
@@ -1773,27 +1774,27 @@ details.fold>.body{padding-top:5px}
 
       <div class="turn-col turn-out">
         <div class="card" id="cardRoute">
-          <div class="card-h"><b>跑多远 · 路怎么走</b><span id="rtBadge">未测算</span></div>
+          <div class="card-h"><b>运距与路线</b><span id="rtBadge">未测算</span></div>
 
-          <div class="flab">起点 <i>市 / 县 / 镇 依次选</i></div>
+          <div class="flab">起点 <i>依次选择市 / 县 / 镇</i></div>
           <div class="g3">
             <label class="f"><select id="rtCity"><option value="">市</option></select></label>
             <label class="f"><select id="rtCounty"><option value="">县</option></select></label>
             <label class="f"><select id="rtTown"><option value="">镇 / 乡</option></select></label>
           </div>
-          <label class="f" style="margin-top:9px"><span>详细地点 <i>厂名 / 村名，越具体越准</i></span>
+          <label class="f" style="margin-top:9px"><span>详细地点 <i>厂名或村名，越具体越准确</i></span>
             <input type="text" id="rtFromDetail" placeholder="如 六景镇 XX木业" autocomplete="off"></label>
           <div class="hint" id="rtFromHint" style="margin:6px 0 0">—</div>
 
-          <div class="flab" style="margin-top:13px">终点 <i>预设纸厂，可改地址</i></div>
+          <div class="flab" style="margin-top:13px">终点 <i>预设纸厂，可修改地址</i></div>
           <label class="f"><select id="rtToSel"></select></label>
-          <label class="f" style="margin-top:9px"><span>纸厂地址 <i>改了就按你填的算</i></span>
+          <label class="f" style="margin-top:9px"><span>纸厂地址 <i>修改后按所填地址计算</i></span>
             <input type="text" id="rtTo" placeholder="市 + 县 + 镇 + 园区"></label>
 
-          <div class="flab" style="margin-top:13px">怎么走 <i>只给大车能走的两条</i></div>
+          <div class="flab" style="margin-top:13px">路线方案 <i>仅列重载车辆可通行的两条</i></div>
           <div class="fs" id="rtPlans" style="margin-bottom:0">
             <button type="button" data-rt="fast" class="on">高速优先 · 推荐</button>
-            <button type="button" data-rt="cheap">省过路费</button>
+            <button type="button" data-rt="cheap">节省过路费</button>
           </div>
 
           <label class="f" style="margin-top:10px"><span>计费车型 <i>按轴收费</i></span>
@@ -1805,22 +1806,22 @@ details.fold>.body{padding-top:5px}
               <option value="2">2 轴 · 4.5 吨以上</option>
             </select></label>
 
-          <div class="hint" style="margin:8px 0 0">里程、过路费、单程耗时全按联网测算取数，不用手填。广西高速货车按轴收费：6 轴 2.36 元/车公里、桥隧段另加 0.59，ETC 还有优惠——这里按基本费率算，属于偏保守。</div>
+          <div class="hint" style="margin:8px 0 0">里程、耗时与过路费均取自联网测算，不支持手动输入。广西高速公路货车按轴收费：6 轴 2.36 元/车公里，桥隧另加 0.59，ETC 优惠未计，结果偏保守。</div>
           <input type="hidden" id="rtKm" value="">
           <input type="hidden" id="rtHours" value="">
           <input type="hidden" id="rtTolls" value="">
 
-          <button class="mini" id="btnRouteGo" type="button" style="height:46px;width:100%;margin-top:10px;font-size:14px;font-weight:600">联网测算这条路线</button>
+          <button class="mini" id="btnRouteGo" type="button" style="height:46px;width:100%;margin-top:10px;font-size:14px;font-weight:600">联网测算路线</button>
 
           <div class="rt-mapbox">
-            <div id="rtMapCanvas"><div class="rt-mapempty">填好起终点，按上面按钮出路线图</div></div>
+            <div id="rtMapCanvas"><div class="rt-mapempty">填写起终点后，点击上方按钮生成路线图</div></div>
             <div class="rt-mapfoot"><span id="rtMapTag">路线图</span><span>可拖动 · 双指缩放</span></div>
           </div>
 
           <div id="rtOut"></div>
 
           <details id="detRouteRoad" style="margin-top:12px" open>
-            <summary>分段路书（每段路名、里程、耗时）</summary>
+            <summary>分段路书（路段名称、里程、耗时）</summary>
             <div class="body"><div id="rtRoad"></div></div>
           </details>
         </div>
@@ -1856,12 +1857,12 @@ details.fold>.body{padding-top:5px}
       <button data-fm="3">原木加工</button>
     </div>
     <div class="fs" id="fPay">
-      <button data-fp="" class="on">全部单</button>
+      <button data-fp="" class="on">全部单据</button>
       <button data-fp="open">未结清</button>
       <button data-fp="done">已结清</button>
     </div>
 
-    <div class="hint" id="ledHint" style="margin:-2px 0 9px">带 <b style="color:#8a5407;border:1px dashed #c99a52;border-radius:5px;padding:0 4px">估3</b> 的表示这车有 3 项是用挂牌价或默认值算的；点开一车，在单据 <b>02 预付款</b> / <b>05 尾款</b> 段填日期与实付，<b>03 段</b>填结算单绝干吨就算已核；点单据底部「标记已结清」，这里就显示已结清。标题行末尾的 <b style="color:#11563a;background:#e6f3ea;border:1px solid #9cc7ae;border-radius:5px;padding:0 4px">票齐 2/2</b> 是这车两张进项票都登记齐了，<b style="color:#8a5407;border:1px dashed #c99a52;border-radius:5px;padding:0 4px">票缺 1/2</b> 是还差一张。<b style="color:#4b554a;border:1px solid #b7bfb4;border-radius:5px;padding:0 4px;background:#eef0ec">已封</b> 表示这单已经封存：核对完、票据齐、款结清之后数据定稿，点开也只读，要改先撤销封存。</div>
+    <div class="hint" id="ledHint" style="margin:-2px 0 9px">带 <b style="color:#8a5407;border:1px dashed #c99a52;border-radius:5px;padding:0 4px">估3</b> 标记表示本车有 3 项按挂牌价或默认值测算；展开本车记录，在单据 <b>02 预付款</b> / <b>05 尾款</b> 段填写日期与实付金额，<b>03 段</b> 填写结算单绝干吨即视为已核；点击单据底部「标记已结清」后，此处显示已结清。标题行末尾的 <b style="color:#11563a;background:#e6f3ea;border:1px solid #9cc7ae;border-radius:5px;padding:0 4px">票齐 2/2</b> 表示本车两张进项票均已登记，<b style="color:#8a5407;border:1px dashed #c99a52;border-radius:5px;padding:0 4px">票缺 1/2</b> 表示尚缺一张。<b style="color:#4b554a;border:1px solid #b7bfb4;border-radius:5px;padding:0 4px;background:#eef0ec">已封</b> 表示本单已封存：核对完成、票据齐全、款项结清后数据定稿，展开后为只读状态，如需修改须先撤销封存。</div>
 
     <div class="desk-th desk-th-rec"><span>日期 · 车号</span><span>供应商 → 纸厂 · 品类 · 模式 · 绝干吨</span><span>账面税前</span><span>吨均</span><span>实收核对</span><span></span></div>
     <div id="recList"></div>
@@ -1939,7 +1940,7 @@ details.fold>.body{padding-top:5px}
       </div>
 
       <div class="card">
-        <div class="card-h"><b>期间费用</b><span id="moExpNote">逐笔录 · 不摊到车</span></div>
+        <div class="card-h"><b>期间费用</b><span id="moExpNote">逐笔登记 · 不摊入单车</span></div>
         <div class="exp-add" id="moExpAdd">
           <label class="f"><span>日期</span><input type="date" id="expDate"></label>
           <label class="f"><span>类别</span><select id="expCat"></select></label>
@@ -1948,8 +1949,8 @@ details.fold>.body{padding-top:5px}
           <label class="f span2"><span>摘要 <i>选填</i></span><input type="text" id="expNote" placeholder="12 月工资 / 加油 / 高铁票"></label>
           <label class="f exp-no"><span>凭证号 <i>选填</i></span><input type="text" id="expNo" placeholder="发票号 / 收据号"></label>
           <div class="exp-act">
-            <span class="exp-tip">按日期归到当月，季度、年度自动合计</span>
-            <button type="button" class="btn pri" id="expSave">记一笔</button>
+            <span class="exp-tip">按日期归属当月，季度与年度自动合计</span>
+            <button type="button" class="btn pri" id="expSave">登记一笔</button>
             <button type="button" class="btn gh" id="expCancel" style="display:none">取消</button>
           </div>
         </div>
@@ -1957,7 +1958,7 @@ details.fold>.body{padding-top:5px}
         <div class="g2" id="moExp" style="display:none"></div>
         <div class="exp-cat" id="moExpCat"></div>
         <div class="mo-h tot"><span class="k">期间费用合计</span><span class="v" id="moExpSum">¥0.00</span></div>
-        <div class="hint">人工、办公、租金这类跟某一辆车没关系，按月归集，不往车上摊。没有发票的支出也照实记，但不能税前扣除——汇算时要调增，等于多交一份税。</div>
+        <div class="hint">人工、办公、租金等按月归集，不摊入单车成本。无发票支出应如实登记，但不得税前扣除，汇算时需调增。</div>
       </div>
     </div>
 
@@ -1965,19 +1966,19 @@ details.fold>.body{padding-top:5px}
       <div class="card">
         <div class="card-h"><b id="moPlT">月度利润表</b><span id="moPlTag">按台账测算</span></div>
         <div id="moPl"></div>
-        <div class="hint" id="moPlHint">所得税按当月利润总额算一次，不逐车预扣；当月亏损就是 0，抵减要等汇算清缴。</div>
+        <div class="hint" id="moPlHint">所得税按当月利润总额一次计算，不逐车预扣；当月亏损按 0 计，抵减需待汇算清缴。</div>
       </div>
 
       <div class="card">
         <div class="card-h"><b>税款实缴</b><span id="moTaxNote">按申报期填实际数</span></div>
         <div class="g2" id="moTax"></div>
         <div id="moTaxCmp"></div>
-        <div class="hint" id="moTaxHint">「应缴估算」按台账逐车加总；实缴和它的差就是留抵、预缴、汇算调整，对不上不是错，但要看得出原因。</div>
+        <div class="hint" id="moTaxHint">应缴估算按台账逐车加总；与实际缴纳的差额来自留抵、预缴与汇算调整，应可追溯。</div>
       </div>
     </div>
 
     <div class="mo-hist card">
-      <div class="card-h"><b id="moHistT">近 6 个月</b><span>点一行切过去</span></div>
+      <div class="card-h"><b id="moHistT">近 6 个月</b><span>点击行切换期间</span></div>
       <div class="mo-hd"><span id="moHistHd">月份</span><span>车数</span><span>不含税收入</span><span>期间费用</span><span>利润总额</span><span></span></div>
       <div id="moHist"></div>
     </div>
@@ -1988,7 +1989,7 @@ details.fold>.body{padding-top:5px}
     <div class="set-grid">
       <div class="set-col">
     <div class="card">
-      <div class="card-h"><b>税率</b><span>改完自动保存</span></div>
+      <div class="card-h"><b>税率</b><span>修改后自动保存</span></div>
       <div class="g2">
         <label class="f"><span>附加税费率 <i>%</i></span><input type="text" inputmode="decimal" id="sSurtax" placeholder="12"></label>
         <label class="f"><span>企业所得税 <i>%</i></span><input type="text" inputmode="decimal" id="sItax" placeholder="25"></label>
@@ -2002,7 +2003,7 @@ details.fold>.body{padding-top:5px}
       </div>
     </div>
     <div class="card">
-      <div class="card-h"><b>基础档案</b><span>点框直接选，不用手打</span></div>
+      <div class="card-h"><b>基础档案</b><span>点击选择，无需手动输入</span></div>
 
       <details open>
         <summary>供应商</summary>
@@ -2027,17 +2028,19 @@ details.fold>.body{padding-top:5px}
       </details>
     </div>
     <div class="card">
-      <div class="card-h"><b>数据与备份</b><span>存在本机，不上传</span></div>
+      <div class="card-h"><b>数据与备份</b><span>数据存于本机，不上传</span></div>
       <div class="btns">
         <button class="btn" id="btnBackup">导出备份</button>
         <button class="btn" id="btnRestore">导入备份</button>
       </div>
       <input type="file" id="fileRestore" accept=".json,application/json" style="display:none">
       <div class="hint" id="dataHint">—</div>
-      <div class="btns" style="margin-top:10px">
-        <button class="btn" id="btnCsvAll">导出全部明细 CSV</button>
-      </div>
+      <label class="f" style="margin-top:10px"><span>按年归档 · 选择年份</span><select id="arcYear"></select></label>
       <div class="btns" style="margin-top:8px">
+        <button class="btn" id="btnArcClean" style="color:#b93b2f">导出该年并清理</button>
+      </div>
+      <div class="hint" id="arcHint">—</div>
+      <div class="btns" style="margin-top:10px">
         <button class="btn" id="btnCsvExp">导出费用流水 CSV</button>
       </div>
       <div class="hint" id="snapHint" style="margin-top:10px">—</div>
@@ -2045,46 +2048,33 @@ details.fold>.body{padding-top:5px}
         <button class="btn" id="btnSnap">回到上一份快照</button>
         <button class="btn" id="btnWipe" style="color:#b93b2f">清空全部台账</button>
       </div>
-      <div class="hint">导入默认是「合并」：日期＋车号＋供应商＋到厂湿重相同的视为同一车，取修改时间较新的那条；基础档案取并集，已有参数不会被覆盖。要整份替换时可选「覆盖导入」。<br>手机版导出的备份可直接导进来，本页导出的也能给手机版用。清理浏览器数据会连带清掉记录，建议每周导出一次。</div>
+      <div class="hint">导入默认合并，同车取较新者，档案取并集；需整份替换可选「覆盖导入」。两版备份可互导，建议每周导出一次。</div>
     </div>
     <div class="card">
-      <div class="card-h"><b>按年归档</b><span>跨年清理用</span></div>
-      <label class="f"><span>年份</span><select id="arcYear"></select></label>
-      <div class="btns" style="margin-top:10px">
-        <button class="btn" id="btnArcExport">导出这一年</button>
-        <button class="btn" id="btnArcClean" style="color:#b93b2f">导出并清理</button>
-      </div>
-      <div class="hint" id="arcHint">归档会先导出一份当年备份，再从本机删除；删除前自动留一份快照，可回滚。</div>
-    </div>
-    <div class="card">
-      <div class="card-h"><b>高德 Key</b><span>联网测距 · 填一次存本机</span></div>
-      <label class="f"><span>Web 服务 Key</span>
-        <input type="text" id="rtKey" placeholder="粘贴高德 Web服务 类型 Key"></label>
-      <div class="hint">在高德开放平台注册个人开发者，创建 Key 时服务平台选 <b>Web服务</b>（不是 Web端 JS API），免费配额 5000 次/日。<br>三种给法，任选其一：① 直接粘在这里（只存本机，不上传）；② 用 <b>地址?k=你的Key</b> 打开一次，页面存好后会自动抹掉地址；③ 写在源码顶部 <b>RT_CFG.amapKey</b>——这样发布出去别人打开即用，但公开仓库等于公开 Key，只建议放私有仓库。<br>填了 Key，镇一级才有下拉候选，里程、耗时、过路费、在途全自动，界面上不再给手填；不填 Key 就测不出来，这块只能空着。</div>
+      <div class="card-h"><b>高德 Key</b><span>联网测距 · 填写一次即存于本机</span></div>
+      <label class="f"><span>Web 服务 Key（选择 Web服务（非 Web端 JS API））</span>
+        <input type="text" id="rtKey" placeholder="粘贴 Key 值"></label>
     </div>
     <div class="card">
       <div class="card-h"><b>版本</b><span id="verTag">当前：电脑版</span></div>
       <div class="btns">
         <a class="btn" href="mobile.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">打开手机版</a>
       </div>
-      <div class="hint">本页与手机版功能、算法、纸厂报价完全一致，共用同一套本机数据；电脑版适合大屏看汇总，手机版适合现场记录。换设备时用「导出备份 → 合并导入」互传，合并不会冲掉已有记录。</div>
-      <div class="hint" id="verHint">看设置页底部的构建时间对不对：如果显示的比服务器上的旧，说明浏览器还存着旧页面，刷新或清一下缓存再开。</div>
+      <div class="hint">两版功能与算法一致；电脑版适合大屏汇总，手机版适合现场录入。换设备用「导出备份 → 合并导入」互传，合并不覆盖已有记录。</div>
+      <div class="hint" id="verHint">若构建时间早于服务器版本，说明加载了旧页面，请刷新或清除缓存后重开。</div>
     </div>
       </div>
       <div class="set-col">
     <div class="card">
-      <div class="card-h"><b>纸厂参考价</b><span id="pxAtTxt">采集 2026-11-25</span></div>
+      <div class="card-h"><b>纸厂参考价</b><span id="pxAtTxt">采集日期 2026-11-25</span></div>
       <div class="btns" style="margin:0 0 9px">
         <button class="btn pri" id="btnPxFetch">一键查最新报价</button>
         <button class="btn" id="btnPxPaste">粘贴日报更新</button>
       </div>
-      <div class="pxu" id="pxUpd">还没查过。内置价截至 2026-11-27，点上面按钮可联网取最新一版。</div>
-      <div class="hint" style="margin:0">含税绝干到厂挂牌价，<b>只读</b>，由联网报价自动写入，本页不提供改价。品类名后面是这条价的<b>报价日期</b>。<br><b>每档下面一行是上一期</b>：价有变动的整行带底色（<b style="color:#a42a16">红＝上调</b>、<b style="color:#11563a">绿＝下调</b>、<b style="color:#8a5407">黄＝停收</b>）。上期由软件自动记录，第一次改价后会一直留着比。<br><b>取证渠道按厂分工</b>：太阳南宁、太阳北海 → <b>公众号「广西太阳纸业国内木片部」</b>官方价目表（厂方直发，第一手）；广西仙鹤、广西建晖 → <b>美伊重工《木片价格日报》</b>最新一期（行业汇总，二手）。厂名后面的小标就是该厂当前用的渠道和日报日期。</div>
       <details style="margin-top:8px" open>
         <summary id="pxSummary">纸厂价目（4 家纸厂）</summary>
         <div class="body" id="pxBox"></div>
       </details>
-      <div class="hint">价格全部取自网上最新一版，本机不留可改的第二套价。<b>只改报价文件里确实有的厂和档</b>，没出现的档原样不动。</div>
       <div class="fs" id="autoPxChips">
         <button data-ap="1">打开时自动刷新</button>
         <button data-ap="0">不自动刷新</button>
@@ -2274,10 +2264,10 @@ let _loadFallback = '';    // 读取失败而被回退默认值的数据键
 function quotaWarn(){
   if(_quotaWarned) return;
   _quotaWarned = true;
-  if(typeof toast === 'function') toast('本机存储不可用或已满（隐私模式？），建议先导出备份');
+  if(typeof toast === 'function') toast('本机存储不可用或已满（如隐私模式），建议先导出备份');
 }
 function fallbackText(){
-  if(_storageBad) return '本机存储不可用（可能是隐私模式），本次改动不会保存。';
+  if(_storageBad) return '本机存储不可用（如隐私模式），本次改动不会保存。';
   if(_loadFallback) return '本机数据读取失败（' + _loadFallback + '），已回退默认值；可到设置 → 数据与备份 → 回到上一份快照恢复。';
   return '';
 }
@@ -2466,7 +2456,7 @@ $('btnChipFill').onclick = ()=>{
   const inp = readInp();
   const R = compute(inp, P);
   const chip = num(R.extra && R.extra.chipWet);
-  if(!(chip > 0)){ toast('先填原木过磅湿吨和出片率'); return; }
+  if(!(chip > 0)){ toast('请先填写原木过磅湿吨与出片率'); return; }
   $('wIn').value = chip.toFixed(2);
   render();
   toast('已按出片量填入到厂湿重 ' + chip.toFixed(2) + ' 吨');
@@ -2491,7 +2481,7 @@ function render(){
   $('dryOut').textContent = R.D > 0 ? fmt(R.D, 3) + ' 吨' : '—';
   $('dryHint').textContent = R.D > 0
     ? fmt(R.dryBase, 2) + ' 湿吨 × ' + ((1 - R.M)*100).toFixed(0) + '%'
-    : '填湿重与含水率自动换算';
+    : '输入湿重与含水率自动换算';
 
   if(is3){
     const ex = R.extra || {};
@@ -2506,20 +2496,20 @@ function render(){
     dock.classList.remove('loss');
     $('dockPer').textContent = '—';
     $('dockMargin').textContent = '—';
-    let tip = '填湿重与含水率，自动出税前利润';
+    let tip = '输入湿重与含水率，自动计算税前利润';
     if(is3){
-      if(!(inp.wIn > 0) && !(inp.logWet > 0)) tip = '填原木过磅湿吨与出片率';
-      else if(!(inp.wIn > 0) && !(inp.r > 0)) tip = '还差出片率，才能推出片量';
-      else if(!(inp.logWet > 0) && !(inp.r > 0)) tip = '还差原木过磅数或出片率';
-      else if(!(inp.plog > 0)) tip = '还差原木价';
-      else if(mBlank) tip = '还差实测含水率';
-      else if(!(inp.pd > 0)) tip = '还差纸厂结算价';
-      else if(!(R.D > 0)) tip = '扣杂后没重量了，检查吨位';
+      if(!(inp.wIn > 0) && !(inp.logWet > 0)) tip = '填写原木过磅湿吨与出片率';
+      else if(!(inp.wIn > 0) && !(inp.r > 0)) tip = '尚缺出片率，无法推算片量';
+      else if(!(inp.logWet > 0) && !(inp.r > 0)) tip = '尚缺原木过磅数或出片率';
+      else if(!(inp.plog > 0)) tip = '尚缺原木价';
+      else if(mBlank) tip = '尚缺实测含水率';
+      else if(!(inp.pd > 0)) tip = '尚缺纸厂结算价';
+      else if(!(R.D > 0)) tip = '扣杂后重量为零，请检查吨位';
     }
-    else if(wOk && mBlank) tip = '还差实测含水率';
-    else if(wOk && !mBlank && !wetOk) tip = '按出厂湿重结算，还差出厂湿重';
-    else if(wOk && !mBlank && !priceOk) tip = '还差采购价';
-    else if(wOk && !mBlank && !inp.pd) tip = '还差纸厂结算价';
+    else if(wOk && mBlank) tip = '尚缺实测含水率';
+    else if(wOk && !mBlank && !wetOk) tip = '按出厂湿重结算，尚缺出厂湿重';
+    else if(wOk && !mBlank && !priceOk) tip = '尚缺采购价';
+    else if(wOk && !mBlank && !inp.pd) tip = '尚缺纸厂结算价';
     $('dockNet').innerHTML = '<small></small>' + tip;
     return;
   }
@@ -2586,7 +2576,7 @@ function revUpdate(v){
     if(av.key === 'm')    mm   = av.val / 100;
   }
   let h = '<div class="hint" style="margin:2px 0 4px">三项各自按「其余条件不变」单独求解，<b>不能同时取到</b>。'
-    + '想看真实成交价的影响，在下面填一个实际值，另两项会重算。</div>';
+    + '如需评估真实成交价的影响，请在下方填写实际值，另两项将同步重算。</div>';
   const mark = k => (av.key === k && av.val !== null && isFinite(av.val)) ? ' <i style="font-style:normal;color:var(--muted);font-size:11px">实际</i>' : '';
   h += '<div class="rv"><span class="k">' + (is3 ? '最高原木价' : '最高采购价') + mark('buy') + '</span><span class="v'
     + (buy === null ? ' bad' : '') + '">' + (buy === null ? '达不到'
@@ -2598,7 +2588,7 @@ function revUpdate(v){
     + (mm === null ? ' bad' : '') + '">'
     + (mm === null ? '无解' : (mm*100).toFixed(2) + '%'
         + (mm > R.M ? '（还有 ' + ((mm - R.M)*100).toFixed(1) + ' 个点）' : '（已经超了）')) + '</span></div>';
-  if(!tgt) h += '<div class="hint" style="margin-top:6px">目标填 0 就是打平价；填 500 就是这车至少要赚 500 时的价格上限。</div>';
+  if(!tgt) h += '<div class="hint" style="margin-top:6px">目标填 0 表示平价；填 500 表示本车至少盈利 500 时的价格上限。</div>';
   box.innerHTML = h;
   const ao = $('revAssumeOut');
   if(ao){
@@ -2636,7 +2626,7 @@ function docF(k, label, val, opt){
   if(_frozenNow || o.lock){
     const empty = val === undefined || val === null || String(val).trim() === '';
     const shown = empty ? '—' : (o.num ? fmt(num(val)) : String(val));
-    const tag = _frozenNow ? '单据已封存 · 不可再改' : (o.lockTag || '过磅登记已定 · 此处不改');
+    const tag = _frozenNow ? '单据已封存 · 不可修改' : (o.lockTag || '过磅登记已定 · 此处不改');
     return '<label class="docf lock' + (_frozenNow ? ' fz' : '') + '"><span>' + label + unit + '</span>'
       + '<div class="ro-v">' + esc(shown) + '</div>'
       + '<i class="ro-t">' + tag + '</i></label>';
@@ -2652,7 +2642,7 @@ function docSel(k, label, val, opts, unit, opt){
   const o = opts.map(x=> '<option value="' + x[0] + '"' + (String(val) === String(x[0]) ? ' selected' : '') + '>' + x[1] + '</option>').join('');
   if(_frozenNow || o0.lock){
     const hit = opts.filter(x=> String(val) === String(x[0]))[0];
-    const tag = _frozenNow ? '单据已封存 · 不可再改' : (o0.lockTag || '过磅登记已定 · 此处不改');
+    const tag = _frozenNow ? '单据已封存 · 不可修改' : (o0.lockTag || '过磅登记已定 · 此处不改');
     return '<label class="docf lock' + (_frozenNow ? ' fz' : '') + '"><span>' + label + unitH + '</span>'
       + '<div class="ro-v">' + esc(hit ? hit[1] : (val || '—')) + '</div>'
       + '<i class="ro-t">' + tag + '</i></label>';
@@ -2681,7 +2671,7 @@ function docV(label, val){
   return '<div class="doc-v"><span>' + label + '</span><b>' + val + '</b></div>';
 }
 /* ---- 单据封存 ----
-   一车核对完（有结算单实收口径）、票据登记齐、款也结清了，这单就再没有要改的地方。
+   一车核对完（有结算单实收口径）、票据登记齐、款项结清，本单无需再作修改。
    点「封存单据」后整单只读：字段不再给输入框，改数要先撤销封存。
    少数录错的情况留了撤销口子，但必须确认一次。 */
 let _frozenNow = false;
@@ -2771,7 +2761,7 @@ function docTkHTML(inp, R, rec){
 function ticketSave(el){
   if(!_sheetId) return;
   const r = REC.find(x=> x.id === _sheetId); if(!r) return;
-  if(isFrozen(r)){ toast('单据已封存，改动请先撤销封存'); return; }
+  if(isFrozen(r)){ toast('单据已封存，修改前请先撤销封存'); return; }
   const i = el.dataset.tk, f = el.dataset.tf;
   if(i === undefined || !f) return;
   const all = Object.assign({}, r.tickets || {}), t = Object.assign({}, all[i] || {});
@@ -2832,7 +2822,7 @@ function calcHTML(inp, R, rec){
   const tips = [];
   if(R.net < 0){
     const bp = String(inp.mode) === '3' ? logFor(inp, P, 0) : pwFor(inp, P, 0);
-    if(bp !== null) tips.push((String(inp.mode) === '3' ? '原木价压到 <b>¥' + fmt(bp,0) + '/湿吨</b>' : '采购价压到 <b>¥' + fmt(bp,0) + '/湿吨</b>') + ' 以下这车才不亏。');
+    if(bp !== null) tips.push((String(inp.mode) === '3' ? '原木价压到 <b>¥' + fmt(bp,0) + '/湿吨</b>' : '采购价压到 <b>¥' + fmt(bp,0) + '/湿吨</b>') + ' 以下本车不亏损。');
   } else {
     const ms = mFor(inp, P, 0);
     if(ms !== null && ms < 0.62){
@@ -2841,7 +2831,7 @@ function calcHTML(inp, R, rec){
       else tips.push('含水率红线 <b>' + (ms*100).toFixed(1) + '%</b>，当前 ' + (R.M*100).toFixed(1) + '%，还有 ' + room.toFixed(1) + ' 个点空间。');
     }
     if(String(inp.mode) !== '3' && inp.ticket !== '13'){
-      tips.push('上游开的不是 13% 票，进项会少一大块——报价要按票种压价。');
+      tips.push('上游开具的发票非 13% 时，可抵扣进项税额将明显减少；报价应结合票种相应调整。');
     }
   }
   if(tips.length && !passDoc) h += '<div class="alert ' + (R.net < 0 ? 'd' : '') + '">' + tips.join('<br>') + '</div>';
@@ -2871,8 +2861,8 @@ function docActHTML(rec){
     return '<div id="docActBox"><div class="doc-act">'
       + '<span class="doc-fz">已封存 ' + esc(frzTxt(rec.frozen)) + ' · 全单锁定</span>'
       + '<button class="btn" data-act="unfreeze">撤销封存</button></div>'
-      + '<div class="doc-tip doc-na-fz">这单的数据已经定稿，过磅、付款、结算、票据都不可再改。'
-      + '只有发现录错时才点「撤销封存」，改完请重新核对再封存。</div></div>';
+      + '<div class="doc-tip doc-na-fz">本单数据已定稿，过磅、付款、结算与票据均不可再修改。'
+      + '仅在发现录入错误时点击「撤销封存」，修改后请重新核对再封存。</div></div>';
   }
   return '<div id="docActBox"><div class="doc-act">'
     + '<button class="btn" data-act="paydone">' + (p.done ? '已结清 · 点此撤销' : '标记已结清') + '</button>'
@@ -2882,7 +2872,7 @@ function docActHTML(rec){
     + (gap.length
       ? '封存条件：' + esc(gap.join('、')) + '；齐了才能封存。'
       : '结算单已核对 · 票据已齐 · 已结清 · 尾款已付，可以封存。')
-    + '封存后整单只读，改数要先撤销封存。</div></div>';
+    + '封存后整单只读，修改数据须先撤销封存。</div></div>';
 }
 
 function detailHTML(inp, R, rec){
@@ -2931,7 +2921,7 @@ function detailHTML(inp, R, rec){
     + docF('act.D','结算单绝干吨',a.D,{num:true,ph:'没单就不填',unit:'吨'})
     + '</div><div class="doc-calc" data-cal="verify"></div>'
     + '<div class="doc-tip">纸厂只按木片本身结算：含水率、扣杂、绝干吨与单价。我方的采购价、运费、加工费填在 04 段。</div>'
-    + (isWeigh(rec) ? '<div class="doc-tip">这车还没补全：含水率、结算单价'
+    + (isWeigh(rec) ? '<div class="doc-tip">本车信息尚未补全：含水率、结算单价'
         + (md === '3' ? '、原木价（在 04 段）' : md === '2' ? '、采购价（在 04 段）' : '')
         + '填齐后自动重算，尾款也会自动填好；结算单绝干吨有单再填。</div>' : '')
     + '</div>';
@@ -2957,11 +2947,11 @@ function detailHTML(inp, R, rec){
   h += '<div class="doc-sec"><div class="doc-sec-t"><em class="doc-n">04</em>上游成本<em class="doc-when self">我方自填</em></div><div class="doc-grid">'
     + upCost + '</div>'
     + (md === '1' ? '' : '<div class="doc-tip">纸厂不看这些：采购价（原木价）、运费、加工费与票种都是我方的成本，填错只影响自己的测算。</div>')
-    + (md === '3' ? '<div class="doc-tip">原木湿吨、出片率、加工费、木片运费不知道可以留空。</div>' : '')
+    + (md === '3' ? '<div class="doc-tip">原木湿吨、出片率、加工费与木片运费均可留空。</div>' : '')
     + (md !== '1' && (lk('pw') || lk('plog') || lk('freight') || lk('freight3'))
         ? (_frozenNow
-          ? '<div class="doc-tip">本单已封存，过磅时填定的采购价、运费、票种一并锁定；要改只能先撤销封存。</div>'
-          : '<div class="doc-tip">虚线框的是过磅登记时填定的数，单据里只读。要改这一笔，请在台账删掉这车重新过磅登记。</div>') : '')
+          ? '<div class="doc-tip">本单已封存，过磅时确定的采购价、运费与票种一并锁定；如需修改须先撤销封存。</div>'
+          : '<div class="doc-tip">虚线框内为过磅登记时确定的数值，单据中为只读。如需修改该笔数据，请在台账删除本车后重新登记过磅。</div>') : '')
     + '</div>';
 
   h += '<div class="doc-sec doc-tail"><div class="doc-sec-t"><em class="doc-n">05</em>尾款<em class="doc-when later">检测后付</em></div><div class="doc-grid">'
@@ -2978,7 +2968,7 @@ function detailHTML(inp, R, rec){
   h += hasTail(rec)
     ? '<details class="doc-more"><summary>测算明细 · 成本 / 税 / 反算（' + (rec && rec.actOut ? '实收' : '账面') + '）</summary>'
       + calcHTML(inp, rec && rec.actOut ? rec.actOut : R, rec) + '</details>'
-    : '<div class="doc-na">未付尾款 · 订单未完结<span>只有预付款时不产生税收和税负；付了尾款后再显示测算明细。</span></div>';
+    : '<div class="doc-na">未付尾款 · 订单未完结<span>仅有预付款时不产生税收与税负；支付尾款后显示测算明细。</span></div>';
   /* 这张单渲染完了，把只读开关关掉，免得影响别的页面 */
   _frozenNow = false;
   return h;
@@ -3052,8 +3042,8 @@ function docCmp(r){
       + row('税前利润', na, na, na)
       + '<div class="doc-cmp-n">'
       + (paid
-        ? '本车已付尾款，还没有结算单：在 03 段填上结算单绝干吨，这里就出账面 / 实收对照。'
-        : '本车只有预付款、未付尾款，订单未完结，不产生税收和税负；付了尾款这里才出对照数字。')
+        ? '本车已付尾款但尚无结算单：在 03 段填写结算单绝干吨后，此处显示账面 / 实收对照。'
+        : '本车仅支付预付款、未付尾款，订单尚未完结，不产生税收与税负；支付尾款后方显示对照数据。')
       + '</div>' + tkGapHTML(r);
   }
   const bRev = num(o.revTax), aRev = ao ? num(ao.revTax) : 0;
@@ -3063,7 +3053,7 @@ function docCmp(r){
     + row('应收含税', cell(money(bRev)), ao ? cell(money(aRev)) : na, ao ? dMoney(aRev-bRev) : na)
     + row('现金税负', cell(rate(bTax)), ao ? cell(rate(aTax)) : na, ao ? dRate(aTax-bTax) : na)
     + row('税前利润', cell(money(bNet)), ao ? cell(money(aNet)) : na, ao ? dMoney(aNet-bNet) : na);
-  return head + rows + '<div class="doc-cmp-n">差额 = 实收 − 账面；红多绿少。展开下方测算明细看的是'
+  return head + rows + '<div class="doc-cmp-n">差额 = 实收 − 账面；红色表示高于账面，绿色表示低于账面。展开下方测算明细查看'
     + (ao ? '实收' : '账面') + '口径。</div>' + tkGapHTML(r);
 }
 
@@ -3108,7 +3098,7 @@ function docSave(el){
   if(!_sheetId) return;
   const r = REC.find(x=> x.id === _sheetId);
   if(!r) return;
-  if(isFrozen(r)){ toast('单据已封存，改动请先撤销封存'); return; }
+  if(isFrozen(r)){ toast('单据已封存，修改前请先撤销封存'); return; }
   const k = el.dataset.doc;
   if(!k) return;
   const wasTail = hasTail(r);
@@ -3292,7 +3282,7 @@ function weighForm(){
   const sg = (v, t, s)=> '<button type="button" data-wgm="' + v + '"' + (dm === v ? ' class="on"' : '')
     + '><b>' + t + '</b><span>' + s + '</span></button>';
   let h = '<div class="hint" style="margin:2px 0 10px">过磅当天只有湿吨和车牌，选纸厂和品类后当日厂价自动带出；'
-    + '手动改价以你填的为准。预付款按 <b>湿吨 × 50% × 80% × 厂价</b> 自动算好，也可改；检验单出来后点开这车补全含水率、结算价和这一模式对应的成本价。</div>';
+    + '人工改价以所填数值为准。预付款按 <b>湿吨 × 50% × 80% × 厂价</b> 自动计算，也可另行修改；检验单出具后展开本车记录，补全含水率、结算价及该模式对应的成本价。</div>';
   h += '<input type="hidden" id="wgMode" value="' + dm + '">'
     + '<div class="seg" id="wgSeg">'
     + sg('1', '到场价', '厂家直送') + sg('2', '车板价', '自找车') + sg('3', '原木加工', '委托代加工')
@@ -3344,8 +3334,8 @@ $('btnWeigh').onclick = ()=>{
     const e = m && cat.value ? pxEntry(m.id, cat.value) : null;
     pd.value = e && e.p > 0 ? String(e.p) : '';
     if(note) note.textContent = e && e.p > 0
-      ? (m.src ? m.src.k + ' · ' : '') + (dFull(e.at) || '当前') + '挂牌价 ' + fmt(e.p, 0) + ' 元/绝干吨；手改后以你填的为准'
-      : (cat.value ? '这一档没有挂牌价，请手填当日厂价' : '选纸厂和品类后自动带出当日厂价');
+      ? (m.src ? m.src.k + ' · ' : '') + (dFull(e.at) || '当前') + '挂牌价 ' + fmt(e.p, 0) + ' 元/绝干吨；手动修改后以所填数值为准'
+      : (cat.value ? '该档位无挂牌价，请手动填写当日厂价' : '选择纸厂与品类后自动带出当日厂价');
     calc();
   };
   const fillCat = (keep)=>{
@@ -3374,7 +3364,7 @@ $('btnSheet').onclick = ()=>{
   const R = compute(inp, P);
   const ready = (inp.wIn > 0 || (mode === '3' && inp.logWet > 0 && inp.r > 0))
     && inp.pd > 0 && $('m').value.trim() !== '' && R.D > 0;
-  if(!ready){ toast('先把湿重、含水率、价格填上'); return; }
+  if(!ready){ toast('请先填写湿重、含水率与价格'); return; }
   _revCtx = {inp, R}; _revAssume = {key:'', val:null};
   _sheetId = null;          // 这不是台账里的某一车，别让删除按钮挂到上一条
   openSheet('本车明细', calcHTML(inp, R));
@@ -3501,16 +3491,16 @@ function renderRec(){
         + ' <span class="d">（同批账面 ¥' + fmt(bsame) + '，差 '
         + (d >= 0 ? '+' : '−') + fmt(Math.abs(d)) + '）</span>';
     }else{
-      t = '实收 — <span class="d">还没核过：点开一车，在单据 03 段填「结算单绝干吨」</span>';
+      t = '实收 — <span class="d">尚未核对：展开任一车，在单据 03 段填写「结算单绝干吨」</span>';
     }
-    if(estN) t += '<br><span class="d">另有 ' + estN + ' 车用的是挂牌价/默认值，标着「估」</span>';
+    if(estN) t += '<br><span class="d">另有 ' + estN + ' 车使用挂牌价或默认值，标有「估」</span>';
     lgR.innerHTML = t;
   }
 
   if(!list.length){
     $('recList').innerHTML = '<div class="empty">' + (REC.length
       ? '这个筛选条件下没有记录'
-      : '还没有记录<br>点上面「过磅登记」先记湿吨和预付款，或在「算一车」页填好一车后点保存') + '</div>';
+      : '暂无记录<br>点击上方「过磅登记」先记录湿吨与预付款，或在「算一车」页填写本车信息后保存') + '</div>';
     return;
   }
   $('recList').innerHTML = list.map(r=>{
@@ -3559,7 +3549,7 @@ function renderRec(){
 
 /* 明细底部的操作条：吸底常显 */
 function recFoot(){
-  return '<div class="btns"><button class="btn" data-act="del" style="color:#b93b2f;border-color:#e8c4bc">删除这车</button></div>';
+  return '<div class="btns"><button class="btn" data-act="del" style="color:#b93b2f;border-color:#e8c4bc">删除本车</button></div>';
 }
 
 /* 老记录兼容：车板价是本单两笔款（采购 + 运费）。早期运费为 0 时没有生成这一笔，
@@ -3601,10 +3591,10 @@ function recMenu(id){
   const i = r.inp || {}, o = r.out || {};
   _sheetId = r.id;
   openSheet((i.date || '未填日期') + (i.plate ? ' · ' + i.plate : ''),
-    '<div class="hint" style="margin:2px 0 0">这车税前利润 <b>¥' + fmt(o.net || 0) + '</b>'
+    '<div class="hint" style="margin:2px 0 0">本车税前利润 <b>¥' + fmt(o.net || 0) + '</b>'
       + (o.D ? ' · ' + fmt(o.D, 3) + ' 绝干吨' : '') + '</div>',
-    '<div class="btns"><button class="btn" data-act="open">看单据</button></div>'
-    + '<div class="btns"><button class="btn" data-act="del" style="color:#b93b2f;border-color:#e8c4bc">删除这车</button></div>');
+    '<div class="btns"><button class="btn" data-act="open">查看单据</button></div>'
+    + '<div class="btns"><button class="btn" data-act="del" style="color:#b93b2f;border-color:#e8c4bc">删除本车</button></div>');
 }
 
 $('recList').onclick = e=>{
@@ -3642,7 +3632,7 @@ $('btnSave').onclick = ()=>{
   const okP = save(K.P, P), okR = save(K.R, REC);
   renderChips(); renderRec(); renderSum(); dataInfo();
   const fn = Object.keys(rec.flags || {}).length;
-  toast((okP && okR ? '已保存' : '本机存不下 · 刷新后会丢') + ' · 税前利润 ¥' + fmt(R.net)
+  toast((okP && okR ? '已保存' : '本机存储不足 · 刷新后将丢失') + ' · 税前利润 ¥' + fmt(R.net)
     + (fn ? ' · ' + fn + ' 项是估算' : ' · 全部按实填'));
 };
 
@@ -3929,7 +3919,7 @@ function updatePxNote(){
   const m = millByName($('mill').value);
   const cat = $('cat') ? $('cat').value : '';
   if(!m){
-    el.textContent = '选纸厂和品类，自动带出挂牌价与报价日期；也可直接手填成交价';
+    el.textContent = '选择纸厂与品类自动带出挂牌价与报价日期；亦可直接填写成交价';
     el.className = 'pxn';
     return;
   }
@@ -4007,7 +3997,7 @@ function renderPx(){
       + (st.stop ? '<b class="dn">' + st.stop + ' 停收</b>' : '')
       + (st.flat ? '<b class="flat">' + st.flat + ' 持平</b>' : '');
   }else{
-    sum = '还没有可比的上期价：以后每次改价，软件会自动把旧价记成「上期」。';
+    sum = '暂无可比的上期价格：此后每次调价，系统会自动将原价记为「上期」。';
   }
   sum += '<span class="lg"><i class="u"></i>涨<i class="d"></i>跌</span>';
   box.innerHTML = '<div class="pxc">' + sum + '</div>' + body;
@@ -4109,15 +4099,15 @@ async function pxFetchLatest(){
   if(location.protocol === 'file:' && !remote){
     const d = pxBundle();
     if(d) return d;
-    throw new Error('本地文件打开时不能联网，请用 https 地址打开，或改用「粘贴日报更新」');
+    throw new Error('以本地文件方式打开时无法联网，请改用 https 地址访问，或使用「粘贴日报更新」');
   }
-  if(typeof fetch !== 'function') throw new Error('这个浏览器不支持联网更新');
+  if(typeof fetch !== 'function') throw new Error('当前浏览器不支持联网更新');
   const url = absUrl(src);
   const bust = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_=' + Date.now();
   const r = await fetch(bust, {cache:'no-store'});
   if(!r.ok) throw new Error('取不到报价文件（HTTP ' + r.status + '）');
   const d = await r.json();
-  if(!d || !Array.isArray(d.mills)) throw new Error('报价文件格式不对，缺 mills 列表');
+  if(!d || !Array.isArray(d.mills)) throw new Error('报价文件格式不正确，缺少 mills 列表');
   return d;
 }
 
@@ -4347,59 +4337,19 @@ function pxResultHTML(res){
       + '<span class="v"><b>' + fmt(c.p,0) + '</b><i class="dt">'
       + esc(dShort(c.fromAt) || '—') + ' → ' + esc(dShort(c.at) || '—') + '</i></span></div>').join('');
   }
-  if(!n && !a && !dt) h += '<div class="hint" style="margin-top:10px">价格和本机一致，没有需要改的。</div>';
+  if(!n && !a && !dt) h += '<div class="hint" style="margin-top:10px">价格与本机一致，无需更新。</div>';
   h += '<div class="btns" style="margin-top:12px;flex-direction:column;gap:8px">'
     + '<button class="btn" data-act="pxundo" style="width:100%">撤销这次更新</button>'
-    + '<button class="btn pri" data-act="pxclose" style="width:100%">知道了</button></div>';
+    + '<button class="btn pri" data-act="pxclose" style="width:100%">已知悉</button></div>';
   return h;
 }
 
 function pxShowResult(res){
   openSheet('报价已更新', pxResultHTML(res));
-  renderPx(); updatePxNote(); renderPxUpd();
+  renderPx(); updatePxNote();
   const n2 = res.changed.length + (res.dated || []).length + res.added.length;
   toast(n2 ? '已更新 ' + n2 + ' 项 · 报价日 ' + (dFull(res.at) || '未标')
     : '已是最新，没有变化');
-}
-
-function renderPxUpd(){
-  const el = $('pxUpd');
-  if(!el) return;
-  const m = P.pxMeta || {};
-  const errLine = _pxLastErr
-    ? '<br>刚才自动拉取没成功（' + esc(_pxLastErr) + '）。<br>报价文件地址：<b>' + esc(absUrl(pxSrcUrl()))
-      + '</b>　确认这个文件已经和网页一起上传到仓库根目录。'
-      + '本机价照旧可用，切回前台或点「一键查最新报价」会再试。'
-    : '';
-  const offLine = P.autoPx === false
-    ? '<br>「打开时自动刷新」现在是关的，只有点「一键查最新报价」或粘贴日报才会取新价。'
-    : '';
-  if(!m.checked){
-    el.className = 'pxu' + (_pxLastErr ? ' warn' : '');
-    el.innerHTML = '还没成功刷新过。内置价截至 ' + esc(PX_AT)
-      + '。打开页面、从后台切回、断网恢复时都会自动试一次；一直停在这句就是没网或被拦了，可手动点页面上的报价按钮，或到设置页用「粘贴日报更新」。'
-      + errLine + offLine;
-    return;
-  }
-  const cIso = String(m.checked).slice(0, 10), cTime = String(m.checked).slice(11, 16);
-  const when = (cIso === today() ? '今天 ' : (dShort(cIso) || cIso) + ' ') + cTime;
-  const days = m.at ? Math.floor((Date.now() - new Date(m.at + 'T00:00:00').getTime()) / 86400000) : null;
-  /* 木讯网日报只在工作日发，周末与节假日不出；阈值定 6 天，
-     这样周五查过、周一早上打开不会误报「过期」。 */
-  const stale = days !== null && days >= 6;
-  /* 页面是不是旧版：报价文件里的 build 与本地内置的对不上，
-     说明手机加载的是浏览器缓存的老 HTML，功能（含自动刷新）也是老的。 */
-  const oldPage = !!(m.build && m.build !== APP_BUILD);
-  el.className = 'pxu' + (stale || _pxLastErr || oldPage ? ' warn' : '');
-  el.innerHTML = '上次更新：<b>' + esc(dFull(m.at) || '—') + '</b> 的报价'
-    + (m.srcAt && dFull(m.srcAt) !== dFull(m.at) ? ' · ' + esc(dShort(m.srcAt)) + ' 日报' : '')
-    + ' · ' + esc(when) + ' 获取' + (m.src ? '，来源 ' + esc(m.src) : '')
-    + (m.by === 'auto' ? '（自动刷新）' : '')
-    + (oldPage ? '<br>⚠ 你现在打开的是 <b>' + esc(APP_BUILD) + '</b> 那版页面，服务器上已经是 <b>'
-        + esc(m.build) + '</b>。旧页面不一定带最新的刷新逻辑，'
-        + '<a href="javascript:void(0)" data-act="pxreload" style="color:#a42a16;font-weight:700">点这里强制重载</a>。' : '')
-    + (stale ? '<br>已经是 ' + days + ' 天前的价：可能纸厂确实没调，也可能日报还没更新。要更准就到设置页点「粘贴日报更新」。' : '')
-    + errLine + offLine;
 }
 
 /* 自动刷新开关 */
@@ -4412,7 +4362,7 @@ function renderAutoPxChips(){
 
 /* 粘贴面板 */
 function pxOpenPaste(){
-  const box = '<div class="hint" style="margin:0 0 8px">把日报里「纸厂 品类 价格 日期」那几行复制过来，或整篇粘进来也行。只认广西这 4 家厂，东莞建晖、玖龙等会自动跳过。</div>'
+  const box = '<div class="hint" style="margin:0 0 8px">将日报中「纸厂 / 品类 / 价格 / 日期」各行复制粘贴，或整篇粘贴。仅识别广西 4 家纸厂，东莞建晖、玖龙等将自动跳过。</div>'
     + '<textarea id="pxPasteTa" class="ta" placeholder="例：&#10;广西北海 桉木片A级 1180 11月16日&#10;广西南宁 松木一级 1170 11月16日"></textarea>'
     + '<div class="btns" style="margin-top:12px"><button class="btn pri" data-act="pxparse">解析并更新</button></div>';
   openSheet('粘贴日报更新', box);
@@ -4437,7 +4387,7 @@ async function pxDoFetch(btn){
       openSheet('没有更新', '<div class="hint" style="margin:0">取到的报价是 <b>' + esc(dFull(d.at) || d.at || '—')
         + '</b> 的，本机已经是 <b>' + esc(dFull(P.pxAt) || P.pxAt) + '</b> 的价，比它还新，'
         + '所以保留本机价，没有回退。</div>'
-        + '<div class="hint" style="margin-top:8px">要跟上最新一期，得先更新报价文件：把线上 prices.json 换成新的一版，'
+        + '<div class="hint" style="margin-top:8px">如需同步最新一期，需先更新报价文件：将线上 prices.json 替换为新版本，'
         + '或点「粘贴日报更新」录入新价。</div>'
         + '<div class="btns" style="margin-top:12px"><button class="btn" data-act="pxclose">关闭</button></div>');
       return;
@@ -4447,7 +4397,7 @@ async function pxDoFetch(btn){
     pxShowResult(res);
   }catch(e){
     openSheet('没查成', '<div class="hint" style="margin:0">' + esc(e.message || '未知错误')
-      + '</div><div class="hint">本机价格照旧可用，不影响测算。<br>也可以点「粘贴日报更新」，把日报文字粘进来更新。</div>'
+      + '</div><div class="hint">本机价格仍可使用，不影响测算。<br>也可点击「粘贴日报更新」，将日报文本粘贴导入。</div>'
       + '<div class="btns" style="margin-top:12px"><button class="btn" data-act="pxclose">关闭</button>'
       + '<button class="btn pri" data-act="pxpaste">改用粘贴更新</button></div>');
   }finally{
@@ -4489,7 +4439,7 @@ async function autoPx(){
       by: 'auto',
       build: d.build || ''
     });
-    renderPx(); updatePxNote(); renderPxUpd();
+    renderPx(); updatePxNote();
     if(res.changed.length){
       toast('报价已自动更新 · ' + res.changed.length + ' 项调价');
     }
@@ -4497,7 +4447,6 @@ async function autoPx(){
   }catch(e){
     if(typeof console !== 'undefined' && console.info) console.info('[autoPx]', e && e.message);
     _pxLastErr = (e && e.message) || '未知错误';
-    try{ renderPxUpd(); }catch(err){}
     /* 只补一次，别在弱网下死循环 */
     if(_pxRetry < 1){
       _pxRetry++;
@@ -4538,7 +4487,7 @@ document.querySelectorAll('#autoPxChips button').forEach(b=>{
     P.autoPx = b.dataset.ap === '1';
     save(K.P, P);
     renderAutoPxChips();
-    toast(P.autoPx ? '以后每次打开都会自动刷新报价' : '已关闭自动刷新，只能手动点按钮');
+    toast(P.autoPx ? '以后每次打开都会自动刷新报价' : '已关闭自动刷新，仅可手动刷新');
   };
 });
 
@@ -4559,7 +4508,7 @@ document.addEventListener('click', e=>{
     const txt = ta ? ta.value : '';
     const items = parsePriceText(txt);
     if(!items.length){
-      toast('没认出这 4 家厂的价格，检查文字里有没有厂名和数字');
+      toast('未能识别这 4 家纸厂的价格，请检查文本中是否包含厂名与数值');
       return;
     }
     const meta = {at:pxBaseDate(txt), src:'粘贴日报', by:'paste'};
@@ -4575,7 +4524,7 @@ document.addEventListener('click', e=>{
     save(K.P, P);
     _pxUndo = null;
     closeSheet();
-    renderPx(); updatePxNote(); renderPxUpd();
+    renderPx(); updatePxNote();
     toast('已撤销，回到更新前的价格');
   }
 });
@@ -4673,7 +4622,7 @@ document.addEventListener('click', e=>{
     if(a === 'fund-sync'){ fundSync(); return; }
     if(a === 'real-from-ledger'){
       const p = ledgerPace();
-      if(!(p.q > 0)){ toast('台账还不够，先记两车'); return; }
+      if(!(p.q > 0)){ toast('台账不足，请先登记两车'); return; }
       if($('fReal')) $('fReal').value = p.q.toFixed(2);
       saveFund(); renderTurn();
       toast('已按台账日均 ' + p.q.toFixed(2) + ' 车/天');
@@ -4689,8 +4638,8 @@ document.addEventListener('click', e=>{
       const i0 = (r0 && r0.inp) || {};
       const lbl = (i0.date || '未填日期') + (i0.plate ? ' · ' + i0.plate : '');
       /* 封存的单是定稿，删除也算改数据，先撤销封存 */
-      if(isFrozen(r0)){ toast('这单已封存，先撤销封存再删除'); return; }
-      if(!confirm('删除「' + lbl + '」这车？\n删除后无法恢复，只能从之前导出的备份文件里导回。')) return;
+      if(isFrozen(r0)){ toast('本单已封存，请先撤销封存再删除'); return; }
+      if(!confirm('删除「' + lbl + '」本车？\n删除后无法恢复，只能从先前导出的备份文件中恢复。')) return;
       REC = REC.filter(x=> x.id !== _sheetId);
       save(K.R, REC);
       closeSheet(); renderRec(); renderSum(); dataInfo();
@@ -4746,13 +4695,13 @@ document.addEventListener('click', e=>{
       save(K.P, P); save(K.R, REC);
       closeSheet(); renderChips(); renderRec(); renderSum(); dataInfo();
       toast('已登记过磅 · ' + (wMode === '3' ? '原木加工' : wMode === '2' ? '车板价' : '到场价')
-        + ' · 预付款 ¥' + fmt(r.pay.preAmt) + '（检验单出来后点开补全）');
+        + ' · 预付款 ¥' + fmt(r.pay.preAmt) + '（检验单出具后补充）');
       return;
     }
     if(a === 'paydone' && _sheetId){
       const r = REC.find(x=> x.id === _sheetId);
       if(!r) return;
-      if(isFrozen(r)){ toast('单据已封存，改动请先撤销封存'); return; }
+      if(isFrozen(r)){ toast('单据已封存，修改前请先撤销封存'); return; }
       r.pay = Object.assign({}, r.pay || {});
       r.pay.done = !r.pay.done;
       r.updatedAt = new Date().toISOString();
@@ -4767,7 +4716,7 @@ document.addEventListener('click', e=>{
       if(!r) return;
       const gap = freezeGap(r);
       if(gap.length){ toast('还不能封存：' + gap.join('、')); return; }
-      if(!confirm('封存后这单的所有数据（过磅、付款、结算、票据）都锁定，不可再修改。\n\n确认封存？')) return;
+      if(!confirm('封存后本单所有数据（过磅、付款、结算、票据）均锁定，不可再修改。\n\n确认封存？')) return;
       r.frozen = nowStamp();
       r.updatedAt = new Date().toISOString();
       save(K.R, REC);
@@ -4837,7 +4786,6 @@ function fillSet(){
   fillMillSelect();
   fillCatSelect($('cat') ? $('cat').value : '');
   renderPx();
-  renderPxUpd();
   renderAutoPxChips();
   dataInfo();
 }
@@ -4868,7 +4816,7 @@ function saveSetLive(){
   const ok = save(K.P, P);
   if($('ticket')) $('ticket').value = P.ticket;
   render();
-  if(!ok) toast('本机存不下，刷新后会丢');
+  if(!ok) toast('本机存储不足，刷新后将丢失');
 }
 ['sSurtax','sItax','sStamp','sTicket'].forEach(id=>{
   const el = $(id);
@@ -4937,9 +4885,9 @@ function renderSum(){
         + ' <span class="d">（同批账面 ¥' + fmt(bsame) + '，'
         + (d >= 0 ? '实收多 ' : '实收少 ') + fmt(Math.abs(d)) + '）</span>';
     }else{
-      t = '实收税前利润 — <span class="d">还没核过：点开台账里一车，在单据 03 段填「结算单绝干吨」</span>';
+      t = '实收税前利润 — <span class="d">尚未核对：展开台账中任一车，在单据 03 段填写「结算单绝干吨」</span>';
     }
-    if(estN) t += '<br><span class="d">另有 ' + estN + ' 车用挂牌价/默认值算的，标着「估」</span>';
+    if(estN) t += '<br><span class="d">另有 ' + estN + ' 车按挂牌价或默认值测算，标有「估」</span>';
     eR.innerHTML = t;
   }
 
@@ -4952,19 +4900,19 @@ function renderSum(){
   if(rc){
     if(lastG){
       const le = monExpOf(lastG.k), lp = lastG.net - le;
-      rc.innerHTML = '这是 <b>' + tot.n + '</b> 车税前贡献的累加，<b>没扣</b>人工 / 办公 / 租金这类期间费用，'
-        + '扣完才是公司真正赚的。'
+      rc.innerHTML = '这是 <b>' + tot.n + '</b> 车税前贡献的累加，<b>未扣除</b>人工、办公、租金等期间费用，'
+        + '扣除后为公司实际利润。'
         + '<br>最近一个月 <b>' + esc(lastG.k) + '</b>：账面 ¥' + fmt(lastG.net)
         + ' − 期间费用 ¥' + fmt(le) + ' ＝ 利润总额 '
         + (lp < 0 ? '−' : '') + '¥' + fmt(Math.abs(lp))
         + '<a href="javascript:void(0)" class="go" data-act="go-mon" data-mk="' + esc(lastG.k) + '">去经营分析核对 →</a>';
     }else{
-      rc.innerHTML = '这张表是每车税前贡献的累加，<b>没扣</b>人工 / 办公 / 租金这类期间费用；扣完才是公司真正赚的。';
+      rc.innerHTML = '本表为各车税前贡献的累加，<b>未扣除</b>人工、办公、租金等期间费用；扣除后才是公司实际利润。';
     }
   }
 
   if(!arr.length){
-    $('smBars').innerHTML = '<div class="hint" style="margin:0">还没有数据，<a href="javascript:void(0)" data-act="go-calc" style="color:var(--p);font-weight:600">去算一车保存一单</a></div>';
+    $('smBars').innerHTML = '<div class="hint" style="margin:0">还没有数据，<a href="javascript:void(0)" data-act="go-calc" style="color:var(--p);font-weight:600">前往「算一车」测算并保存</a></div>';
     $('smList').innerHTML = '';
     return;
   }
@@ -4993,7 +4941,7 @@ function renderSum(){
 
 /* ================= 月度经营：期间费用 + 税款实缴 + 利润表 =================
    单车台账只算到税前利润；所得税是期间税，按当月合并利润算一次。
-   人工、办公、租金这类费用跟某一辆车没关系，按月归集，不往车上摊——
+   人工、办公、租金等费用与单辆车无直接关联，按月归集，不摊入单车成本——
    摊了也不准，还会让车与车之间没法比价。要看单车全成本时用「元/吨」的
    估算口径，那只是管理参考，不能当税务依据。 */
 const MON_EXP = [
@@ -5241,7 +5189,7 @@ function expListHTML(){
   if(!arr.length){
     return head + '<div class="hint" style="margin:0 0 6px">'
       + (isM ? parseInt(monKey.slice(5, 7), 10) + ' 月' : monSpan(monKey).label)
-      + (_expCat ? '这一类还没有流水。' : '还没记过费用。上面填一笔点「记一笔」，季度、年度会自动合计。')
+      + (_expCat ? '该类尚无流水记录。' : '尚无费用记录。在上方录入一笔并点击「登记一笔」，季度与年度将自动合计。')
       + '</div>';
   }
   return head + arr.map(e=>{
@@ -5388,8 +5336,8 @@ function moBuild(){
       }).join('')
       + (shown.length < sp.months.length
           ? '<div class="hint" style="margin:8px 0 0">另有 ' + (sp.months.length - shown.length)
-            + ' 个月没有记录；要补哪个月，点那一行跳过去逐笔录。</div>' : '')
-    : '<div class="hint" style="margin:0">' + sp.label + '还没有记过期间费用。切到「月度」逐笔录，这里自动合计。</div>';
+            + ' 个月无记录；如需补录某月，点击对应行跳转后逐笔登记。</div>' : '')
+    : '<div class="hint" style="margin:0">' + sp.label + '尚无期间费用记录。切换至「月度」逐笔登记后，此处自动合计。</div>';
   $('moTax').className = '';
   $('moTax').style.display = 'none';
   $('moTax').innerHTML = '';
@@ -5450,7 +5398,7 @@ function renderMon(){
   const nameM = isM ? '本月' : (monMode === 'q' ? '本季' : '本年');
   $('moTag').textContent = sp.label + (biz.n ? ' · ' + biz.n + ' 车已完结' : ' · ' + nameM + '还没有完结的车');
   $('moBizT').textContent = nameM + '业务';
-  $('moExpNote').textContent = isM ? '逐笔录 · 不摊到车' : '逐月合计 · 点一行去录入';
+  $('moExpNote').textContent = isM ? '逐笔录 · 不摊到车' : '逐月合计 · 点击行可录入';
   $('moPlT').textContent = isM ? '月度利润表' : (monMode === 'q' ? '季度利润表' : '年度利润表');
   $('moPlTag').textContent = isM ? '按台账测算' : '按台账测算 · 期内合计';
   $('moTaxNote').textContent = isM ? '按申报期填实际数' : '各月实缴合计';
@@ -5482,10 +5430,10 @@ function renderMon(){
     + '<div class="line total ' + (c.net < 0 ? 'bad' : '') + '"><span class="k">净利润</span><span class="v">' + moMoney(c.net) + '</span></div>';
 
   const hz = isM
-    ? '所得税按当月利润总额算一次，不逐车预扣；当月亏损就是 0，抵减要等汇算清缴。'
+    ? '所得税按当月利润总额一次计算，不逐车预扣；当月亏损按 0 计，抵减需待汇算清缴。'
     : (monMode === 'q'
-        ? '所得税按本季利润总额估算（季度预缴口径）；本季亏损就是 0，抵减要等汇算或结转。'
-        : '所得税按全年利润总额算一次；亏损年度为 0，可结转以后五个年度弥补。');
+        ? '所得税按本季利润总额估算（季度预缴口径）；本季亏损按 0 计，抵减需待汇算或结转。'
+        : '所得税按全年利润总额一次计算；亏损年度按 0 计，可结转以后五个年度弥补。');
   /* 说明顺序：所得税口径 → 摊到吨 → 跨页对账。对账放最后，因为它是引用另一页的数，
      不该插在「本期怎么算」的句子中间。 */
   $('moPlHint').innerHTML = hz
@@ -5503,8 +5451,8 @@ function renderMon(){
           + (a > 0 ? '¥' + fmt(a) : '—') + '</span><span class="df ' + cls + '">' + dt + '</span></div>';
       }).join('');
   $('moTaxHint').innerHTML = isM
-    ? '「应缴估算」按台账逐车加总；实缴和它的差就是留抵、预缴、汇算调整，对不上不是错，但要看得出原因。'
-    : '实缴是期内各月登记数之和；要改某个月，点「期间费用」里那一行跳到月度去改。';
+    ? '应缴估算按台账逐车加总；与实际缴纳的差额来自留抵、预缴与汇算调整，应可追溯。'
+    : '实缴为期内各月登记数之和；如需修改某月数据，点击「期间费用」对应行跳转至月度视图修改。';
 
   /* 近 6 期：按当前口径往前推，点一行切过去 */
   const anchors = [];
@@ -5677,7 +5625,7 @@ function exportSum(){
 /* 期间费用流水：给会计的是逐笔清单，不是一个总数 */
 function exportExp(){
   const arr = expLogArr().slice().sort((a, b)=> String(a.d || '').localeCompare(String(b.d || '')));
-  if(!arr.length){ toast('还没有记过期间费用'); return; }
+  if(!arr.length){ toast('尚无期间费用记录'); return; }
   const head = ['日期','月份','类别','摘要','金额','凭证号','付款方式','来源'];
   const rows = arr.map(e=> [e.d || '', String(e.d || '').slice(0, 7), expCatName(e.cat), e.note || '',
     num(e.amt).toFixed(2), e.no || '', e.pay ? expPayName(e.pay) : '', e.mig ? '旧版按月结转' : '逐笔']);
@@ -5686,7 +5634,6 @@ function exportExp(){
 }
 
 $('btnCsvRec').onclick = exportDetail;
-$('btnCsvAll').onclick = exportDetail;
 $('btnCsvSum').onclick = exportSum;
 $('btnCsvExp').onclick = exportExp;
 
@@ -5830,7 +5777,7 @@ function ledgerExp(){
 }
 function expFromLedger(){
   const e = ledgerExp();
-  if(e.n < 3){ toast('台账不足 3 车，先多记几车'); return; }
+  if(e.n < 3){ toast('台账不足 3 车，暂无法取均值'); return; }
   const put = (id,v)=>{ const el=$(id); if(el) el.value=String(v); };
   if(e.moist>0){ put('m', e.moist.toFixed(1)); put('fMoist', e.moist.toFixed(1)); }
   if(e.impurity>0) put('impurity', e.impurity.toFixed(2));
@@ -6039,25 +5986,25 @@ function cmpRowLabel(c, i, row){
   return '第 ' + from + '–' + row.to + ' 天';
 }
 function cmpHTML(c){
-  if(c.na) return '<div class="hint" style="margin:10px 0 0">单车利润不是正的，或者本金还不够一车——这种状态下钱投进去只会越滚越少，先别谈复利。</div>';
+  if(c.na) return '<div class="hint" style="margin:10px 0 0">单车利润非正，或本金不足一车——此状态下投入资金将持续亏损，不具备复利测算前提。</div>';
   let h = '';
   h += '<div class="cmp-hd"><b>' + tMoney(c.end) + '</b><i>' + c.lenTxt + '后本金</i></div>';
   h += '<div class="cmp-kv"><span>期初本金</span><b>' + tMoney(c.M0) + '</b></div>';
   h += '<div class="cmp-kv"><span>累计赚到</span><b class="up">' + tMoney(c.gain) + '</b></div>';
   h += '<div class="cmp-kv"><span>复利年化</span><b>' + pct(c.cagr) + '</b></div>';
-  h += '<div class="cmp-note">每 1 万元本金每天赚 <b>¥' + fmt(c.perWan, 1) + '</b>（单车利润 ÷ 每车占用本金天数）。复利就是把这笔钱<b>当天并回本金</b>，第二天能发的车跟着变多。</div>';
+  h += '<div class="cmp-note">每 1 万元本金每天赚 <b>¥' + fmt(c.perWan, 1) + '</b>（单车利润 ÷ 每车占用本金天数）。复利即于当日将收益<b>并回本金</b>，次日可发车量随之增加。</div>';
   h += '<div class="cmp-note">同样这笔钱、同样的生意，<b>赚了就拿走不再投</b>，' + c.lenTxt + '累计是 <b>'
     + tMoney(c.single) + '</b>；滚进去是 <b class="up">' + tMoney(c.gain) + '</b>，差 <b>'
     + tMoney(c.gain - c.single) + '</b>。</div>';
-  if(c.capped) h += '<div class="cmp-note">超过 30 年只算前 30 年——再往后的数字已经没有参考意义。</div>';
+  if(c.capped) h += '<div class="cmp-note">超过 30 年的部分仅计前 30 年，其后数值已无参考意义。</div>';
   if(c.capQ > 0 && c.capAt){
     h += '<div class="cmp-cap">' + cmpWhen(c.capAt) + '就撞到日发车上限 <b>' + fmt(c.capQ, 1)
-      + ' 车/天</b>：之后本金再多也发不出更多车，多出来的钱只能闲着，或者去开第二个点。</div>';
+      + ' 车/天</b>：超出后资金无法转化为更多运力，富余资金只能闲置，或用于新增经营点。</div>';
   }else if(!(c.capQ > 0)){
-    h += '<div class="cmp-cap">没设日发车上限，这里是<b>资金能撑多少就发多少</b>的数学上限，不是真能做到的量——把「实际日发车」填上再看，数字会现实很多。</div>';
+    h += '<div class="cmp-cap">未设置日发车上限时，此处为<b>资金可支撑的数学上限</b>，并非实际可达成量。填写「实际日发车」后，结果将更贴近实际。</div>';
   }
-  h += '<div class="cmp-note" style="margin-top:10px">这组数字的前提是：<b>每天都能发满钱允许的车</b>、每车都赚 ' + tMoney(c.net)
-    + '、上游不断货、纸厂不压款、没有坏账。真做起来，卡住你的是<b>货和人和车</b>，不是钱。</div>';
+  h += '<div class="cmp-note" style="margin-top:10px">上述测算前提为：<b>每日均可发满资金允许的车辆数</b>、每车均实现 ' + tMoney(c.net)
+    + '、上游不断货、纸厂不压款、无坏账。实际经营中，制约因素为<b>货源、人力与运力</b>，而非资金。</div>';
   h += '<table class="sg cmp-tb"><thead><tr><th>' + cmpColName(c)
     + '</th><th>期初</th><th>本期赚</th><th>期末</th></tr></thead><tbody>';
   c.rows.forEach((row, i)=>{
@@ -6078,47 +6025,47 @@ function fundTips(r){
   /* 预付款结构：真正压钱的是到厂前那几天 */
   if(r.advCover >= 1){
     out.push(['g', '<b>预付款会超过结算额。</b>含水率 ' + fmt(r.m*100,1) + '%，按「湿吨 × 50%」粗算的预付款是货款的 <b>'
-      + pct(r.advCover) + '</b>，化验结论出来后你要把多收的 <b>' + tMoney(r.adv - r.rev)
+      + pct(r.advCover) + '</b>，化验结论出具后需将多收的 <b>' + tMoney(r.adv - r.rev)
       + '</b> 退回去。资金上不吃亏，但要留出退款的头寸。']);
   } else {
     out.push(['g', '<b>预付款覆盖 ' + pct(r.advCover) + ' 的货款</b>，第 ' + fmt(r.t1,1) + ' 天到账。'
       + (r.gap <= 0.5
-        ? '这笔钱一到，本金就全回来了，后面 <b>' + fmt(r.tap,1) + ' 天</b>只是等尾款结案——<b>尾款晚几天，不影响你发下一车</b>。'
-        : '预付款之后还要压 <b>' + tMoney(r.gap) + '</b> 等尾款，这 ' + fmt(r.tap,1) + ' 天是实打实占着钱的。')]);
+        ? '资金到账后本金即可全部收回，其后 <b>' + fmt(r.tap,1) + ' 天</b>仅为等待尾款结算——<b>尾款延后数日不影响下一车发运</b>。'
+        : '预付款后仍需占用 <b>' + tMoney(r.gap) + '</b> 等尾款，这 ' + fmt(r.tap,1) + ' 天为实际资金占用期。')]);
   }
   /* 瓶颈 */
   if(r.binding === 'cap'){
-    out.push(['g', '<b>车不够，不是钱不够。</b>这笔钱本可以撑 <b>' + fmt(r.qCap,2) + ' 车/天</b>，但日发车上限是 <b>'
+    out.push(['g', '<b>制约因素为运力而非资金。</b>按现有资金可支撑 <b>' + fmt(r.qCap,2) + ' 车/天</b>，但日发车上限是 <b>'
       + fmt(r.realCap,2) + ' 车/天</b>。一年只发 <b>' + fmt(r.q*r.D,0) + ' 车</b>、赚 <b>' + tMoney(r.profitYr)
-      + '</b>，有 <b>' + tMoney(r.idle) + '</b> 闲着。要么加车，要么把钱抽走一部分。']);
+      + '</b>，有 <b>' + tMoney(r.idle) + '</b> 资金闲置。可增加投入车辆，或调减资金投入。']);
   } else if(r.q >= 4){
-    out.push(['g', '<b>这是资金上限，不是你的实际产能。</b>按这笔钱算能撑 <b>' + fmt(r.q,1)
-      + ' 车/天</b>（一年 ' + fmt(r.q*r.D,0) + ' 车），前提是货源、车、纸厂日收量都跟得上。把「实际日发车」填成你真正能做到的速度，数字才落地。']);
+    out.push(['g', '<b>该数值为资金上限，并非实际产能。</b>按这笔钱算能撑 <b>' + fmt(r.q,1)
+      + ' 车/天</b>（一年 ' + fmt(r.q*r.D,0) + ' 车），前提是货源、车辆与纸厂日收量均能匹配。请将「实际日发车」填写为实际可达的发车速度，测算结果方具参考意义。']);
   } else {
-    out.push(['g', '<b>钱是瓶颈。</b>一年 <b>' + fmt(r.q*r.D,0) + ' 车</b> 已经是这笔钱的上限（全款压在路上 ' + fmt(r.nFull,1) + ' 车）。想放大只有两条路：加钱，或让钱回来得更快。']);
+    out.push(['g', '<b>资金为制约因素。</b>一年 <b>' + fmt(r.q*r.D,0) + ' 车</b> 已达该资金规模的上限（全款压在路上 ' + fmt(r.nFull,1) + ' 车）。欲扩大规模仅有两条路径：追加资金，或加快资金回笼。']);
   }
   /* 容错：满负荷时一车晚点就断链 */
   if(r.lateTol < 1){
-    out.push(['d', '<b>零余量，一车晚点就断。</b>峰值已占本金 <b>' + pct(r.peakPct) + '</b>，只要 1 车晚一天出磅，就多压 <b>'
-      + tMoney(r.C) + '</b>。把日发车压到 <b>' + fmt(Math.max(1, Math.floor(r.M / Math.max(1, r.I) * 0.58)), 0)
-      + ' 车</b> 左右（约六成负荷），余量才扛得住延误、抢收和临时加单——这是「能跑」和「能一直跑」的差别。']);
+    out.push(['d', '<b>资金无余量，单车延误即可能造成周转中断。</b>峰值占本金 <b>' + pct(r.peakPct) + '</b>；若有 1 车出磅延迟一天，将额外占用 <b>'
+      + tMoney(r.C) + '</b>。将日发车量调整至 <b>' + fmt(Math.max(1, Math.floor(r.M / Math.max(1, r.I) * 0.58)), 0)
+      + ' 车</b>（约六成负荷）；保留余量方能承受延误、抢收与临时加单，此即「短期可运行」与「长期可持续」的差别。']);
   } else {
     out.push(['t', '余量 <b>' + tMoney(r.headroom) + '</b>，能扛 <b>' + fmt(Math.floor(r.lateTol), 0)
-      + ' 车</b> 晚一天出磅。这就是「留一成至四成余量」的实际含义。']);
+      + ' 车</b> 顺延一天出磅。此即「预留一成至四成余量」的实际含义。']);
   }
   /* 账期到底有没有用 */
   if(r.gap <= 0.5){
     out.push(['t', '账期 6 天还是 30 天，一年赚的钱 <b>几乎一样</b>。因为发下一车用的是「预付款回笼的本金」，不是尾款——本金第 '
-      + fmt(r.t1,1) + ' 天就回来了。尾款那笔本来就是利润，晚到只是晚点落袋。真正要抠的是「付款 → 预付款到账」这 ' + fmt(r.t1,1) + ' 天。']);
+      + fmt(r.t1,1) + ' 天即可回笼。尾款本身属于利润，延迟仅影响入账时点。真正需要压缩的是「付款 → 预付款到账」这 ' + fmt(r.t1,1) + ' 天。']);
   } else {
     out.push(['t', '账期每多 1 天，等于多压 <b>' + tMoney(r.gap) + '</b> 现金，一年少赚 <b>'
       + tMoney(r.D * r.net * r.gap / r.I) + '</b>。']);
   }
   /* 加钱的边际 */
   if(r.binding === 'cap'){
-    out.push(['t', '再加钱没用，瓶颈在车。加一车运力，一年多赚 <b>' + tMoney(r.net * r.D) + '</b>。']);
+    out.push(['t', '追加资金无法提升运力，制约因素在车辆。新增一车运力，年利润可增加 <b>' + tMoney(r.net * r.D) + '</b>。']);
   } else {
-    out.push(['t', '再加 <b>' + tMoney(r.C) + '</b>（正好一车）→ 一年多赚 <b>' + tMoney(r.D * r.net * r.C / r.I)
+    out.push(['t', '追加 <b>' + tMoney(r.C) + '</b>（相当于一车资金），年利润增加 <b>' + tMoney(r.D * r.net * r.C / r.I)
       + '</b>，回报率不变。']);
   }
   /* 年化为什么这么高 */
@@ -6126,21 +6073,21 @@ function fundTips(r){
   out.push(['t', '每车平均只占 <b>' + fmt(effDays,1) + ' 天</b> 本金（不是 ' + fmt(r.T,1) + ' 天账期），在 <b>'
     + fmt(r.D,0) + ' 天</b>运营期里同一笔钱能滚 <b>'
     + fmt(r.D / Math.max(0.5, effDays),0) + ' 次</b>，每次赚 ' + pct(r.rTurn) + '，乘起来就是 <b>' + pct(r.rateYr)
-    + '</b> —— 不是算错了，是回款快。']);
+    + '</b>—— 并非计算错误，而是回款速度较快所致。']);
   if(r.r > 0){
     if(r.beRate <= 1){
-      out.push(['t', '借钱的利息吃掉 <b>' + tMoney(r.interest) + '</b>，净得 <b>' + tMoney(r.netYr)
-        + '</b>。利率超过 ' + pct(r.beRate) + ' 就白干。']);
+      out.push(['t', '借款利息为 <b>' + tMoney(r.interest) + '</b>，净得 <b>' + tMoney(r.netYr)
+        + '</b>。利率超过 ' + pct(r.beRate) + ' 时收益为零。']);
     }else{
-      out.push(['t', '借钱的利息吃掉 <b>' + tMoney(r.interest) + '</b>，净得 <b>' + tMoney(r.netYr)
+      out.push(['t', '借款利息为 <b>' + tMoney(r.interest) + '</b>，净得 <b>' + tMoney(r.netYr)
         + '</b>。以这个回款速度，利息不是主要成本，真正的风险是货源断和纸厂停收。']);
     }
   }
-  out.push(['t', '上面按你填的 <b>' + fmt(r.D,0) + ' 天/年</b> 有效运营天数算（约占全年 '
-    + pct(r.D / 365) + '）。木业和运输看天吃饭：雨季、道路管制、纸厂检修、春节都会停，别拿 365 天满跑的数对外说。'
-    + '若真按 365 天连轴转，一年约 <b>' + tMoney(r.q * 365 * r.net)
+  out.push(['t', '上述测算按所填的 <b>' + fmt(r.D,0) + ' 天/年</b> 有效运营天数算（约占全年 '
+    + pct(r.D / 365) + '）。木材与运输受气候影响显著：雨季、道路管制、纸厂检修与春节均会停运，不宜以 365 天满负荷数据对外披露。'
+    + '若按 365 天连续满负荷运转，一年约 <b>' + tMoney(r.q * 365 * r.net)
     + '</b>，比当前口径多 ' + tMoney(r.q * Math.max(0, 365 - r.D) * r.net) + '。']);
-  out.push(['t', '第一车要压 <b>' + fmt(r.T,1) + ' 天</b> 才收齐，第一年实际约 <b>'
+  out.push(['t', '首车资金占用 <b>' + fmt(r.T,1) + ' 天</b> 后方可收齐，第一年实际约 <b>'
     + tMoney(r.profitYr * Math.max(0, (r.D - r.T) / r.D)) + '</b>。']);
   return out;
 }
@@ -6219,13 +6166,13 @@ function renderTurn(){
     let h;
     const mTxt = '含水率 ' + fmt(r.m*100,1) + '%';
     if(f.netOv !== '' || f.costOv !== '' || f.moistOv !== ''){
-      h = '手工指定：税前利润 ¥' + fmt(base.net,0) + ' / 垫资 ¥' + fmt(base.cost,0) + ' / ' + mTxt + '，不再跟随测算。';
+      h = '手动指定：税前利润 ¥' + fmt(base.net,0) + ' / 垫资 ¥' + fmt(base.cost,0) + ' / ' + mTxt + '，不再跟随测算。';
     }else if(ab.from === 'calc'){
-      h = '取自算一车页当前这车：税前利润 ¥' + fmt(base.net,0) + '、垫资 ¥' + fmt(base.cost,0) + '、' + mTxt + '，改这车会跟着变。';
+      h = '取自「算一车」页当前记录：税前利润 ¥' + fmt(base.net,0) + '、垫资 ¥' + fmt(base.cost,0) + '、' + mTxt + '，修改本车记录后将同步更新。';
     }else if(ab.from === 'ledger'){
       h = '算一车页还没算，按台账最近 ' + ab.n + ' 车均值：税前利润 ¥' + fmt(base.net,0) + '、垫资 ¥' + fmt(base.cost,0) + '、' + mTxt + '。';
     }else{
-      h = '还没有测算或台账，请手工填单车税前利润与垫资。';
+      h = '尚无测算或台账数据，请手动填写单车税前利润与垫资。';
     }
     $('fBaseHint').innerHTML = h;
     const manual = (f.netOv !== '' || f.costOv !== '' || f.moistOv !== '');
@@ -6258,7 +6205,7 @@ document.querySelectorAll('#fPreChips button').forEach(b=>{
     const msg = r.state === 'noMoney'
       ? '先填投入资金（万元）'
       : r.state === 'noCost'
-        ? '先测算一车，或手工填单车垫资'
+        ? '请先测算一车，或手动填写单车垫资'
         : '这笔钱还不够一车（垫资 ' + tMoney(r.C) + '），还差 ' + tMoney(r.C - r.M);
     $('tLines').innerHTML = '<div class="hint" style="margin:0">' + msg + '</div>';
     $('tTips').innerHTML = '<div class="tip">' + msg + '。</div>';
@@ -6327,7 +6274,7 @@ document.querySelectorAll('#fPreChips button').forEach(b=>{
   if(pace.q > 0){
     if(realSrc === 'ledger'){
       tips.push(['t', '日发车上限按台账近 ' + pace.days + ' 天实际发的 <b>' + pace.cars + ' 车</b>自动带出（日均 '
-        + fmt(pace.q,2) + ' 车）。想试「如果我能多发」，在「实际日发车」里填更大的数就行。']);
+        + fmt(pace.q,2) + ' 车）。如需测算更高发车量，请在「实际日发车」中填入相应数值。']);
     }else if(realSrc === 'none'){
       const pr = pace.q * r.D * r.net;
       tips.push(['t', '台账近 ' + pace.days + ' 天只发了 <b>' + pace.cars + ' 车</b>，样本太少，先按资金能力算。'
@@ -6362,7 +6309,7 @@ document.querySelectorAll('#fPreChips button').forEach(b=>{
 
 function fundSync(){
   const ab = autoBase();
-  if(ab.from === 'none'){ toast('算一车页还没算，也没有台账记录'); return; }
+  if(ab.from === 'none'){ toast('「算一车」页尚未测算，亦无台账记录'); return; }
   const f = fundP();
   f.ver = 2;
   f.netOv = ''; f.costOv = ''; f.moistOv = '';
@@ -6452,7 +6399,7 @@ function showImport(d){
   if(plan.dictNew) rows.push(['基础档案新增', plan.dictNew + ' 条', '']);
   const html = '<div class="imp">' + rows.map(([k,v,c])=>
       '<div class="r ' + c + '"><span>' + k + '</span><b>' + v + '</b></div>').join('') + '</div>'
-    + '<div class="hint" style="margin-top:10px">来源：' + src + '备份。合并不会删掉本机任何一车；同一车以修改时间较新的为准，档案取并集，已有参数保持不动。</div>'
+    + '<div class="hint" style="margin-top:10px">来源：' + src + '备份。合并不会删除本机任何一车；同一车以修改时间较新者为准，档案取并集，已有参数保持不变。</div>'
     + '<div class="btns" style="margin-top:14px"><button class="btn pri" data-act="imp-merge">合并导入</button></div>'
     + '<div class="btns" style="margin-top:8px"><button class="btn" data-act="imp-replace" style="color:#b93b2f">覆盖导入（清空本机现有）</button></div>';
   openSheet('导入预览', html);
@@ -6461,7 +6408,7 @@ function showImport(d){
 function applyImport(kind){
   const d = _pendingImport;
   if(!d){ closeSheet(); return; }
-  if(kind === 'replace' && !confirm('覆盖导入会清掉当前全部台账和参数（会先自动存一份快照），确定继续？')) return;
+  if(kind === 'replace' && !confirm('覆盖导入将清空当前全部台账与参数（操作前自动留存快照），是否继续？')) return;
   const snapOk = snapshot('导入前');
   if(!snapOk && kind === 'replace'){ toast('快照存不下，先导出备份再覆盖'); return; }
   let added = 0, updated = 0;
@@ -6554,9 +6501,9 @@ function snapInfo(){
   const el = $('snapHint');
   if(!el) return;
   const fb = fallbackText();
-  if(fb){ el.textContent = fb + (ST.get(K.S) ? ' 也可点下方按钮回到上一份快照。' : ' 本机没有快照，只能重新录入。'); return; }
+  if(fb){ el.textContent = fb + (ST.get(K.S) ? ' 也可点下方按钮回到上一份快照。' : ' 本机无快照，只能重新录入。'); return; }
   const raw = ST.get(K.S);
-  if(!raw){ el.textContent = '还没有快照。每次导入、归档、清空前会自动留一份。'; return; }
+  if(!raw){ el.textContent = '暂无快照。每次导入、归档或清空前将自动留存一份。'; return; }
   try{
     const s = JSON.parse(raw);
     const at = String(s.at || '').replace('T', ' ').slice(0, 16);
@@ -6603,7 +6550,7 @@ function renderBkBar(){
   if(!show) return;
   $('bkTxt').textContent = st.days === null
     ? ('本机已存 ' + REC.length + ' 车，还没导出过备份')
-    : ('已 ' + st.days + ' 天没备份，清缓存或换手机会丢');
+    : ('已 ' + st.days + ' 天未备份，清除缓存或更换手机将导致数据丢失');
 }
 
 function doBackup(){
@@ -6634,12 +6581,12 @@ function fillArc(){
   const hit = ys.find(x=> x[0] === y);
   const hint = $('arcHint');
   if(hint) hint.textContent = hit
-    ? ('该年 ' + hit[1] + ' 车，导出后再清理；清理前会自动留快照。')
-    : '归档会先导出一份当年备份，再从本机删除；删除前自动留一份快照，可回滚。';
+    ? ('该年 ' + hit[1] + ' 车，导出后清理；自动留存快照。')
+    : '导出该年后从本机清理，清理前自动留存快照。';
 }
 function yearPayload(y){
   return {
-    v:4, app:'desktop', scope:'year', year:y, P,
+    v:5, app:'desktop', scope:'year', year:y, P,
     REC: REC.filter(r=> recYear(r) === y), at:new Date().toISOString()
   };
 }
@@ -6691,25 +6638,17 @@ $('btnSnap').onclick = ()=>{
 $('btnWipe').onclick = ()=>{
   if(!REC.length){ toast('台账已经是空的'); return; }
   if(!confirm('清空全部 ' + REC.length + ' 车记录？会先留一份快照。')) return;
-  if(!confirm('再确认一次：清空后只能从快照恢复。')) return;
+  if(!confirm('再次确认：清空后仅可从快照恢复。')) return;
   if(!snapshot('清空前')){ toast('快照存不下，先导出备份再清空'); return; }
   REC = [];
   save(K.R, REC);
   renderRec(); renderSum(); dataInfo();
   /* 月度费用是手录的另一本账，清台账不动它；只把月度页的汇总数刷成 0 车 */
   _monBuilt = ''; try{ renderMon(); }catch(e){}
-  toast('已清空，可在设置里回滚');
+  toast('已清空，可在设置页回滚');
 };
 
 $('arcYear').onchange = fillArc;
-$('btnArcExport').onclick = ()=>{
-  const y = $('arcYear').value;
-  if(!y){ toast('还没有可导出的记录'); return; }
-  const d = yearPayload(y);
-  if(!d.REC.length){ toast('该年没有记录'); return; }
-  download('木片台账-' + y + '.json', JSON.stringify(d, null, 2), 'application/json');
-  toast('已导出 ' + y + ' 年 ' + d.REC.length + ' 车');
-};
 $('btnArcClean').onclick = ()=>{
   const y = $('arcYear').value;
   if(!y){ toast('还没有可归档的记录'); return; }
@@ -6732,7 +6671,7 @@ $('btnArcClean').onclick = ()=>{
    二、最后仍建议在高德 App 的货车导航里复核一次。 */
 /* 发布配置：把高德 Web服务 Key 填进 amapKey，GitHub Pages 打开即用。
    注意 Key 会写进 HTML，公开仓库请留空（或只在私有仓库填），
-   更安全的做法是用 ?k=你的Key 打开一次，页面会存到本机并自动抹掉地址。 */
+   更安全的做法是用 ?k=Key值 打开一次，页面会存到本机并自动抹掉地址。 */
 const RT_CFG = { amapKey:'', auto:true };
 
 const RT_S = { plan:'0', cache:{}, busy:false, tree:null, autoT:0 };
@@ -6865,7 +6804,7 @@ function rtSyncFrom(){
   const county = (($('rtCounty') || {}).value || '').trim();
   const town = (($('rtTown') || {}).value || '').trim();
   const det = (($('rtFromDetail') || {}).value || '').trim();
-  if(!city){ el.textContent = '先选市，再选县，最后选镇；镇一级要先在「设置 → 高德 Key」填 Key 才有候选，最后补上厂名。'; return; }
+  if(!city){ el.textContent = '依次选择市、县、镇；镇级需先在「设置 → 高德 Key」中填写 Key 才会有候选，最后补充厂名即可。'; return; }
   const parts = [city, county, town, det].filter(Boolean);
   el.innerHTML = '按这段地址定位：<b>' + esc(parts.join(' ')) + '</b>'
     + (parts.length < 3 ? '　<i style="font-style:normal;color:var(--muted)">写得越具体越准</i>' : '');
@@ -7044,7 +6983,7 @@ function rtMapFallback(){
       + 'style="width:100%;height:100%;object-fit:cover;display:block">';
     if($('rtMapTag')) $('rtMapTag').textContent = '静态路线图';
   }else{
-    box.innerHTML = '<div class="rt-mapempty">底图没加载出来（离线或网络受限）。下面的里程、过路费和路书照样能用。</div>';
+    box.innerHTML = '<div class="rt-mapempty">底图未能加载（离线或网络受限）。下方的里程、过路费与路书仍可正常使用。</div>';
     if($('rtMapTag')) $('rtMapTag').textContent = '底图不可用';
   }
 }
@@ -7054,7 +6993,7 @@ function rtMapDraw(r){
   const pts = (r && r.pts) || [];
   if(pts.length < 2){
     if(RT_M.map && RT_M.layer) RT_M.layer.clearLayers();
-    if(!RT_M.map) box.innerHTML = '<div class="rt-mapempty">填好起终点，按上面按钮出路线图</div>';
+    if(!RT_M.map) box.innerHTML = '<div class="rt-mapempty">填写起终点后，点击上方按钮生成路线图</div>';
     return;
   }
   rtLfLoad(ok=>{
@@ -7081,7 +7020,7 @@ function rtMapDraw(r){
 function rtRoadRender(r){
   const box = $('rtRoad'); if(!box) return;
   const legs = ((r && r.legs) || []).filter(x=> x.km >= 0.3);
-  if(!legs.length){ box.innerHTML = '<div class="hint" style="margin:0">算过之后这里出分段路书。</div>'; return; }
+  if(!legs.length){ box.innerHTML = '<div class="hint" style="margin:0">完成测算后，此处显示分段路书。</div>'; return; }
   let h = '';
   legs.slice(0, 14).forEach(x=> h += lineHTML(esc(x.road), fmt(x.km, 1) + ' km · ' + fmt(x.min, 0) + ' 分'));
   if(legs.length > 14) h += '<div class="hint" style="margin:7px 0 0">还有 ' + (legs.length - 14) + ' 段短路口，略去。</div>';
@@ -7099,7 +7038,7 @@ function rtKey(){
   return '';
 }
 
-/* 支持 https://xxx/mobile.html?k=你的Key 带一次，存本机后把地址抹干净 */
+/* 支持 https://xxx/mobile.html?k=Key值 带一次，存本机后把地址抹干净 */
 function rtKeyFromUrl(){
   let k = '';
   try{
@@ -7127,7 +7066,7 @@ function rtJSONP(url, ms){
       ok ? res(d) : rej(d);
     };
     window[cb] = d => fin(true, d);
-    s.onerror = ()=> fin(false, new Error('网络不通：本地文件打开时多数浏览器禁止联网'));
+    s.onerror = ()=> fin(false, new Error('网络不可用：多数浏览器禁止以本地文件方式联网'));
     s.src = url + '&callback=' + cb;
     document.head.appendChild(s);
     setTimeout(()=> fin(false, new Error('请求超时')), ms || 13000);
@@ -7151,7 +7090,7 @@ async function rtGeo(addr, key){
   if(d && d.status === '0' && /INVALID|USERKEY|USER_KEY|QUOTA|LIMIT|FORBIDDEN/i.test(d.info || ''))
     throw new Error(rtAmapErr(d));
   if(d && d.status === '1' && d.pois && d.pois.length) return d.pois[0].location;
-  throw new Error('定位不到「' + addr + '」，写成「市+县+镇+厂名」再试');
+  throw new Error('定位不到「' + addr + '」，请写成「市 + 县 + 镇 + 厂名」后重试');
 }
 
 async function rtDrive(ori, dst, strat, key){
@@ -7229,14 +7168,14 @@ function renderRoute(){
         + '<span class="rt-p">¥' + fmt(f.fee, 0) + '</span></button>';
     }else{
       h += '<button type="button" class="rt-plan pend' + (on ? ' on' : '') + '" data-st="' + st.code + '">'
-        + '<span><b>' + st.name + '</b><small>还没算 · 点一下出这条</small></span>'
+        + '<span><b>' + st.name + '</b><small>尚未测算 · 点击生成</small></span>'
         + '<span class="rt-p">—</span></button>';
     }
   });
 
   const p = rtRead();
   if(!(p.km > 0)){
-    h += '<div class="hint" style="margin:8px 0 0">还没联网测算。填好起终点，点下面的「联网测算这条路线」，里程、过路费、耗时都由高德按实际路线给出。</div>';
+    h += '<div class="hint" style="margin:8px 0 0">尚未联网测算。填写起终点后，点击下方「联网测算路线」，里程、过路费与耗时将由高德按实际路线给出。</div>';
     out.innerHTML = h;
     rtBadgeSet();
     return;
@@ -7249,10 +7188,10 @@ function renderRoute(){
   const rate = RT_FEE[axle] || RT_FEE['6'];
 
   h += '<div class="sheet-t">这条线的账</div>';
-  h += lineHTML('单程', '<b>' + fmt(p.km, 1) + ' km</b>');
+  h += lineHTML('路程', '<b>' + fmt(p.km, 1) + ' km</b>');
   const mins = cur ? cur.min : p.hours * 60;
-  h += lineHTML('单程耗时', mins > 0 ? fmt(mins, 0) + ' 分钟' : '—');
-  h += lineHTML('过路费（单程）', '<b>¥' + fmt(tollShow, 0) + '</b>　<span style="font-weight:400;color:var(--muted);font-size:12px">'
+  h += lineHTML('耗时', mins > 0 ? fmt(mins, 0) + ' 分钟' : '—');
+  h += lineHTML('过路费', '<b>¥' + fmt(tollShow, 0) + '</b>　<span style="font-weight:400;color:var(--muted);font-size:12px">'
     + RT_AXLE[axle] + ' · ' + fmt(rate, 2) + ' 元/km'
     + (cur && cur.tollKm > 0 ? ' · 计费里程 ' + fmt(cur.tollKm, 1) + ' km' : '') + '</span>');
   if(cur && cur.tollKm > 0 && cur.tollKm < cur.km * 0.5){
@@ -7278,10 +7217,10 @@ async function rtGo(onlyCode, silent){
     }
     alert(m);
   };
-  if(!from){ say('先选起点的市、县，再写镇或厂名'); return; }
-  if(!to){ say('先选一个纸厂，或者手填纸厂地址'); return; }
+  if(!from){ say('请先选择起点所在市、县，再填写镇或厂名'); return; }
+  if(!to){ say('请先选择纸厂，或直接填写纸厂地址'); return; }
   if(!key){
-    if(silent){ say('要先填高德 Key'); return; }
+    if(silent){ say('需先填写高德 Key'); return; }
     if(confirm('要联网测算，得先填一个高德 Web 服务 Key（全站通用）。\n现在去「设置 → 高德 Key」填？')){
       go('set');
       const el2 = $('rtKey');
@@ -7317,7 +7256,7 @@ async function rtGo(onlyCode, silent){
     if(silent){
       const bd = $('rtBadge'); if(bd) bd.textContent = '自动测算失败';
       const out = $('rtOut');
-      if(out) out.insertAdjacentHTML('afterbegin', '<div class="hint" style="margin:0 0 8px;color:var(--warn)">自动测算没成：' + esc(m) + '　（点按钮重试；还不行就查高德 Key、网络，或把起点写到镇 + 厂名）</div>');
+      if(out) out.insertAdjacentHTML('afterbegin', '<div class="hint" style="margin:0 0 8px;color:var(--warn)">自动测算失败：' + esc(m) + '　（可点击按钮重试；如仍失败，请检查高德 Key、网络连接，或将起点细化到镇与厂名）</div>');
     }else{
       alert('测算失败：' + m);
     }
@@ -7535,7 +7474,7 @@ function migrateCal2(){
   const fb = fallbackText();
   if(fb){
     toast(_storageBad ? '本机存储不可用，改动不会保存' : '数据读取失败，已回退默认值');
-    if($('snapHint')) $('snapHint').textContent = fb + (ST.get(K.S) ? ' 可点下方「回到上一份快照」恢复。' : ' 本机没有快照，只能重新录入。');
+    if($('snapHint')) $('snapHint').textContent = fb + (ST.get(K.S) ? ' 可点下方「回到上一份快照」恢复。' : ' 本机无快照，只能重新录入。');
   }
   try{ if($('verTag')) $('verTag').textContent = '当前：电脑版 · ' + APP_BUILD; }catch(e){}
   /* 打开就静默拉一次最新报价；900ms 让首屏先画完，别抢资源 */
