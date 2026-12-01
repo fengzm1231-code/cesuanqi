@@ -591,7 +591,6 @@ details .body{padding-bottom:2px}
 .pxn b.dn{color:#11563a;font-weight:700}
 .pxn b.flat{color:#4f5c54;font-weight:600}
 .pxg{margin:12px 0 2px;font-size:12.5px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.pxg .pxs{font-style:normal;font-size:10.5px;font-weight:400;color:#6f7d72;background:#f1f4ef;border:1px solid #e0e6dc;border-radius:4px;padding:1px 5px;white-space:nowrap}
 .pxr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 8px;margin:1px -7px;border-radius:8px;border:1px solid transparent}
 .pxr.up{background:#f9d9d1;border-color:#e3a08e;box-shadow:inset 3px 0 0 #b32d1b}
 .pxr.dn{background:#d3e9dc;border-color:#9cc7ae;box-shadow:inset 3px 0 0 #17603c}
@@ -2837,7 +2836,7 @@ $('btnWeigh').onclick = ()=>{
     const e = m && cat.value ? pxEntry(m.id, cat.value) : null;
     pd.value = e && e.p > 0 ? String(e.p) : '';
     if(note) note.textContent = e && e.p > 0
-      ? (m.src ? m.src.k + ' · ' : '') + (dFull(e.at) || '当前') + '挂牌价 ' + fmt(e.p, 0) + ' 元/绝干吨；手动修改后以所填数值为准'
+      ? (dFull(e.at) || '当前') + '挂牌价 ' + fmt(e.p, 0) + ' 元/绝干吨；手动修改后以所填数值为准'
       : (cat.value ? '该档位无挂牌价，请手动填写当日厂价' : '选择纸厂与品类后自动带出当日厂价');
     calc();
   };
@@ -3158,22 +3157,9 @@ const DICTS = {
 
 /* ---- 固定纸厂与品类报价 ----------------------------------------------
    口径：含税、绝干吨、到厂现汇（元/吨）。留空/0 表示该品类停收。
-   来源渠道（2026-11-27 用户指定，按厂分工，不再混用）：
-        ① 太阳纸业（南宁）、太阳纸业（北海）→ 公众号「广西太阳纸业国内木片
-          部」官方价目表。这是厂方自己发的，属第一手；价目表执行时点在
-          傍晚（南宁 11-25 18:00 那版即 11-25 执行）。
-        ② 广西仙鹤新材料、广西建晖纸业 → 美伊重工《木片价格日报》
-          （公众号「造纸厂木材剥皮切片生产线设备」）最新一期。该日报是
-          全行业二手汇总，覆盖这两家的档位有限；报「新」的档位是首次
-          收录，之后不再变动就沿用原执行日，所以仙鹤 6 档停在 11-11、
-          建晖两档停在 10-27，属「日报最近一次报价」而非过期漏更。
-   口径：含税、绝干吨、到厂现汇（元/吨）。留空/0 表示该品类停收。
    报价日 at 的语义 = 该档价目表的执行日，不等于采集日。
-   注意：以上为厂方公开挂牌（太阳系为方直发、其余为二手转述），实际结算
-        以厂方当日挂牌、化验扣重与合同为准。
-   更新方式：公众号无公开 API，网页无法自动抓取（跨域+反爬）。实际走
-        「粘贴日报更新」——微信里打开文章复制全文，粘进软件即自动解析；
-        或由助手核到新价后改 prices.json，打开页面自动拉取。 */
+   实际结算以厂方当日挂牌、化验扣重与合同为准。
+   更新：由线上 prices.json 自动拉取，或「粘贴日报更新」录入。 */
 const PX_AT = '2026-11-27';
 const MILLS = [
   {id:'tynn', name:'太阳纸业（南宁）', addr:'广西南宁市横州市六景镇六景工业园区', loc:'',
@@ -3434,7 +3420,6 @@ function updatePxNote(){
     el.className = 'pxn off';
     return;
   }
-  const sc = m.src ? '（' + m.src.k + '）' : '';
   const cp = pxCmp(m.id, c.n, e);
   let cmpTxt = '';
   if(cp && cp.dir === 'flat') cmpTxt = ' · <b class="flat">与上期持平</b>';
@@ -3442,8 +3427,7 @@ function updatePxNote(){
     + fmt(Math.abs(cp.d), 0)
     + (cp.pct ? '（' + (cp.dir === 'up' ? '+' : '−') + cp.pct.toFixed(1) + '%）' : '') + '</b>';
   el.innerHTML = '参考价 ' + fmt(e.p, 0) + ' 元/绝干吨 · '
-    + esc(d ? d + ' 挂牌' : '未标日期')
-    + esc(sc) + cmpTxt + ' · 含税到厂';
+    + esc(d ? d + ' 挂牌' : '未标日期') + cmpTxt + ' · 含税到厂';
   el.className = 'pxn';
 }
 
@@ -3479,10 +3463,7 @@ function renderPx(){
         + (e.p > 0 ? '<b class="pv">' + fmt(e.p, 0) + '</b>'
                    : '<b class="pv off">停收</b>') + '</div>';
     }).join('');
-    const s = m.src;
-    const tag = s ? '<em class="pxs" title="' + esc(s.ch + '（' + s.doc + '）') + '">'
-      + esc(s.k) + (s.at ? ' ' + dShort(s.at) : '') + '</em>' : '';
-    return '<div class="pxg">' + esc(m.name) + tag + '</div>' + rows;
+    return '<div class="pxg">' + esc(m.name) + '</div>' + rows;
   }).join('');
 
   /* 顶部汇总：几涨几跌，顺带当色例 */
