@@ -447,12 +447,19 @@ details .body{padding-bottom:2px}
 .doc-when.now{color:#236b4a;background:#e7f4ec;border:1px solid #bfe0cd}
 .doc-when.later{color:#9a5a12;background:#fdf2df;border:1px solid #eccd97}
 .doc-when.self{color:#33566e;background:#eaf1f6;border:1px solid #c3d6e3}
-.doc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.doc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .docf{min-width:0;display:block}
 .docf span{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
 .docf i{font-style:normal;color:var(--muted);margin-left:3px}
-.docf input{width:100%;height:34px;border:1px solid var(--line);border-radius:7px;padding:0 8px;font-size:13px;background:#fff;color:var(--ink)}
-.docf input:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 2px var(--p-soft)}
+.docf input,.docf select{width:100%;min-width:0;max-width:100%;height:34px;box-sizing:border-box;border:1px solid var(--line);border-radius:7px;padding:0 8px;font-family:inherit;font-size:13px;line-height:normal;text-align:left;background:#fff;color:var(--ink);appearance:none;-webkit-appearance:none}
+.docf input:focus,.docf select:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 2px var(--p-soft)}
+/* 单据下拉框与输入框同宽同高，自绘箭头，避免手机端渲染成系统胶囊 */
+.docf select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%2366706a' stroke-width='1.6' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 9px center;background-size:10px 7px;padding-right:26px}
+/* 日期框沿用普通文本框字体与左对齐，避免手机端原生控件撑宽列、文字居中放大 */
+.docf input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+.tk-l3 input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+/* 奇数个字段时末项占满整行，不留半截空框 */
+.doc-grid>.docf:last-child:nth-child(odd){grid-column:1/-1}
 .docf .ro-v{display:block;height:34px;line-height:32px;border:1px dashed #c9d2c6;border-radius:7px;padding:0 8px;font-size:13px;font-weight:600;background:#f4f6f2;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .docf .ro-t{display:block;font-size:10.5px;color:#8a948a;margin-top:2px;letter-spacing:.2px}
 /* 封存后的只读字段：实线灰底，跟「过磅已定」的虚线区分开，一眼看出这单已经定了 */
@@ -496,15 +503,14 @@ details .body{padding-bottom:2px}
 .tk-l1 b{font-variant-numeric:tabular-nums}
 .tk-l2{font-size:11px;color:var(--sub);margin-top:3px}
 .tk-wait{color:#a15c07;font-weight:600}
-.tk-l3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px}
+.tk-l3{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:7px 8px;margin-top:7px}
 .tk-l3 label{display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--sub);white-space:nowrap}
 /* 封存后票据行只显示登记结果，不再给勾选框和输入框 */
-.tk-l3.ro{gap:10px;font-size:11.5px;color:var(--sub)}
+.tk-l3.ro{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:11.5px;color:var(--sub)}
 .tk-l3.ro b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .tk-l3.ro i{font-style:normal;color:#8a948a}
-.tk-l3 input[type=text],.tk-l3 input[type=date]{height:28px;border:1px solid var(--line);border-radius:6px;padding:0 7px;font-size:11.5px;background:#fff;color:var(--ink);min-width:0}
-.tk-l3 input[type=text]{flex:1 1 110px}
-.tk-l3 input[type=date]{flex:0 0 130px}
+.tk-l3 input[type=text],.tk-l3 input[type=date]{width:100%;min-width:0;max-width:100%;height:30px;box-sizing:border-box;border:1px solid var(--line);border-radius:6px;padding:0 7px;font-family:inherit;font-size:11.5px;line-height:normal;text-align:left;background:#fff;color:var(--ink);appearance:none;-webkit-appearance:none}
+.tk-l3 .tk-lab{font-size:11.5px;color:var(--sub);white-space:nowrap}
 .tk-sum{font-size:11.5px;color:var(--sub);margin-top:8px;font-variant-numeric:tabular-nums}
 .tk-sum b{color:var(--ink);font-weight:600}
 .doc-act{display:flex;gap:8px;padding:11px 14px}
@@ -2238,6 +2244,7 @@ function docTkHTML(inp, R, rec){
         : '<div class="tk-l3">'
           + '<label><input type="checkbox" data-tk="' + i + '" data-tf="got"' + (t.got ? ' checked' : '') + '> 已收票</label>'
           + '<input type="text" data-tk="' + i + '" data-tf="no" placeholder="票号" value="' + esc(t.no || '') + '">'
+          + '<span class="tk-lab">开票日期</span>'
           + '<input type="date" data-tk="' + i + '" data-tf="at" value="' + esc(t.at || '') + '">'
           + '</div>')
       + '</div>';
