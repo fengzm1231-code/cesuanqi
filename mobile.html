@@ -3543,10 +3543,12 @@ $('cat').onchange = ()=>{
    纸厂按 name 或 id 匹配；品类按名称匹配，没见过的自动加进 P.catAdd。 */
 
 const PX_SRC_DEF = 'prices.json';
-/* 线上报价文件的绝对地址：每次打开（含本地双击 file://）都会自动联网取这一份，
+/* 线上报价文件：GitHub Pages 仓库 cesuanqi 根目录。每次打开自动取这一份，
    取到不旧于本机的一期就覆盖缓存；随包 prices.json 仅作断网兜底。
-   更新报价只需更新线上这一份文件，不用重发 HTML。 */
-const PX_ONLINE = 'https://woodchip-price-feed.app.workbuddy.host/prices.json?sharecode=KSZHZUEOYH';
+   公众号出新价后，把生成好的 prices.json 上传到该仓库根目录即可，不用重发 HTML。 */
+const PX_ONLINE = 'https://fengzm1231-code.github.io/cesuanqi/prices.json';
+/* 备用源（WorkBuddy 托管的旧报价文件）：GitHub 暂不可达时可临时把 P.pxSrc 设为该地址。
+   https://woodchip-price-feed.app.workbuddy.host/prices.json?sharecode=KSZHZUEOYH */
 let _pxUndo = null;
 
 /* 品类别名：日报里的简写与正文写法 */
@@ -3568,7 +3570,10 @@ const CAT_ALIAS = {
 };
 
 function pxSrcUrl(){
-  const s = String(P.pxSrc || '').trim();
+  let s = String(P.pxSrc || '').trim();
+  /* 旧版曾把已停用的 WorkBuddy 托管源写入 P.pxSrc（该文件长期停在 11-28），
+     持久化旧地址视为未设置，统一取仓库内 prices.json。 */
+  if(/woodchip-price-feed\.app\.workbuddy\.host/i.test(s)) s = '';
   return s || PX_ONLINE || PX_SRC_DEF;
 }
 /* 报价文件比本机已有的还旧时，别把较新的价覆盖回去 */
