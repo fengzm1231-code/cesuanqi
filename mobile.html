@@ -20,6 +20,8 @@
   --field:#fdfefc; --ro:#f2f6f2; --soft:#f2f8f3; --soft2:#ecf2ec;
   --ok:#11563a; --up:#a42a16; --p-deep:#2c5f4d; --ink2:#4f5a52;
   --warn-soft:#fdf6e8; --warn-line:#f3e3c2; --warn-ink:#8a5407;
+  /* 图形系列色：只用于数据编码，不参与界面主题与涨跌语义 */
+  --ch2:#2f7a61; --ch3:#5aa085; --ch4:#a2650e; --ch5:#8d9a90;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -48,8 +50,8 @@ header{
 .brand em{font-style:normal;font-weight:400;font-size:11.5px;color:var(--muted);margin-left:6px}
 .tabs{display:flex;gap:0;margin-top:6px}
 .tabs button{
-  flex:1 1 0;min-width:0;white-space:nowrap;
-  border:0;background:none;padding:8px 0 9px;font-size:13.5px;color:var(--sub);
+  flex:1 1 0;min-width:0;min-height:44px;white-space:nowrap;
+  border:0;background:none;padding:11px 0 12px;font-size:13.5px;color:var(--sub);
   position:relative;font-weight:500;letter-spacing:-.2px;
 }
 .tabs button.on{color:var(--p);font-weight:600}
@@ -222,6 +224,10 @@ details .body{padding-bottom:2px}
   content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;
   border-radius:2px;background:var(--p);
 }
+/* 页面级子页签：触控区放大，并停留在真实测得的顶栏下方 */
+.mo-view{position:sticky;top:var(--app-header-height,70px);z-index:18;gap:clamp(16px,5vw,28px);padding:3px 14px 0;margin:0 -14px 12px;background:var(--card);box-shadow:0 4px 8px rgba(24,40,32,.06)}
+.mo-view button{min-height:44px;padding:10px 9px 12px;white-space:nowrap;touch-action:manipulation}
+@media(min-width:1100px){.mo-view{position:relative;top:auto;z-index:auto;margin:0 0 12px;padding:0;background:transparent;box-shadow:none}}
 /* 月度 / 季度 / 年度：窄屏独占一行，桌面跟月份框同一行 */
 .mo-seg{display:flex;flex:0 0 100%;gap:2px;background:var(--seg);border-radius:var(--r-lg);padding:3px}
 .mo-seg button{flex:1;border:0;background:none;padding:7px 4px;border-radius:var(--r-md);font-size:12.5px;color:var(--ink2);line-height:1.2}
@@ -233,6 +239,8 @@ details .body{padding-bottom:2px}
 .mo-h:last-child{border-bottom:0}
 .mo-h .k{color:var(--sub)}
 .mo-h .v{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+.mo-h.mo-sub .k{padding-left:14px;color:var(--muted);font-size:12px}
+.mo-h.mo-sub .v{color:var(--sub)}
 .mo-h.tot{border-top:1px solid var(--line);border-bottom:0;margin-top:4px;padding:11px 0}
 .mo-h.tot .k{color:var(--ink);font-weight:600}
 .mo-h.tot .v{font-size:16px;color:var(--p)}
@@ -734,12 +742,12 @@ details .body{padding-bottom:2px}
 }
 .dayrow>input::placeholder{color:#b9c2bb;font-size:12.5px}
 .dayrow>input:focus{outline:none;border-color:var(--p2);background:#fff;box-shadow:0 0 0 3px rgba(42,122,95,.13)}
-#tPaneTabs{display:flex;gap:3px;padding:3px;background:#f2f5f0;border:1px solid var(--line);border-radius:var(--r-lg);margin:0 0 11px}
+#tPaneTabs{display:flex;gap:6px;height:46px;margin:0}
 #tPaneTabs button{
-  flex:1 1 0;width:auto;display:block;height:30px;min-height:0;border:0;border-radius:var(--r-md);
-  background:transparent;color:var(--sub);font-size:12.5px;font-weight:400;font-family:inherit;
+  flex:1 1 0;min-width:0;height:100%;padding:0 6px;border:1px solid var(--line3);border-radius:var(--r-lg);
+  background:#fff;color:var(--sub);font-size:13px;font-weight:500;font-family:inherit;touch-action:manipulation;
 }
-#tPaneTabs button.on{background:#fff;color:var(--p);font-weight:600;box-shadow:0 1px 3px rgba(20,40,30,.10)}
+#tPaneTabs button.on{background:var(--p);border-color:var(--p);color:#fff;font-weight:600}
 .card-sep{height:1px;background:var(--line);margin:13px 0 11px}
 .suff{display:flex;gap:6px;align-items:stretch}
 .suff>input{flex:1 1 auto;min-width:0}
@@ -750,14 +758,47 @@ details.fold>summary{
   font-size:11.5px;font-weight:400;letter-spacing:0;color:var(--muted);
   padding:9px 0 1px;border-bottom:0;margin:0;
 }
-details.fold>summary::before{content:"\25B8";font-size:10px;line-height:1}
+details.fold>summary::before{content:"\25B8";font-size:13px;line-height:1}
 details.fold[open]>summary::before{content:"\25BE"}
 details.fold>.body{padding-top:5px}
+details.card.fold-card{padding:0}
+details.card.fold-card>summary{cursor:pointer;list-style:none;justify-content:flex-start;gap:8px;margin:0;padding:9px 16px;border-bottom:1px solid transparent}
+details.card.fold-card>summary span{margin-left:auto}
+details.card.fold-card>summary::-webkit-details-marker{display:none}
+details.card.fold-card[open]>summary{border-bottom-color:var(--line)}
+details.card.fold-card>summary::after{content:"\25B8";flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:10px;border:1px solid var(--line3);border-radius:var(--r-pill);background:var(--soft);font-size:14px;line-height:1;color:var(--p)}
+details.card.fold-card[open]>summary::after{content:"\25BE"}
+details.card.fold-card>.body{padding:13px 16px 15px}
+/* FOLD-UI-CSS-START */
+/* 折叠卡标题可点击（显式声明，避免全局规则回退） */
+details.card.fold-card>summary{pointer-events:auto}
+/* 所有可收放控件统一为同一种圆形三角按钮：把全局「展开 / 收起」文字与小三角一并归一 */
+details.fold>summary{justify-content:space-between}
+details.fold>summary::before, details.fold[open]>summary::before{content:none}
+details>summary::after, details.fold>summary::after, details.card.fold-card>summary::after, details.doc-more>summary::after{
+  content:"\25B8";flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  width:22px;height:22px;margin-left:10px;border:1px solid var(--line3);
+  border-radius:var(--r-pill);background:var(--soft);font-size:14px;line-height:1;color:var(--p);
+}
+details[open]>summary::after, details.fold[open]>summary::after,
+details.card.fold-card[open]>summary::after, details.doc-more[open]>summary::after{content:"\25BE"}
+#sheetB .doc-more>summary::after{content:none}
+/* 单利 / 复利控件与「投入资金」放进同结构的字段盒：字段盒 = 标签 + 46px 控件，
+   两者高度由结构决定，不再用 align-self / 固定高度去凑（手机版没有桌面字段盒，保持 46px） */
+/* 取值类按钮按下要有明确反馈：此前点「取台账均值」颜色毫无变化，像没反应 */
+.fs button:active{background:var(--soft2);border-color:var(--line3);color:var(--ink)}
+.fs button.on:active{background:var(--p2);border-color:var(--p2);color:#fff}
+/* FOLD-UI-CSS-END */
 
 /* 周转：复利结果 */
 .cmp-hd{display:flex;align-items:baseline;gap:8px;margin:14px 0 3px}
 .cmp-hd b{font-size:26px;font-weight:700;letter-spacing:-.5px;color:var(--p);font-variant-numeric:tabular-nums}
 .cmp-hd i{font-style:normal;font-size:12px;color:var(--muted)}
+/* 大字在手机 390px 下会被挤成「+¥550.8 / 万」两行：金额本身不许折行，
+   说明文字允许换行，小屏时整块改为上下排列。 */
+.cmp-hd{flex-wrap:wrap}
+.cmp-hd b{white-space:nowrap;flex:0 0 auto}
+.cmp-hd i{flex:1 1 auto;min-width:0}
 .cmp-kv{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line2);font-size:12.5px}
 .cmp-kv span{color:var(--sub)}
 .cmp-kv b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -768,6 +809,20 @@ details.fold>.body{padding-top:5px}
 .cmp-note b{white-space:nowrap}
 .cmp-cap{margin-top:10px;padding:9px 11px;border-radius:var(--r-lg);background:var(--warn-soft);color:var(--warn);font-size:12px;line-height:1.6}
 .cmp-tb{margin-top:12px}
+/* CMP-CSS-START */
+.cmp-calc{margin:12px 0 0;padding:11px 13px;border-radius:var(--r-lg);background:var(--soft);border:1px solid var(--line2)}
+.cmp-calc-h{font-size:12px;font-weight:600;color:var(--ink);margin-bottom:8px}
+.cmp-calc-l{margin:0;padding-left:19px;font-size:12px;line-height:1.9;color:var(--sub)}
+.cmp-calc-l li{padding-left:2px}
+.cmp-calc-l li::marker{color:var(--p);font-weight:600}
+.cmp-calc-l b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmp-calc-l b.up{color:var(--p)}
+.cmp-calc-note{font-size:12px;line-height:1.7;color:var(--sub)}
+.cmp-calc-note b{color:var(--ink);font-weight:600;white-space:nowrap}
+/* CMP-CSS-END */
+/* 复利月表五列：.sg 默认给首列 white-space:nowrap，长标签「第 9 个月（第 241–288 天）」
+   会把首列撑到 147px，手机 390px 下四个数字列只剩 31~52px。允许首列折行、把宽度让给数字。 */
+.cmp-tb th:first-child,.cmp-tb td:first-child{white-space:normal}
 .tip{font-size:12.5px;line-height:1.7;color:var(--sub);margin-top:7px}
 .tip b{color:var(--ink);font-weight:600}
 .flab{font-size:12.5px;color:var(--sub);margin:0 0 7px;display:flex;align-items:center;gap:4px}
@@ -800,6 +855,177 @@ details.fold>.body{padding-top:5px}
 .rt-pin b{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;color:#fff;font-size:12px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.3);border:2px solid #fff;box-sizing:border-box}
 .leaflet-container{font:inherit;background:#edf0e9}
 .leaflet-control-zoom a{width:30px;height:30px;line-height:28px;font-size:17px;color:#2c3a33}
+/* 测算页：一车 / 周转 两个页签（外观沿用经营页 .mo-view） */
+/* MV-CSS-START */
+[data-page="calc"]>.btns{justify-content:flex-end}
+[data-page="calc"]>.btns .btn{min-width:120px}
+[data-page="calc"]>.mv-view,[data-page="turn"]>.mv-view{margin:0 0 12px}
+/* 更多选项内容区留白：窄屏与桌面一致，输入框不贴卡片边框 */
+  #detMore>summary{padding:9px 16px}
+  .calc-more>.body,#detMore>.body{padding:13px 16px}
+  @media(max-width:600px){#detMore>summary{padding:10px 14px}.calc-more>.body,#detMore>.body{padding:13px 14px}}
+/* MV-CSS-END */
+/* CHART-CSS-START */
+/* 图形展示层：圆角与配色一律沿用设计基线变量，不引入散落硬编码值 */
+.ch-card{padding:12px}
+.ch-wrap{margin:0 0 10px}
+.ch-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px}
+.ch-h b{font-size:13px;font-weight:600;color:var(--ink)}
+.ch-h i{font-size:11px;font-style:normal;color:var(--muted)}
+.ch-cap{font-size:11.5px;color:var(--sub);margin:0 0 6px}
+.ch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ch-box{background:var(--field);border:1px solid var(--line2);border-radius:var(--r-lg);padding:10px}
+.ch-svg{display:block;width:100%;height:auto}
+.ch-barsvg{display:block;height:auto}
+.ch-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.ch-s1{fill:var(--p);background:var(--p)}
+.ch-s2{fill:var(--ch2);background:var(--ch2)}
+.ch-s3{fill:var(--ch3);background:var(--ch3)}
+.ch-s4{fill:var(--ch4);background:var(--ch4)}
+.ch-s5{fill:var(--ch5);background:var(--ch5)}
+.ch-hole{fill:var(--card)}
+.ch-pos{fill:var(--p)}
+.ch-neg{fill:var(--dang)}
+.ch-mid2.ch-bad{fill:var(--dang)}
+.ch-lab{fill:var(--sub);font-size:10.5px;font-family:inherit}
+.ch-xlab{fill:var(--muted)}
+.ch-mid1{fill:var(--muted);font-size:10.5px;font-family:inherit}
+.ch-mid2{fill:var(--ink);font-size:13px;font-weight:600;font-family:inherit}
+.ch-axis{stroke:var(--line3);stroke-width:1}
+.ch-area{fill:var(--p-soft)}
+.ch-line{stroke:var(--p);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ch-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:4px 10px;margin-top:8px}
+.ch-lg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--sub);min-width:0;cursor:pointer}
+.ch-lg i{width:9px;height:9px;border-radius:var(--r-xs);flex:0 0 auto}
+.ch-lg span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-lg b{margin-left:auto;font-weight:600;color:var(--ink);flex:0 0 auto}
+.ch-empty{font-size:11.5px;color:var(--muted);padding:6px 0}
+.ch-note{font-size:11px;color:var(--sub);margin:6px 0 0}
+.ch-meterbox{max-width:360px;padding:0 0 2px}
+.ch-meter{margin:0 0 2px}
+.ch-meter .track{height:8px;background:var(--line2);border-radius:var(--r-pill);overflow:hidden}
+.ch-meter .fill{height:100%;background:var(--p);border-radius:var(--r-pill)}
+.ch-meter .fill.warn{background:var(--ch4)}
+.ch-meter .fill.bad{background:var(--dang)}
+.ch-mnote{font-size:11px;color:var(--sub);margin:6px 0 10px}
+.ch-mnote.bad{color:var(--dang)}
+@media(max-width:520px){.ch-grid{grid-template-columns:1fr}}
+@media(min-width:1100px){[data-page="calc"]>#calcChart{grid-column:1/-1;grid-row:5;position:relative;z-index:2;background:var(--card)}}
+@media(min-width:1100px){#calcChart .ch-box{max-width:560px;margin:0 auto}#calcChart .ch-costbars{max-width:660px}#calcChart .ch-legend{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}}
+/* 收入构成柱状图：柱顶金额、柱内占比、柱下科目名，小科目也读得清 */
+.ch-costbars{display:block;height:auto;margin:0 auto}
+.ch-cb-amt{fill:var(--ink);font-size:10.5px;font-family:inherit}
+.ch-cb-pct{fill:var(--card);font-size:11px;font-weight:700;font-family:inherit}
+.ch-cb-name{fill:var(--sub);font-size:10.5px;font-family:inherit}
+.ch-tot{font-size:11.5px;color:var(--sub);margin:6px 0 0}
+.ch-tot b{color:var(--ink)}
+/* 统一详细柱图：收入/成本/利润/上限一眼可读 */
+.ch-dbars{display:block;height:auto;margin:0 auto}
+.ch-db-amt{fill:var(--ink);font-size:10px;font-family:inherit}
+.ch-db-pct{fill:var(--card);font-size:10.5px;font-weight:700;font-family:inherit}
+.ch-db-name{fill:var(--sub);font-size:10px;font-family:inherit}
+.ch-db-sub{fill:var(--muted);font-size:9px;font-family:inherit}
+.ch-zero{stroke:var(--line3);stroke-width:1;stroke-dasharray:3 3}
+.ch-lim{stroke:var(--ch4);stroke-width:1.5;stroke-dasharray:3 2}
+.ch-mark{stroke:var(--ink);stroke-width:1.5}
+.ch-good{fill:var(--p)}
+.ch-warn{fill:var(--ch4)}
+.ch-bar-track{fill:var(--line2)}
+/* 余量卡片：盈亏平衡与反算共用，去掉圆点与虚线，大号余量＋柔和余量条 */
+.ch-gaps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ch-gap{background:var(--soft);border:1px solid var(--line2);border-radius:var(--r-md);padding:9px 10px;min-width:0;overflow:hidden}
+.ch-gap.bad{background:var(--warn-soft);border-color:var(--warn-line)}
+.ch-gap-n{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-gap-v{margin:5px 0 7px;color:var(--ok);white-space:nowrap;line-height:1.1}
+.ch-gap.bad .ch-gap-v{color:var(--up)}
+.ch-gap-v em{font-style:normal;font-size:12px;font-weight:600}
+.ch-gap-v b{font-size:21px;font-weight:700;letter-spacing:-.5px}
+.ch-gap-v small{font-size:9px;font-weight:400;color:var(--muted);margin-left:3px}
+.ch-gap-bar{height:5px;background:var(--line2);border-radius:var(--r-pill);overflow:hidden}
+.ch-gap-bar i{display:block;height:100%;background:var(--ok);border-radius:var(--r-pill)}
+.ch-gap.bad .ch-gap-bar i{background:var(--up)}
+.ch-gap-d{margin-top:5px;font-size:9.5px;color:var(--muted);line-height:1.35}
+@media(max-width:400px){.ch-gap{padding:8px 7px}.ch-gap-v b{font-size:18px}.ch-gap-v small{font-size:8px}}
+.ch-rev{margin:10px 0 0}
+/* 满负荷安全诊断：压力测试 / 抗风险 / 建议 / 档位 */
+.rk-diag{margin-top:12px;border-top:1px dashed var(--line2);padding-top:10px}
+.rk-t{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;color:var(--ink);margin:0 0 7px}
+.rk-t i{font-size:10.5px;font-style:normal;font-weight:400;color:var(--muted)}
+.rk-line{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:11px;color:var(--sub);line-height:1.6;margin:0 0 4px}
+.rk-line b{color:var(--ink);font-weight:600;text-align:right}
+.rk-line.bad b{color:var(--dang)}
+.rk-line.good b{color:var(--p)}
+.rk-note{font-size:10.5px;line-height:1.65;color:var(--muted);margin:7px 0 2px}
+.rk-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:9px 0 2px}
+.rk-quick button{min-height:30px;padding:0 4px;border:1px solid var(--line3);border-radius:var(--r-sm);background:var(--field);color:var(--sub);font-size:10.5px;font-family:inherit;white-space:nowrap}
+.rk-quick button.on{border-color:var(--p);background:var(--p-soft);color:var(--p-deep);font-weight:600}
+/* CHART-CSS-END */
+/* PROC-CSS-START */
+/* 原木加工台账：沿用设计基线变量，宽屏为两列自包含布局 */
+.pc-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.pc-sum>.card{padding:10px;min-width:0}
+.pc-sum .t{font-size:11px;color:var(--muted)}
+.pc-sum .v{font-size:17px;font-weight:600;color:var(--ink);margin:2px 0}
+.pc-sum .r{font-size:10px;color:var(--sub);line-height:1.45}
+.pc-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.pc-tb{width:100%;border-collapse:collapse;font-size:11px}
+.pc-tb th,.pc-tb td{padding:5px 6px;border-bottom:1px solid var(--line2);text-align:right;white-space:nowrap}
+.pc-tb th:first-child,.pc-tb td:first-child{text-align:left}
+.pc-tb th{color:var(--muted);font-weight:500}
+.pc-tb td b{color:var(--ink)}
+.pc-sync{border:0;background:none;color:var(--p);font-size:11px;padding:0 4px;cursor:pointer}
+.pc-sync.on{color:var(--muted)}
+.pc-rowwait td{background:var(--warn-soft)}
+.pc-todo{font-style:normal;color:var(--warn-ink);font-size:11px}
+.pc-more td{text-align:center;padding:7px 0}
+.pc-au-t td{text-align:left;padding:6px 6px 0;border-bottom:0;color:var(--sub)}
+.pc-au-e td{text-align:left;padding:2px 6px 8px;border-bottom:1px solid var(--line2)}
+.pc-au-x{display:inline-block;margin-right:8px}
+.pc-au-g{float:right;font-style:normal;font-size:12px;font-weight:600;white-space:nowrap}
+.pc-del{border:0;background:none;color:var(--dang);font-size:11px;padding:0 3px;cursor:pointer}
+.pc-ok{color:var(--ok)}
+.pc-bad{color:var(--up)}
+@media(max-width:520px){.pc-sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){
+}
+/* 档案联想：三类输入框共用 datalist，手动新增自动入档 */
+.arch-tip{font-size:11px;color:var(--muted);margin-top:6px}
+[data-page="calc"] .sel input[data-pf]{padding-right:8px}
+[data-page="calc"] .sel .cv{display:none}
+
+/* 档案可改名；原木加工按钮与信息框留白 */
+.chip-edit{width:126px;max-width:100%;height:24px;border:1px solid var(--p2);border-radius:var(--r-sm);padding:0 6px;font-size:12px;background:var(--card);color:var(--ink)}
+[data-ppane="proc"] .btns{margin-top:12px}
+[data-ppane="proc"] .btns + .pc-scroll{margin-top:10px}
+
+/* 台账页并入原木加工：两页签，靠 body 上的 lgpc 类切换显示，不改原 DOM 层级 */
+.lg-view{margin:0 0 10px}
+[data-page="ledger"]>.lg-view{grid-column:1/-1}
+[data-page="ledger"]>.pc-grid{grid-column:1/-1}
+[data-page="ledger"]>.pc-grid>.pc-sum{grid-column:1/-1}
+/* 原木加工页签：隐藏车次台账那一批兄弟节点（页签自身与 pc-grid 不隐藏） */
+body.lgpc [data-page="ledger"]>.sum,
+body.lgpc [data-page="ledger"]>.tool,
+body.lgpc [data-page="ledger"]>#fMode,
+body.lgpc [data-page="ledger"]>#fPay,
+body.lgpc [data-page="ledger"]>#ledHint,
+body.lgpc [data-page="ledger"]>.desk-th,
+body.lgpc [data-page="ledger"]>#recList,
+body.lgpc [data-page="ledger"]>.btns{display:none}
+/* 车次台账页签：隐藏原木加工 */
+body:not(.lgpc) [data-page="ledger"]>.pc-grid{display:none!important}
+[data-page="ledger"]:not(.lg-pc)::after{content:"过磅单据 · 预付尾款结清"}
+[data-page="ledger"].lg-pc::before{content:"台账 · 原木加工"}
+[data-page="ledger"].lg-pc::after{content:"连续采购 → 加工结转 → 分批装车"}
+/* 窄屏没有标题行占位，页签自带语境，不必再顶一行说明 */
+@media(max-width:1099px){
+  [data-page="ledger"].lg-pc::before,[data-page="ledger"].lg-pc::after{display:none}
+}
+@media(min-width:1100px){
+  [data-page="ledger"]>.pc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:12px;align-content:start}
+}
+/* PROC-CSS-END */
 </style>
 </head>
 <body>
@@ -1001,8 +1227,7 @@ details.fold>.body{padding-top:5px}
     <div class="brand">木片台账<em>鹏淼国贸林业部专用</em></div>
   </div>
   <div class="tabs">
-    <button data-nav="calc" class="on">算一车</button>
-    <button data-nav="turn">周转</button>
+    <button data-nav="calc" class="on">测算</button>
     <button data-nav="ledger">台账</button>
     <button data-nav="month">经营</button>
     <button data-nav="set">设置</button>
@@ -1019,10 +1244,14 @@ details.fold>.body{padding-top:5px}
 
   <!-- ================= 测算 ================= -->
   <section data-page="calc">
+  <div class="mo-view mv-view">
+    <button type="button" data-mv2="calc" class="on">一车</button>
+    <button type="button" data-mv2="turn">周转</button>
+  </div>
     <div class="seg" id="seg">
       <button data-mode="1" class="on"><b>到场价</b><span>厂家直送</span></button>
       <button data-mode="2"><b>车板价</b><span>自找车</span></button>
-      <button data-mode="3"><b>原木加工</b><span>委托代加工</span></button>
+      <button data-mode="3"><b>原木加工</b><span>买原木 + 代加工</span></button>
     </div>
 
     <div class="card">
@@ -1094,18 +1323,28 @@ details.fold>.body{padding-top:5px}
             <option value="log">按原木湿吨</option>
             <option value="chip">按出片湿吨</option>
           </select></label>
+        <label class="f"><span>代加工票种 <i>看加工厂性质</i></span>
+          <select id="procTicket">
+            <option value="13">13% 专票（一般纳税人）</option>
+            <option value="3">3% 专票（小规模）</option>
+            <option value="1">1% 专票（小规模优惠）</option>
+            <option value="0">免税 / 普票（不可抵扣）</option>
+          </select></label>
+      </div>
+      <div class="g2" id="rowLog2c" style="display:none">
         <label class="f"><span>木片运费 <i>元/湿吨</i></span>
           <input type="text" inputmode="decimal" id="freight3" placeholder="0"></label>
-      </div>
-      <div class="g2" id="rowLog3" style="display:none">
         <label class="f"><span>原木运费 <i>元/湿吨原木</i></span>
           <input type="text" inputmode="decimal" id="logFreight" placeholder="0"></label>
+      </div>
+      <div class="g2" id="rowLog3" style="display:none">
         <label class="f"><span>出片量 <i>吨 · 自动</i></span>
           <input type="text" id="chipWetShow" readonly placeholder="原木 × 出片率"></label>
       </div>
+      <div class="hint" id="logCostTip" style="display:none;margin-top:10px">原木加工＝<b>买原木</b>（9% 专票或免税收购票）＋<b>找厂代加工</b>（一般纳税人 13%、小规模 3% 或 1%）＋<b>木片送纸厂</b>（9% 运费专票）。三笔款分开付、三张票缺一张进项就抵不全；代加工费不论按原木吨还是按出片吨结算，<b>加工专票都必须取得</b>——加工厂是小规模时票面税率低，进项能抵的就少，选错税率会高估利润。</div>
 
       <details id="detMore">
-        <summary>更多选项（票种 · 扣杂 · 费用 · 车号 · 供应商）</summary>
+        <summary>更多选项（票种 · 扣杂 · 费用）</summary>
         <div class="body">
           <div class="g2">
             <label class="f" id="fTicket"><span>上游票种</span>
@@ -1124,38 +1363,33 @@ details.fold>.body{padding-top:5px}
             <label class="f"><span>其他费用 <i>元/车</i></span>
               <input type="text" inputmode="decimal" id="other" placeholder="0"></label>
             <label class="f"><span>本车直接杂费 <i>元/车</i></span>
-              <input type="text" inputmode="decimal" id="periodCost" placeholder="0"></label>
-            <label class="f"><span>日期</span>
-              <input type="date" id="date"></label>
-            <label class="f"><span>车号</span>
-              <div class="sel">
-                <input type="text" id="plate" placeholder="点这里选车号" readonly>
-                <span class="cv" aria-hidden="true"></span>
-              </div></label>
-            <label class="f"><span>供应商</span>
-              <div class="sel">
-                <input type="text" id="supplier" placeholder="点这里选供应商" readonly>
-                <span class="cv" aria-hidden="true"></span>
-              </div></label>
-          </div>
+              <input type="text" inputmode="decimal" id="periodCost" placeholder="0"></label>          </div>
         </div>
       </details>
     </div>
 
+<!-- CHART-H:calc -->
+    <div class="card ch-card" id="calcChart"></div>
+<!-- /CHART-H -->
+<!-- CHART-H:break -->
+    <div class="card ch-card" id="breakChart"></div>
+<!-- /CHART-H -->
     <div class="btns">
-      <button class="btn pri" id="btnSave">保存本车</button>
       <button class="btn gh" id="btnClear">清空</button>
     </div>
   </section>
 
   <!-- ================= 周转 ================= -->
-  <section data-page="turn" style="display:none">
+  <section data-page="turn" class="mv-pane" style="display:none">
+  <div class="mo-view mv-view">
+    <button type="button" data-mv2="calc">一车</button>
+    <button type="button" data-mv2="turn" class="on">周转</button>
+  </div>
 
     <div class="sum" id="tSumCard">
       <div class="t" id="tHead">一年净赚</div>
       <div class="v" id="tProfit">—</div>
       <div class="r">
-        <div>年化<b id="tRate">—</b></div>
         <div>一轮周转<b id="tT">—</b></div>
         <div>每月<b id="tMonth">—</b></div>
       </div>
@@ -1167,8 +1401,11 @@ details.fold>.body{padding-top:5px}
       <div class="g2">
         <label class="f"><span>投入资金 <i>万元</i></span>
           <input type="text" id="fCap" inputmode="decimal" placeholder="如 50"></label>
-        <label class="f"><span>资金年化利率 <i>% · 自有填 0</i></span>
-          <input type="text" id="fRate" inputmode="decimal" placeholder="自有填 0"></label>
+        <label class="f"><span>测算口径</span>
+          <div class="pane-tabs" id="tPaneTabs">
+            <button type="button" data-tp="a" class="on">单利口径</button>
+            <button type="button" data-tp="b">复利口径</button>
+          </div></label>
       </div>
       <div class="flab" style="margin-top:13px">年有效运营天数 <i>选择预设值或手动输入</i></div>
       <div class="dayrow">
@@ -1180,17 +1417,18 @@ details.fold>.body{padding-top:5px}
         </div>
         <input type="text" id="fActiveDays" inputmode="numeric" placeholder="自定义">
       </div>
-      <div class="hint">雨季、检修与春节期间停运；288 天约合月均 24 个工作日，利润与年化收益率均按此折算。</div>
+      <div class="hint" id="fDayHint">雨季、检修与春节期间停运；288 天约合月均 24 个工作日，全年利润按此折算。单利上限 365 天；更长周期请用复利口径。</div>
       <details class="fold"><summary>口径与依据</summary>
         <div class="body">
           <div class="hint" style="margin:0 0 6px">雨季、道路管制、纸厂检修与春节均会停运，木片与运输尤为明显。雨季较长年份可填 250 天；365 天为连续满负荷理论口径，不宜对外披露。</div>
-          <div class="hint" style="margin:0">自有资金利率填 0；使用流动资金贷款或托盘资金时，按实际年化利率填写。</div>
+          <div class="hint" style="margin:0">本工具按自有资金测算，不计资金利息；若使用贷款或托盘资金，请把实际利息计入「本车直接杂费」或期间费用。</div>
         </div>
       </details>
     </div>
 
-    <div class="card">
-      <div class="card-h"><b>资金回笼周期</b><span id="tBadge">—</span></div>
+    <details class="card fold-card">
+      <summary class="card-h"><b>资金回笼周期</b><span id="tBadge">—</span></summary>
+      <div class="body">
       <div class="g2">
         <label class="f"><span>在途运输 <i>天</i></span>
           <input type="text" id="fTransit" inputmode="decimal" placeholder="2"></label>
@@ -1214,9 +1452,67 @@ details.fold>.body{padding-top:5px}
       <details class="fold"><summary>账期构成</summary>
         <div class="body">
           <div class="hint" style="margin:0">账期 = 化验 + 付尾款 + 回款在途，系统自动计算；一轮周转另计在途运输与上游付款占用。<br>预付款按 <b>磅单湿吨 × 50% × 当日厂价 × 80%</b> 估算，尾款待检测结果确定。</div>
-          <div class="hint" style="margin:6px 0 0">同样 30 万元：14 点前出磅、当日到账可支撑约 13.9 车/天；14 点后出磅、次日到账仅 7.2 车。该时段划分是全流程敏感度最高的环节。</div>
+          <div class="hint" style="margin:6px 0 0">同样 30 万元：14 点前出磅、当日到账可支撑约 13 车/天；14 点后出磅、次日到账仅 7 车。该时段划分是全流程敏感度最高的环节。</div>
         </div>
       </details>
+      </div>
+    </details>
+
+    <details class="card fold-card">
+      <summary class="card-h"><b>单车参数</b><span id="tSrcTag">跟随测算</span></summary>
+      <div class="body">
+      <div class="fs" id="fSrcChips">
+        <button type="button" id="btnSrcCalc" data-act="fund-sync" class="on">跟随当前测算</button>
+        <button type="button" id="btnExpFromLedger">取台账均值</button>
+      </div>
+      <div class="g2">
+        <label class="f"><span>单车税前利润 <i>元</i></span>
+          <input type="text" id="fNet" inputmode="decimal" placeholder="自动"></label>
+        <label class="f"><span>单车垫资 <i>元 · 含税</i></span>
+          <input type="text" id="fCost" inputmode="decimal" placeholder="自动"></label>
+      </div>
+      <div class="g2">
+        <label class="f"><span>含水率 <i>% · 算预付款</i></span>
+          <input type="text" id="fMoist" inputmode="decimal" placeholder="自动"></label>
+        <label class="f"><span>实际日发车 <i>0 = 自动</i></span>
+          <div class="suff"><input type="text" id="fReal" inputmode="decimal" placeholder="0">
+            <button type="button" class="mini" id="btnRealFromLedger" data-act="real-from-ledger" title="按投入资金填入建议数">取</button></div></label>
+      </div>
+      <div class="hint" id="fBaseHint">—</div>
+      <div class="hint exp-hint" id="expHint">台账均值仅作参考，不改变台账数据。</div>
+      </div>
+    </details>
+
+    <div class="card">
+      <div class="card-h"><b>周转测算</b><span id="tMode">—</span></div>
+      <div id="tLines"><div class="hint" style="margin:0">先填投入资金</div></div>
+      <div class="card-sep"></div>
+      <div class="reserve-control">
+        <label class="f"><span>手动预留安全余量 <i>万元 · 不参与周转</i></span><input type="text" id="fReserve" inputmode="decimal" placeholder="0"></label>
+        <div class="hint" id="fReserveHint">建议预留按基础周转的峰值占用后闲置资金计算，仅供参考；不是额外风险保证。</div>
+      </div>
+      <div class="card-sep"></div>
+      <div class="flab" style="margin:0 0 8px">测算说明</div>
+<!-- CHART-H:meter -->
+      <div class="ch-meter" id="tipMeter"></div>
+<!-- /CHART-H -->
+      <div id="tTips"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><b>收益测算</b><span id="tCmpTag">—</span></div>
+      <div id="tPaneA">
+        <div id="tGrid"></div>
+        <div class="hint">账期仅影响同时在途车辆数，不影响单车利润。</div>
+      </div>
+      <div id="tPaneB" hidden>
+        <div class="hint" style="margin:0 0 2px">测算前提：利润全额并回本金，回款到账即增加发车量。运营天数取「投资规模」卡里的年有效运营天数，与单利同一口径，不在此另设期限。</div>
+
+<!-- CHART-H:cmp -->
+        <div class="ch-wrap" id="cmpChart"></div>
+<!-- /CHART-H -->
+        <div id="tCmp"><div class="hint" style="margin:10px 0 0">先填投入资金</div></div>
+      </div>
     </div>
 
     <div class="card" id="cardRoute">
@@ -1272,66 +1568,76 @@ details.fold>.body{padding-top:5px}
       </details>
     </div>
 
-    <div class="card">
-      <div class="card-h"><b>单车参数</b><span id="tSrcTag">跟随测算</span></div>
-      <div class="fs" id="fSrcChips">
-        <button type="button" id="btnSrcCalc" data-act="fund-sync" class="on">跟随当前测算</button>
-        <button type="button" id="btnExpFromLedger">取台账均值</button>
-      </div>
-      <div class="g2">
-        <label class="f"><span>单车税前利润 <i>元</i></span>
-          <input type="text" id="fNet" inputmode="decimal" placeholder="自动"></label>
-        <label class="f"><span>单车垫资 <i>元 · 含税</i></span>
-          <input type="text" id="fCost" inputmode="decimal" placeholder="自动"></label>
-      </div>
-      <div class="g2">
-        <label class="f"><span>含水率 <i>% · 算预付款</i></span>
-          <input type="text" id="fMoist" inputmode="decimal" placeholder="自动"></label>
-        <label class="f"><span>实际日发车 <i>0 = 按台账</i></span>
-          <div class="suff"><input type="text" id="fReal" inputmode="decimal" placeholder="0">
-            <button type="button" class="mini" id="btnRealFromLedger" data-act="real-from-ledger" title="按台账日均填入">取</button></div></label>
-      </div>
-      <div class="hint" id="fBaseHint">—</div>
-      <div class="hint exp-hint" id="expHint">台账均值仅作参考，不改变台账数据。</div>
-    </div>
-
-    <div class="card">
-      <div class="card-h"><b>周转测算</b><span id="tMode">—</span></div>
-      <div id="tLines"><div class="hint" style="margin:0">先填投入资金</div></div>
-      <div class="card-sep"></div>
-      <div class="flab" style="margin:0 0 8px">测算说明</div>
-      <div id="tTips"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-h"><b>收益测算</b><span id="tCmpTag">—</span></div>
-      <div class="pane-tabs" id="tPaneTabs">
-        <button type="button" data-tp="a" class="on">单利口径</button>
-        <button type="button" data-tp="b">复利口径</button>
-      </div>
-      <div id="tPaneA">
-        <div id="tGrid"></div>
-        <div class="hint">账期仅影响同时在途车辆数，不影响单车利润。</div>
-      </div>
-      <div id="tPaneB" hidden>
-        <div class="hint" style="margin:0 0 2px">测算前提：利润全额并回本金，回款到账即增加发车量；利息按日计提，停运日不计利润但仍计息。</div>
-        <div class="flab" style="margin:11px 0 7px">测算期限 <i>输入数值 · 右侧选择单位</i></div>
-        <div class="dayrow">
-          <input type="text" id="fCmpN" inputmode="decimal" placeholder="3">
-          <div class="fs" id="fCmpUnit" style="margin:0">
-            <button type="button" data-cu="d">天</button>
-            <button type="button" data-cu="m">月</button>
-            <button type="button" data-cu="y" class="on">年</button>
-          </div>
-        </div>
-        <div id="tCmp"><div class="hint" style="margin:10px 0 0">先填投入资金</div></div>
-      </div>
-    </div>
-
 </section>
 
   <!-- ================= 台账 ================= -->
   <section data-page="ledger" style="display:none">
+<!-- PROC-H:tabs -->
+  <div class="mo-view lg-view" id="lgView">
+    <button type="button" data-lv="lg" class="on">车次台账</button>
+    <button type="button" data-lv="pc">原木加工</button>
+  </div>
+  <!-- /PROC-H -->
+<!-- PROC-H:page -->
+  <div class="pc-grid" data-ppane="proc" style="display:none">
+      <div class="pc-sum">
+        <div class="card"><div class="t">累计税前利润</div><div class="v" id="pcProfit">¥0</div><div class="r" id="pcProfitR"></div></div>
+        <div class="card"><div class="t">原木库存</div><div class="v" id="pcLogStock">0 湿吨</div><div class="r" id="pcLogR"></div></div>
+        <div class="card"><div class="t">木片库存</div><div class="v" id="pcChipStock">0 湿吨</div><div class="r" id="pcChipR"></div></div>
+        <div class="card"><div class="t">已发运木片</div><div class="v" id="pcShipWet">0 湿吨</div><div class="r" id="pcShipR"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><b>① 采购入库</b><span>连续采购 · 按湿吨付款取票</span></div>
+        <div class="g3">
+          <label class="f"><span>日期</span><input type="date" id="plD"></label>
+          <label class="f"><span>供货商</span><input type="text" id="plSup" placeholder="选填"></label>
+          <label class="f"><span>原木品类</span><input type="text" id="plCat" list="procCats" placeholder="如：桉木 / 松木"></label>
+          <label class="f"><span>采购入库加工厂</span><input type="text" id="plMill" list="procMills" placeholder="原木入库厂名"></label>
+          <label class="f"><span>原木湿吨</span><input type="text" inputmode="decimal" id="plWet"></label>
+          <label class="f"><span>单价 元/湿吨</span><input type="text" inputmode="decimal" id="plPrice"></label>
+          <label class="f"><span>票种</span><select id="plTicket"><option value="9">9%</option><option value="13">13%</option><option value="free">免税</option></select></label>
+          <label class="f"><span>原木运费 元/湿吨</span><input type="text" inputmode="decimal" id="plFrLog"></label>
+        </div>
+        <datalist id="procCats"></datalist><datalist id="procMills"></datalist>
+        <div class="btns"><button class="btn pri" data-act="proc-add-lot">记一批采购入库</button></div>
+        <div class="pc-scroll"><table class="sg pc-tb"><thead><tr><th>日期</th><th>供货商</th><th>品类·入库厂</th><th>湿吨</th><th>单价</th><th>票种</th><th>不含税成本</th><th></th></tr></thead><tbody id="pcLots"></tbody></table></div>
+        <div class="hint" id="pcLotAvg">原木加权成本：—</div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><b>② 加工结转</b><span>原木池 → 木片池 · 出片率按湿吨</span></div>
+        <div class="g3">
+          <label class="f"><span>日期</span><input type="date" id="prD"></label>
+          <label class="f"><span>原料原木品类</span><input type="text" id="prCat" list="procCats" placeholder="与采购品类一致"></label>
+          <label class="f"><span>原料来源加工厂</span><input type="text" id="prFromMill" list="procMills" placeholder="原木所在厂"></label>
+          <label class="f"><span>目标加工厂</span><input type="text" id="prMill" list="procMills" placeholder="木片入库厂"></label>
+          <label class="f"><span>投入原木湿吨</span><input type="text" inputmode="decimal" id="prWet"></label>
+          <label class="f"><span>出片率 % <i>可后补</i></span><input type="text" inputmode="decimal" id="prRate" placeholder="打完片再填"></label>
+          <label class="f"><span>加工费单价</span><input type="text" inputmode="decimal" id="prFee"></label>
+          <label class="f"><span>加工费口径</span><select id="prFeeBase"><option value="log">按原木湿吨</option><option value="chip">按木片湿吨</option></select></label>
+          <label class="f"><span>代加工票种</span><select id="prFeeTk"><option value="13">13% 专票（一般纳税人）</option><option value="3">3% 专票（小规模）</option><option value="1">1% 专票（优惠）</option><option value="0">免税 / 普票</option></select></label>
+        </div>
+        <div class="btns"><button class="btn pri" data-act="proc-add-run">记一次加工</button><button class="btn" data-act="proc-fill-run">按当前原木库存全部投入</button></div>
+        <div class="pc-scroll"><table class="sg pc-tb"><thead><tr><th>日期</th><th>来源原木池</th><th>原木湿吨</th><th>出片率</th><th>目标木片池</th><th>木片湿吨</th><th>结转成本</th><th></th></tr></thead><tbody id="pcRuns"></tbody></table></div>
+        <div class="hint" id="pcChipAvg">木片加权成本：—</div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><b>③ 装车发运</b><span>与过磅登记同一件事 · 自动登记</span></div>
+        <div class="hint" id="psHint">原木加工的车在台账页「<b>过磅登记</b>」选<b>原木加工</b>模式保存后，这里自动出现发运行：过磅湿吨当场计，含水率／扣杂／结算价在台账单据 03 段补，补完这张表实时跟着变。这里不用重复录。</div>
+        <div class="pc-scroll"><table class="sg pc-tb"><thead><tr><th>日期·车号</th><th>纸厂/品类·木片池</th><th>湿吨</th><th>绝干吨</th><th>收入</th><th>成本</th><th>税前利润</th><th></th></tr></thead><tbody id="pcShips"></tbody></table></div>
+        <div class="hint" id="pcSyncHint">同步台账：—</div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><b>盘点对账</b><span>物料守恒 · 账面成本</span></div>
+        <div class="pc-scroll"><table class="sg pc-tb"><tbody id="pcAudit"></tbody></table></div>
+        <div class="btns"><button class="btn" data-act="proc-csv">导出台账 CSV</button><button class="btn" data-act="proc-clear">清空原木加工台账</button></div>
+        <div class="hint">成本按各环节加权均价结转，不追踪「哪批原木做成哪车木片」；加工费在加工环节按批选择计价基数。含水率钳到 1%~95%，与单车口径一致。<br>原木加工的车走台账页「过磅登记」，保存后这里自动生成发运行、单据补检验后实时跟变。<br><b>为什么记了入库经营页不动</b>：买回来还没发运的原木是<b>存货</b>（堆在加工厂），不是费用；只有发运并完结的台账单才进经营分析的「直接成本」。这是权责口径，不是漏计。</div>
+      </div>
+  </div>
+  <!-- /PROC-H -->
     <div class="sum">
       <div class="t" id="lgT">税前利润合计</div>
       <div class="v" id="sumNet">—</div>
@@ -1398,6 +1704,9 @@ details.fold>.body{padding-top:5px}
 
     <div class="card">
       <div class="card-h"><b>税前利润分布</b><span id="smDim">按月</span></div>
+<!-- CHART-H:sum -->
+      <div class="ch-wrap" id="sumChart"></div>
+<!-- /CHART-H -->
       <div id="smBars"><div class="hint" style="margin:0">还没有数据</div></div>
     </div>
 
@@ -1452,6 +1761,9 @@ details.fold>.body{padding-top:5px}
         </div>
         <div class="exp-list" id="moExpLog"></div>
         <div class="g2" id="moExp" style="display:none"></div>
+<!-- CHART-H:exp -->
+        <div class="ch-wrap" id="expChart"></div>
+<!-- /CHART-H -->
         <div class="exp-cat" id="moExpCat"></div>
         <div class="mo-h tot"><span class="k">期间费用合计</span><span class="v" id="moExpSum">¥0.00</span></div>
         <div class="hint">人工、办公、租金等按月归集，不摊入单车成本。无发票支出应如实登记，但不得税前扣除，汇算时需调增。</div>
@@ -1655,14 +1967,20 @@ function compute(inp, P, mOv){
     const logAmt = logWet * num(inp.plog);
     const logIn = inp.logTicket === '9' ? logAmt/1.09*0.09 : logAmt*0.09;
     const procAmt = num(inp.process) * procBase;
-    const procIn = procAmt/1.13*0.13;
+    /* 代加工票种跟着加工厂性质走：一般纳税人 13%、小规模 3%（优惠期 1%）、免税普票不可抵扣。
+       票面税率决定这张票能抵多少进项，选错会直接高估单车利润。 */
+    const procRate = inp.procTicket === '3' ? 0.03 : inp.procTicket === '1' ? 0.01
+                   : inp.procTicket === '0' ? 0 : 0.13;
+    const procIn = procRate > 0 ? procAmt/(1+procRate)*procRate : 0;
     const frAmt = num(inp.freight3) * wetIn;
     const frIn = frAmt/1.09*0.09;
     const frLogAmt = num(inp.logFreight) * logWet;
     const frLogIn = frLogAmt/1.09*0.09;
     items = [
       {k:'原木', amt:logAmt, vat:logIn},
-      {k:'加工费', amt:procAmt, vat:procIn},
+      /* 代加工必须找厂、必须付钱、必须取 13% 票：当天没填也保留这一行（pending），
+         单据上永远是「3 笔款、3 张票」，不会因为漏填加工费就少一张票。 */
+      {k:'加工费', amt:procAmt, vat:procIn, pending: !(procAmt > 0)},
       {k:'木片运费', amt:frAmt, vat:frIn}
     ];
     if(frLogAmt > 0) items.push({k:'原木运费', amt:frLogAmt, vat:frLogIn});
@@ -1782,25 +2100,25 @@ function fallbackText(){
 
 const DEF = {
   m0:'', surtax:12, incomeTax:25, stamp:0.03,
-  pw:'', pd:'', freight:'', plow:'', r:'', process:'', procBasis:'log',
+  pw:'', pd:'', freight:'', plow:'', r:'', process:'', procBasis:'log', procTicket:'13',
   ticket:'13', supList:[], millList:[], plateList:[],
   px:{}, pxAt:'', pxSrc:'', pxMeta:{}, catAdd:{}, pxHis:{},
   autoPx:true,   // 每次打开自动拉一次 prices.json
   fund: {
     ver:2,
     cap:0,          // 投入资金（元），表单按万元输入
-    rate:0,         // 资金年化利率 %
+    rate:0,         // 自有资金：无资金成本，恒为 0
     activeDays:288, // 年有效运营天数（扣雨天 / 检修 / 节假日，实体经营跑不满 365 天）
     upDays:0,       // 上游付款占用天数
     transitDays:1,  // 在途运输天数（当天装车当天到厂）
     preDay:1,       // 出磅时段：0 = 14 点前出磅·当天结；1 = 14 点后出磅·次日结（默认）
     labDays:3,      // 化验出结果（2~3 天）
     tailDays:3,     // 付尾款（2~3 天）
-    millDays:7,     // 纸厂账期 = 到厂到收齐尾款（自动 = 化验 + 付尾款 + 回款在途，仅作展示/迁移）
     collectDays:0,  // 回款在途 / 承兑
     realCapDay:0,   // 实际日发车，0 = 按资金自动
     cmpN:3,         // 复利：滚多久（配 cmpUnit）
     cmpUnit:'y',    // 复利时间单位：d 天 / m 月 / y 年
+    reserve:0,      // 手动预留安全余量（元），不参与周转及复利
     moistOv:'',     // 含水率手工覆盖（%），'' = 自动
     netOv:'',       // 单车税前利润手工覆盖，'' = 自动
     costOv:'',      // 单车垫资手工覆盖，'' = 自动
@@ -1809,11 +2127,6 @@ const DEF = {
     /* 预付款：过磅后按 磅单湿吨 × (1−扣水比例) × 当日厂价 × 预付比例 付 */
     preMoist:50,    // 预付暂扣水分 %（固定按 50% 折，不等检测）
     prePct:80,      // 预付按当日厂价的比例 %
-    /* 现金日历：今天真能发出几车 */
-    cashNow:0,      // 账面可用现金（元），0 = 按投入资金
-    safeCash:0,     // 安全垫（元），0 = 按 3 车垫资
-    capDayMax:0,    // 每天最多装几车（车源 / 场地），0 = 不限
-    millDayMax:0,   // 纸厂日收上限（车），0 = 不限
     /* 运距（13 米半挂口径，只留路线与车型，不再算车效成本） */
     route: {
       from:'', fromCity:'', fromCounty:'', fromTown:'', fromDetail:'',
@@ -1897,9 +2210,9 @@ function pxAtForInput(){
 function readInp(){
   return {
     mode,
-    date: $('date').value,
-    plate: $('plate').value.trim(),
-    supplier: $('supplier').value.trim(),
+    date: today(),
+    plate: '',
+    supplier: '',
     mill: $('mill').value.trim(),
     cat: $('cat') ? $('cat').value : '',
     pdAt: pxAtForInput(),
@@ -1920,6 +2233,7 @@ function readInp(){
     r: num($('r').value),
     process: num($('process').value),
     procBasis: $('procBasis').value,
+    procTicket: $('procTicket').value,
     logTicket: $('logTicket').value,
     freight3: num($('freight3').value),
     logFreight: num($('logFreight').value),
@@ -1936,8 +2250,10 @@ function setMode(m){
   $('rowLog').style.display = is3 ? '' : 'none';
   $('rowLog2').style.display = is3 ? '' : 'none';
   $('rowLog2b').style.display = is3 ? '' : 'none';
+  $('rowLog2c').style.display = is3 ? '' : 'none';
   $('rowLog3').style.display = is3 ? '' : 'none';
   $('chipLine').style.display = is3 ? '' : 'none';
+  if($('logCostTip')) $('logCostTip').style.display = is3 ? '' : 'none';
   $('lbWin').innerHTML = is3 ? '木片到厂湿重 <i>吨</i>' : '到厂湿重 <i>吨</i>';
   $('fLogTicket').style.display = is3 ? '' : 'none';
   $('fTicket').style.display = is3 ? 'none' : '';
@@ -1947,7 +2263,7 @@ function setMode(m){
   /* 到场价是过账：采购价与上游票种都不参与计算，标签说清楚，避免填了却不生效 */
   $('lbPw').innerHTML = m === '1' ? '采购价 <i>到场价不采用</i>' : '采购价 <i>元/湿吨</i>';
   const tkLb = $('fTicket') && $('fTicket').querySelector('span');
-  if(tkLb) tkLb.textContent = m === '1' ? '上游票种（到场价固定 13%）' : '上游票种';
+  if(tkLb) tkLb.textContent = '上游票种';
   syncProcUnit();
   render();
 }
@@ -2171,6 +2487,8 @@ function lockOf(r){
     L.push('ticket');
   }else if(md === '3'){
     ['plog','logWet','process','freight3'].forEach(f=>{ if(num(inp[f]) > 0) L.push(f); });
+    /* 代加工票种随加工厂性质，过磅时选定即锁定；加工费为 0 时不锁，方便后补 */
+    if(num(inp.process) > 0) L.push('procTicket');
     L.push('logTicket');
   }
   return L;
@@ -2200,7 +2518,10 @@ function docAmt(n){ const v = num(n); return (v < 0 ? '−' : '') + '¥' + fmt(M
 
 /* 按模式列出本单应付的每一笔款与应取得的进项专票，并可登记实际收票 */
 function tkLabel(it, inp){
-  if(it.pending) return '9% 专票（待填运费）';
+  /* 待填金额时也要说清该取什么票：加工票种由加工厂性质决定（13/3/1/免税） */
+  const pr = inp && inp.procTicket;
+  const prTxt = pr === '3' ? '3% 专票' : pr === '1' ? '1% 专票' : pr === '0' ? '免税 / 普票' : '13% 专票';
+  if(it.pending) return it.k === '加工费' ? prTxt + '（待填代加工费）' : '9% 专票（待填运费）';
   if(it.noVat || !(num(it.vat) > 0)) return '无进项票';
   if(it.k === '原木' && String(inp.logTicket) !== '9') return '免税 / 收购票（9% 抵扣）';
   const r = it.amt > it.vat ? it.vat/(it.amt - it.vat) : 0;
@@ -2237,7 +2558,7 @@ function docTkHTML(inp, R, rec){
     const t = tk[String(i)] || {}, label = tkLabel(it, inp);
     h += '<div class="tk-row' + (t.got ? ' got' : '') + '">'
       + '<div class="tk-l1"><span>' + (i+1) + '. ' + esc(it.k) + '</span>'
-      + (it.pending ? '<b class="tk-wait">待填运费单价</b>' : '<b>¥' + fmt(num(it.amt)) + '</b>') + '</div>'
+      + (it.pending ? '<b class="tk-wait">' + (it.k === '加工费' ? '待填代加工费' : '待填运费单价') + '</b>' : '<b>¥' + fmt(num(it.amt)) + '</b>') + '</div>'
       + '<div class="tk-l2">应取：' + esc(label)
       + (it.pending ? '' : ' · 进项税额 ¥' + fmt(num(it.vat))) + '</div>'
       + (fz
@@ -2449,6 +2770,7 @@ function detailHTML(inp, R, rec){
         + docF('inp.logWet','原木湿吨',inp.logWet,{num:true,ph:'吨',unit:'吨',lock:lk('logWet')})
         + docF('inp.r','出片率',inp.r,{num:true,ph:'%',unit:'%',lock:lk('r')})
         + docF('inp.process','加工费',inp.process,{num:true,ph:'元/湿吨原木',unit:'元/湿吨',lock:lk('process')})
+        + docSel('inp.procTicket','代加工票种',inp.procTicket,[['13','13% 专票'],['3','3% 专票'],['1','1% 专票'],['0','免税 / 普票']],'',{lock:lk('procTicket')})
         + docF('inp.freight3','木片运费',inp.freight3,{num:true,ph:'元/湿吨',unit:'元/湿吨',lock:lk('freight3')})
         + docSel('inp.logTicket','原木票种',inp.logTicket,[['9','9% 专票'],['0','免税 / 收购票']],'',{lock:lk('logTicket')})
         + docF('act.fr','实付运费',a.fr,{num:true,ph:'元 · 有单再填',unit:'元'})
@@ -2456,7 +2778,7 @@ function detailHTML(inp, R, rec){
   h += '<div class="doc-sec"><div class="doc-sec-t"><em class="doc-n">04</em>上游成本<em class="doc-when self">我方自填</em></div><div class="doc-grid">'
     + upCost + '</div>'
     + (md === '1' ? '' : '<div class="doc-tip">纸厂不看这些：采购价（原木价）、运费、加工费与票种都是我方的成本，填错只影响自己的测算。</div>')
-    + (md === '3' ? '<div class="doc-tip">原木湿吨、出片率、加工费与木片运费均可留空。</div>' : '')
+    + (md === '3' ? '<div class="doc-tip">原木加工＝买原木 + 找厂代加工 + 木片送纸厂，三笔款都要付、三张票都要取。原木湿吨、出片率、木片运费当天不知道可留空；但<b>代加工费的专票是必取的</b>，票面税率按加工厂性质选——一般纳税人 13%，小规模 3%（优惠期 1%），免税普票不可抵扣，选错会高估利润。</div>' : '')
     + (md !== '1' && (lk('pw') || lk('plog') || lk('freight') || lk('freight3'))
         ? (_frozenNow
           ? '<div class="doc-tip">本单已封存，过磅时确定的采购价、运费与票种一并锁定；如需修改须先撤销封存。</div>'
@@ -2775,10 +3097,13 @@ function weighModeFields(m){
   }
   if(m === '3'){
     return '<div class="g2">'
+      + '<label class="f"><span>原木品类</span><input type="text" id="wgLogCat" list="procCats" placeholder="原木池品类"></label>'
+      + '<label class="f"><span>发货加工厂</span><input type="text" id="wgProcMill" list="procMills" placeholder="木片所在厂"></label>'
       + '<label class="f"><span>原木湿吨 <i>吨 · 可后补</i></span><input type="text" inputmode="decimal" id="wgLogWet" placeholder="加工厂地磅"></label>'
       + '<label class="f"><span>原木单价 <i>元/湿吨 · 可后补</i></span><input type="text" inputmode="decimal" id="wgPlg" placeholder="付供货商"></label>'
       + '<label class="f"><span>出片率 <i>% · 可后补</i></span><input type="text" inputmode="decimal" id="wgR" placeholder="如 78，留空不影响付款"></label>'
       + '<label class="f"><span>加工费 <i>元/湿吨原木</i></span><input type="text" inputmode="decimal" id="wgProc" placeholder="付加工厂"></label>'
+      + '<label class="f"><span>代加工票种</span><select id="wgProcTk"><option value="13">13% 专票</option><option value="3">3% 专票</option><option value="1">1% 专票</option><option value="0">免税 / 普票</option></select></label>'
       + '<label class="f"><span>木片运费 <i>元/湿吨</i></span><input type="text" inputmode="decimal" id="wgFr3" placeholder="加工厂到纸厂"></label>'
       + '<label class="f"><span>原木票种</span><select id="wgLogTk"><option value="9">9% 专票</option><option value="0">免税 / 收购票</option></select></label>'
       + '</div>';
@@ -2794,7 +3119,7 @@ function weighForm(){
     + '人工改价以所填数值为准。预付款按 <b>湿吨 × 50% × 80% × 厂价</b> 自动计算，也可另行修改；检验单出具后展开本车记录，补全含水率、结算价及该模式对应的成本价。</div>';
   h += '<input type="hidden" id="wgMode" value="' + dm + '">'
     + '<div class="seg" id="wgSeg">'
-    + sg('1', '到场价', '厂家直送') + sg('2', '车板价', '自找车') + sg('3', '原木加工', '委托代加工')
+    + sg('1', '到场价', '厂家直送') + sg('2', '车板价', '自找车') + sg('3', '原木加工', '买原木 + 代加工')
     + '</div>'
     + '<div id="wgModeBox" class="acts">' + weighModeFields(dm) + '</div>';
   h += '<div class="acts"><div class="g2">'
@@ -2832,6 +3157,11 @@ $('btnWeigh').onclick = ()=>{
     Array.prototype.forEach.call(segEl.querySelectorAll('button'), x=> x.classList.toggle('on', x === b));
     $('wgMode').value = b.dataset.wgm;
     $('wgModeBox').innerHTML = weighModeFields(b.dataset.wgm);
+    /* 模式变了，供应商框该归木片还是原木档案也得跟着换 */
+    var wsup = document.getElementById('wgSup');
+    if(wsup){ wsup.removeAttribute('data-pf'); if(typeof window.archKind === 'function'){
+      var wk = window.archKind(wsup); wsup.setAttribute('data-pf', wk);
+      wsup.setAttribute('list', 'arch-' + wk); } }
     calc();
   };
   let pdTouched = false;
@@ -3111,46 +3441,15 @@ $('recList').onclick = e=>{
 };
 
 /* ---- 保存 ---- */
-$('btnSave').onclick = ()=>{
-  const inp = readInp();
-  const R = compute(inp, P);
-  const problems = [];
-  if(inp.wIn <= 0 && !(mode === '3' && inp.logWet > 0 && inp.r > 0)) problems.push('到厂湿重');
-  if($('m').value.trim() === '') problems.push('含水率');
-  if(inp.pd <= 0) problems.push('纸厂结算价');
-  if(mode === '3'){ if(inp.plog <= 0) problems.push('原木价'); if(inp.r <= 0) problems.push('出片率'); }
-  else if(inp.pw <= 0) problems.push('采购价');
-  if(inp.basis === 'out' && inp.wOut <= 0) problems.push('出厂湿重');
-  if(problems.length){ toast('还差：' + problems.join('、')); return; }
-
-  const now = new Date().toISOString();
-  /* 同一毫秒连点两次会撞 id，撞了删一条会连带删掉另一条，所以补随机后缀 */
-  const rec = {id: 'r' + Date.now() + '-' + Math.random().toString(36).slice(2,6), inp, out: R, savedAt: now};
-  /* 标清哪些字段是「估」：挂牌价、没填按 0 计的项 */
-  rec.flags = recFlags(inp);
-  REC.push(rec);
-
-  if(inp.supplier && !P.supList.includes(inp.supplier)) P.supList.push(inp.supplier);
-  if(inp.mill && !P.millList.includes(inp.mill)) P.millList.push(inp.mill);
-  if(inp.plate && !P.plateList.includes(inp.plate)) P.plateList.push(inp.plate);
-  const okP = save(K.P, P), okR = save(K.R, REC);
-  renderChips(); renderRec(); renderSum(); dataInfo();
-  const fn = Object.keys(rec.flags || {}).length;
-  toast((okP && okR ? '已保存' : '本机存储不足 · 刷新后将丢失') + ' · 税前利润 ¥' + fmt(R.net)
-    + (fn ? ' · ' + fn + ' 项是估算' : ' · 全部按实填'));
-};
-
 $('btnClear').onclick = ()=>{
   ['wIn','wOut','m','pw','pd','freight','plog','logWet','r','process','freight3','logFreight','impurity','other','periodCost']
     .forEach(id=>{ if($(id)) $(id).value = ''; });
   if($('procBasis')) $('procBasis').value = 'log';
   syncProcUnit();
-  $('plate').value = ''; $('supplier').value = '';
   lockSel();
   fillMillSelect('');
   fillCatSelect('');
   $('pd').value = '';
-  $('date').value = today();
   render();
   toast('已清空');
 };
@@ -4112,11 +4411,19 @@ document.addEventListener('click', e=>{
     if(a === 'imp-merge' || a === 'imp-replace'){ applyImport(a === 'imp-replace' ? 'replace' : 'merge'); return; }
     if(a === 'fund-sync'){ fundSync(); return; }
     if(a === 'real-from-ledger'){
-      const p = ledgerPace();
-      if(!(p.q > 0)){ toast('台账不足，请先登记两车'); return; }
-      if($('fReal')) $('fReal').value = p.q.toFixed(2);
-      saveFund(); renderTurn();
-      toast('已按台账日均 ' + p.q.toFixed(2) + ' 车/天');
+      /* 只清上限，不写值。旧版这里 $('fReal').value = String(rr.qCap) 把「按当前本金算出的整车队数」
+         钉成永久上限：10 万时写 4，调到 30 万还是 4 车/天，单利被 4×250 车封顶、
+         复利每天利润固定（数学上无法滚）。可支撑车数只用来提示。 */
+      const f0 = readFundForm(), a0 = autoBase();
+      const b0 = {net: f0.netOv === '' ? a0.net : num(f0.netOv),
+                  cost: f0.costOv === '' ? a0.cost : num(f0.costOv),
+                  moist: a0.moist, rev: a0.rev};
+      const rr = fundCalc(f0, b0);
+      if(num(f0.realCapDay) <= 0){ toast('日发车已按资金自动'); return; }
+      if($('fReal')) $('fReal').value = '0';
+      f0.realCapDay = 0; saveFund(); renderTurn();
+      toast('已清除日发车上限，按资金自动'
+        + (rr.qCap > 0 ? '（当前本金约 ' + fmt(rr.qCap, 0) + ' 车/天）' : ''));
       return;
     }
     if(a === 'open' && _sheetId){
@@ -4152,12 +4459,13 @@ document.addEventListener('click', e=>{
       const inp = {
         mode: wMode, date: gv('wgDate') || today(), plate: gv('wgPlate'),
         supplier: gv('wgSup'), mill: gv('wgMill'), cat: gv('wgCat') || '',
+        logCat: wMode === '3' ? gv('wgLogCat') : '', procMill: wMode === '3' ? gv('wgProcMill') : '',
         pdAt: wAt, ticket: gv('wgTicket') || P.ticket || '13',
         wOut: 0, wIn: wet, impurity: 0, m: 50, m0: num(P.m0),
         basis: 'in', pw: wMode === '3' ? 0 : num(gv('wgPw')), pd: pd, pd3: pd,
         freightMode: 'perWet', freight: num(gv('wgFr')),
         plog: num(gv('wgPlg')), logWet: num(gv('wgLogWet')), r: r0 > 0 ? r0 : num(P.r),
-        process: num(gv('wgProc')), procBasis: 'log',
+        process: num(gv('wgProc')), procBasis: 'log', procTicket: gv('wgProcTk') || '13',
         logTicket: gv('wgLogTk') || '9', freight3: num(gv('wgFr3')),
         logFreight: 0, other: 0, periodCost: 0
       };
@@ -4167,11 +4475,17 @@ document.addEventListener('click', e=>{
         if(num(gv('wgPw')) > 0) lock.push('pw');
         if(num(gv('wgFr')) > 0) lock.push('freight');
         lock.push('ticket');
-      }else if(wMode === '3'){
+      }
+      if(wMode === '3'){
+        if(!gv('wgLogCat') || !gv('wgProcMill')){ toast('原木加工需选择原木品类和发货加工厂'); return; }
+        var poolMap = window.procCalc ? window.procCalc().chipPools : {};
+        var poolStock = poolMap[JSON.stringify([gv('wgLogCat').trim(), gv('wgProcMill').trim()])];
+        var poolWet = poolStock ? poolStock.wet : 0;
+        if(!poolStock || wet > poolWet + 0.000001){ toast('过磅湿吨超过所选品类/发货厂木片库存（' + fmt(poolWet,1) + ' 湿吨）'); return; }
         if(num(gv('wgPlg')) > 0) lock.push('plog');
         if(num(gv('wgLogWet')) > 0) lock.push('logWet');
         if(num(gv('wgR')) > 0) lock.push('r');
-        if(num(gv('wgProc')) > 0) lock.push('process');
+        if(num(gv('wgProc')) > 0){ lock.push('process'); lock.push('procTicket'); }
         if(num(gv('wgFr3')) > 0) lock.push('freight3');
         lock.push('logTicket');
       }
@@ -4791,6 +5105,30 @@ function expDel(id){
 }
 
 const moMoney = n=> { const v = num(n); return (v < 0 ? '−' : '') + '¥' + fmt(Math.abs(v)); };
+/* 直接成本的构成：采购（原木 / 木片）、加工费、运费都算直接成本，
+   跟车、跟吨走、能直接归到这一车上的支出。期间费用（人工、租金等）不摊进来。 */
+function costBreakRows(){
+  const acc = {};
+  const NAME = { '原木':'买原木', '木片采购':'买木片', '加工费':'加工费', '运费':'运费', '木片运费':'运费', '原木运费':'原木运费', '其他费用':'其他' };
+  REC.forEach(r=>{
+    const i = r.inp || {}, o = r.out || {};
+    if(!hasTail(r) || isWeigh(r) || !(num(o.D) > 0)) return;
+    if(String(i.date || '').slice(0,7) !== String(bizMonthKey()) && bizMonthKey() !== '') return;
+    (o.items || []).forEach(it=>{
+      if(it.pending) return;
+      const k = NAME[it.k] || it.k;
+      acc[k] = (acc[k] || 0) + (num(it.amt) - num(it.vat));
+    });
+  });
+  const keys = Object.keys(acc).sort((a,b)=> acc[b] - acc[a]);
+  if(!keys.length) return '';
+  return keys.map(k=> '<div class="mo-h mo-sub"><span class="k">其中：' + esc(k) + '</span><span class="v">−¥' + fmt(acc[k]) + '</span></div>').join('');
+}
+/* 当前经营页看的是哪个月（季度/年度按首月取，够用于构成展示） */
+function bizMonthKey(){
+  try{ return String(monSpan(monKey, monMode).months[0] || ''); }catch(e){ return ''; }
+}
+
 const moRow = (k, v)=> '<div class="mo-h"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>';
 
 function moBuild(){
@@ -4902,6 +5240,7 @@ function renderMon(){
       + moRow('绝干吨', fmt(biz.D, 3) + ' 吨')
       + moRow('不含税收入', '¥' + fmt(biz.rev))
       + moRow('直接成本（不含税）', '−¥' + fmt(biz.cost))
+      + costBreakRows()
       + moRow('毛利', moMoney(biz.gross))
       + moRow('税金及附加', '−¥' + fmt(biz.tk))
       + moRow('本车直接杂费', '−¥' + fmt(biz.period))
@@ -5139,9 +5478,8 @@ function fundP(){
     o.route = Object.assign({}, d.route, rr);
   }
   if(!(num(v.ver) >= 2)){
-    /* 旧版口径：账期默认 30 天、日发车上限手填。按现在的「预付 + 化验 + 付尾款」节奏重算一次 */
+    /* 旧版口径把日发车上限存在 capDay 键里，现在键名是 realCapDay，迁移时搬过来 */
     o.ver = 2;
-    o.millDays = num(o.labDays) + num(o.tailDays) + num(o.collectDays);
     o.realCapDay = num(v.capDay) > 0 ? num(v.capDay) : 0;
   }
   return o;
@@ -5152,7 +5490,6 @@ function tMoney(n){
   const s = a >= 10000 ? (fmt(a/10000, 1) + '万') : fmt(a, 0);
   return (neg ? '-¥' : '¥') + s;
 }
-/* 纸厂账期天数（到厂 → 收齐尾款）= 化验 + 付尾款 + 回款在途，不含出磅预付款那一档 */
 function fillTurn(){
   const f = fundP();
   const put = (id, v, blankZero)=>{
@@ -5162,22 +5499,15 @@ function fillTurn(){
     else el.value = String(v);
   };
   put('fCap', f.cap ? +(f.cap/10000).toFixed(4) : '', true);
-  put('fRate', f.rate, false);
   put('fActiveDays', f.activeDays, false);
   put('fUp', f.upDays, false);
   put('fTransit', f.transitDays, false);
   put('fLab', f.labDays, false);
   put('fTail', f.tailDays, false);
   put('fCollect', f.collectDays, false);
-  /* 账期只读，自动 = 化验 + 付尾款 + 回款在途（不含出磅预付款那一档） */
-  put('fMill', num(f.labDays) + num(f.tailDays) + num(f.collectDays), false);
   put('fReal', f.realCapDay, true);
-  put('fCmpN', f.cmpN, false);
-  _cmpUnit = f.cmpUnit || 'y';
-  put('fCash', f.cashNow, true);
-  put('fSafe', f.safeCash, true);
-  put('fCapDay', f.capDayMax, true);
-  put('fMillDay', f.millDayMax, true);
+  put('fReserve', f.reserve ? +(f.reserve/10000).toFixed(4) : '', true);
+  _cmpUnit = 'y';
   put('fMoist', f.moistOv, false);
   put('fNet', f.netOv, false);
   put('fCost', f.costOv, false);
@@ -5208,27 +5538,21 @@ function readFundForm(){
   const f = fundP();
   f.ver = 2;
   f.cap = num(v('fCap')) * 10000;
-  f.rate = num(v('fRate'));
+  f.rate = 0;   /* 自有资金：无资金成本，恒为 0，不参与任何回报率折算 */
   f.activeDays = num(v('fActiveDays'));
   f.upDays = num(v('fUp'));
   f.transitDays = num(v('fTransit'));
   f.labDays = num(v('fLab'));
   f.tailDays = num(v('fTail'));
   f.collectDays = num(v('fCollect'));
-  /* 账期自动 = 化验 + 付尾款 + 回款在途，不读只读框 */
-  f.millDays = f.labDays + f.tailDays + f.collectDays;
   f.realCapDay = num(v('fReal'));
-  f.cmpN = num(v('fCmpN')) > 0 ? num(v('fCmpN')) : 3;
-  f.cmpUnit = _cmpUnit;
+  f.cmpN = 1;   /* 复利固定按一整年滚，不再有期限输入 */
+  if($('fReserve')) f.reserve = Math.max(0, num(v('fReserve')) * 10000);
+  f.cmpUnit = 'y';
   f.moistOv = v('fMoist') === '' ? '' : num(v('fMoist'));
   f.netOv = v('fNet') === '' ? '' : num(v('fNet'));
   f.costOv = v('fCost') === '' ? '' : num(v('fCost'));
   /* 经验值只由「从台账带入经验值」写入；算一车页手填不回写，保持事实层/假设层单向 */
-  /* 这四个输入在精简版界面里已移除：元素不存在时不能把已存值读成 0 写回 */
-  if($('fCash')) f.cashNow = num(v('fCash'));
-  if($('fSafe')) f.safeCash = num(v('fSafe'));
-  if($('fCapDay')) f.capDayMax = num(v('fCapDay'));
-  if($('fMillDay')) f.millDayMax = num(v('fMillDay'));
   /* 运距 */
   const rt = f.route || (f.route = {});
   rt.from = rtFromText();
@@ -5240,6 +5564,8 @@ function readFundForm(){
   /* 老存档里还留着车效成本的字段，顺手清掉 */
   ['capT','hDay','vL','vE','tL','tU','maxTrip','fuel','oil','driver','fixed','workDays','corr','tollRate','label']
     .forEach(k=>{ delete rt[k]; });
+  /* 保留「取台账均值」带入的快照，用来判断用户是否已手改 */
+  if(P.fund && P.fund.expSnap) f.expSnap = P.fund.expSnap;
   return f;
 }
 function saveFund(){ P.fund = readFundForm(); save(K.P, P); }
@@ -5274,15 +5600,17 @@ function expFromLedger(){
   if(e.impurity>0) put('impurity', e.impurity.toFixed(2));
   if(e.net>0) put('fNet', Math.round(e.net));
   if(e.cost>0) put('fCost', Math.round(e.cost));
-  if(e.pace.q>0) put('fReal', e.pace.q.toFixed(2));
+  if(e.pace.q>0) put('fReal', Math.max(1, Math.round(e.pace.q)));
   /* 经验值在这里单向写入，readFundForm 不再回写 */
   P.fund = P.fund || {};
+  /* 记下带入的原始值：与当前值一致就保持「台账均值」态，用户一改立即退回「手填」 */
+  P.fund.expSnap = {net:Math.round(num(e.net) || 0), cost:Math.round(num(e.cost) || 0), moist:+(num(e.moist) || 0).toFixed(1)};
   P.fund.expMoist = e.moist > 0 ? e.moist.toFixed(1) : '';
   P.fund.expImp = e.impurity > 0 ? e.impurity.toFixed(2) : '';
   saveFund();
   try{ render(); }catch(err){}
   renderTurn();
-  if($('expHint')) $('expHint').innerHTML = '已按近 <b>'+e.n+'</b> 车均值带入（其中 <b>'+e.verified+'</b> 车已核）：含水率 '+fmt(e.moist,1)+'%、税前利润 ¥'+fmt(e.net,0)+'、垫资 ¥'+fmt(e.cost,0)+'、'+fmt(e.pace.q,2)+' 车/天。都是<b>估算参考</b>，台账事实没变。';
+  if($('expHint')) $('expHint').innerHTML = '已按近 <b>'+e.n+'</b> 车均值带入（其中 <b>'+e.verified+'</b> 车已核）：含水率 '+fmt(e.moist,1)+'%、税前利润 ¥'+fmt(e.net,0)+'、垫资 ¥'+fmt(e.cost,0)+'、'+fmt(Math.max(1, Math.round(e.pace.q)),0)+' 车/天（仅参考）。都是<b>估算参考</b>，台账事实没变。';
   toast('已带入 '+e.n+' 车的经验值');
 }
 if($('btnExpFromLedger')) $('btnExpFromLedger').onclick = expFromLedger;
@@ -5340,6 +5668,61 @@ function ledgerPace(){
      付上游货款 → 在途 → 车到厂（出磅单，14 点前当天 / 14 点后次日）→ 预付款到账
      → 化验出绝干吨（2~3 天）→ 付尾款（2~3 天）→ 收齐
    预付款 = 湿吨 × 50% × 当日厂价 = 含税销售额 × 0.5/(1−含水率) */
+/* 逐日整车现金模拟：每天看账面现金能凑几整车就发几整车，凑不够就等回款。
+   reinvest=false（单利）：尾款只回本金，利润当期拿走，不进现金池；
+   reinvest=true（复利）：尾款连本带利回池，次日可发车量随本金增长。
+   calendarDays 为日历天，opDays 为其中有效运营天（雨天不发但回款照到）。 */
+function daySim(M, C, net, adv, t1, T, calendarDays, opDays, realCap, reinvest, step){
+  const days = Math.max(1, Math.round(calendarDays));
+  const ops = Math.max(0, Math.min(days, Math.round(opDays)));
+  const t1i = Math.max(1, Math.round(t1)), Ti = Math.max(t1i + 1, Math.round(T));
+  const capQ = realCap > 0 ? Math.max(1, Math.floor(realCap + 1e-9)) : 0;
+  const isOp = d=> ops >= days ? true : (Math.floor(d*ops/days) > Math.floor((d-1)*ops/days));
+  let cash = Math.max(0, M), pending = 0, full = 0, all = 0;
+  let cars = 0, profit = 0, capAt = 0, maxQ = 0, peak = 0, peakFull = 0, peakAll = 0;
+  const inFlow = {}, fullDue = {}, allDue = {}, rows = [], daily = [];
+  /* rowCars 记「本期发了几车」：期末资金 − 期初资金 恒等于 本期发车 × 每车净利，
+     月表把车数列出来，用户就能自己把「为什么涨」对上账。 */
+  let rowStart = M, rowCars = 0;
+  for(let d = 1; d <= days; d++){
+    const got = inFlow[d] || 0;
+    cash += got; pending -= got; delete inFlow[d];
+    const fdec = fullDue[d] || 0; full -= fdec; delete fullDue[d];
+    const adec = allDue[d] || 0; all -= adec; delete allDue[d];
+    let n = 0;
+    if(isOp(d)){
+      n = C > 0 ? Math.floor(cash / C + 1e-9) : 0;
+      if(capQ > 0 && n > capQ){ n = capQ; if(!capAt) capAt = d; }
+      if(n > 0){
+        cash -= n * C;
+        cars += n; profit += n * net;
+        const back = n * (C + (reinvest ? net : 0));
+        pending += back;
+        inFlow[d + t1i] = (inFlow[d + t1i] || 0) + n * adv;
+        inFlow[d + Ti]  = (inFlow[d + Ti] || 0) + (back - n * adv);
+        fullDue[d + t1i] = (fullDue[d + t1i] || 0) + n;
+        allDue[d + Ti]  = (allDue[d + Ti] || 0) + n;
+        full += n; all += n;
+      }
+      if(n > maxQ) maxQ = n;
+    }
+    daily.push(n);
+    rowCars += n;
+    if(pending > peak) peak = pending;
+    if(full > peakFull) peakFull = full;
+    if(all > peakAll) peakAll = all;
+    if(step > 0 && (d % step === 0 || d === days)){
+      const value = cash + Math.max(0, pending);
+      const last = rows[rows.length - 1];
+      if(d === days && last && (d - last.to) < step){ last.to = d; last.end = value; last.cars += rowCars; }
+      else rows.push({to:d, start:rowStart, end:value, cars:rowCars});
+      rowStart = value; rowCars = 0;
+    }
+  }
+  return {cars, profit, cash, pending, peak, peakFull, peakAll, maxQ, capAt, rows, daily,
+          end: cash + Math.max(0, pending)};
+}
+
 function fundCalc(f, base){
   const M = Math.max(0, num(f.cap));
   const C = Math.max(0, num(base.cost));
@@ -5358,9 +5741,14 @@ function fundCalc(f, base){
   const tap = Math.max(0, T - t1);                   // 预付款后继续等尾款的天数
   const realCap = Math.max(0, num(f.realCapDay));
   const r = Math.max(0, num(f.rate)) / 100;
-  /* 年有效运营天数：实体经营跑不满 365 天（雨季、道路管制、纸厂检修、春节） */
+  /* 年有效运营天数：实体经营跑不满 365 天（雨季、道路管制、纸厂检修、春节）。
+     fundCalc 只服务单利（「一年净赚」），故按一年口径封顶 365 天；
+     超出部分不静默吞掉——通过 dayRaw/dayCapped 回传原始输入，界面据此提示。
+     复利走 cmpCalc，天数是逐日滚动周期，不受此处限制。 */
   const adRaw = num(f.activeDays);
-  const D = Math.max(1, Math.min(365, adRaw > 0 ? adRaw : 288));
+  const adClamp = adRaw > 0 ? adRaw : 288;
+  const D = Math.max(1, Math.min(365, adClamp));
+  const dayRaw = adClamp, dayCapped = adClamp > 365;
 
   let m = num(base.moist);
   if(f.moistOv !== '' && f.moistOv !== undefined && f.moistOv !== null) m = num(f.moistOv) / 100;
@@ -5376,42 +5764,44 @@ function fundCalc(f, base){
   const adv = Math.max(0, rev * cov);                // 预付款金额
   const rest = Math.max(0, rev - adv);               // 尾款金额
   const gap = Math.max(0, C - adv);                  // 预付款到账后仍压自己的钱
-  const I = C * t1 + gap * tap;                      // 资金占用积分（元·天）
+  const I = C * t1 + gap * tap;                      // 资金占用积分（元·天），仅作参考展示
 
   const o = {M, C, net, T, t1, tap, dUp, dTr, dMl, dLab, dTail, dCo, preDay, D,
+             dayRaw, dayCapped,
              m, cov, rev, adv, rest, gap, I, realCap, r, seq};
 
-  if(M <= 0) return Object.assign(o, {state:'noMoney'});
-  if(C <= 0) return Object.assign(o, {state:'noCost'});
+  if(M <= 0) return Object.assign(o, {state:'noMoney', qCap:0, q:0, cars:0, binding:'money', turnsYr:0, profitYr:0, rateYr:0, rTurn:0, profitCycle:0, nFull:0, nAll:0, advCover:0, util:0, idle:0, interest:0, netYr:0, realRate:0, beRate:0, profitMonth:0, peak:0, headroom:M, lateTol:0, peakPct:0});
+  if(C <= 0) return Object.assign(o, {state:'noCost', qCap:0, q:0, cars:0, binding:'money', turnsYr:0, profitYr:0, rateYr:0, rTurn:0, profitCycle:0, nFull:0, nAll:0, advCover:0, util:0, idle:M, interest:M*r, netYr:-M*r, realRate:-r, beRate:0, profitMonth:0, peak:0, headroom:M, lateTol:0, peakPct:0});
 
-  const qCap = M / Math.max(0.01, I);                // 资金允许的日发车
-  const q = realCap > 0 ? Math.min(qCap, realCap) : qCap;
-  const binding = (realCap > 0 && realCap < qCap - 1e-9) ? 'cap' : 'money';
-  const turnsYr = D / T;
-  const profitYr = q * D * net;
-  const rateYr = profitYr / M;
-  const nFull = q * t1;                              // 全额压着货款的车数
-  const nAll = q * T;                                // 在途总车数（含已收预付的）
-  const util = M > 0 ? Math.min(1, (q * I) / M) : 0;
-  const idle = Math.max(0, M - q * I);
-  const interest = M * r;
-  const netYr = profitYr - interest;
-  const realRate = netYr / M;
-
-  /* 容错：一辆车晚一天到账，就多压一天的货款 */
-  const peak = q * I;                                // 峰值占用（元）
+  /* 整车口径：手上的钱够几整车就发几整车，不足一车就只能等回款。
+     qCap = 资金能凑出的整车数；q = 叠加日发车上限后的当日可发整车数（均为整数）。 */
+  const qCap = Math.floor(M / C + 1e-9);
+  const q = realCap > 0 ? Math.min(qCap, Math.max(1, Math.floor(realCap + 1e-9))) : qCap;
+  const binding = (realCap > 0 && Math.max(1, Math.floor(realCap + 1e-9)) < qCap) ? 'cap' : 'money';
+  const sim = daySim(M, C, net, adv, t1, T, D, D, realCap, false, 0);
+  const cars = sim.cars;                             // 全年发车（整数）
+  const profitYr = cars * net;                       // 整车 × 单车利润
+  const peak = sim.peak;                             // 峰值占用（元）
   const headroom = Math.max(0, M - peak);            // 余量
   const lateTol = C > 0 ? headroom / C : 0;          // 能容忍几车晚一天出磅
   const peakPct = M > 0 ? peak / M : 0;
+  const turnsYr = D / T;
+  const util = peakPct;
+  const idle = headroom;
+  const interest = M * r;
+  const netYr = profitYr - interest;
+  const realRate = netYr / M;
 
   let state = 'ok';
   if(M < C) state = 'short';
   else if(net <= 0) state = 'loss';
 
   return Object.assign(o, {
-    qCap, q, binding, turnsYr, profitYr, rateYr, rTurn: C > 0 ? net / C : 0,
-    profitCycle: q * T * net, nFull, nAll, advCover: rev > 0 ? adv / rev : 0,
-    util, idle, interest, netYr, realRate, beRate: rateYr,
+    qCap, q, cars, binding, turnsYr, profitYr, rateYr: profitYr / M,
+    rTurn: C > 0 ? net / C : 0,
+    profitCycle: q * T * net, nFull: sim.peakFull, nAll: sim.peakAll,
+    advCover: rev > 0 ? adv / rev : 0,
+    util, idle, interest, netYr, realRate, beRate: profitYr / M,
     profitMonth: profitYr / 12, state,
     peak, headroom, lateTol, peakPct
   });
@@ -5426,88 +5816,169 @@ let _cmpUnit = 'y';
 function cmpCalc(f, r){
   const M0 = Math.max(0, num(f.cap));
   const I = num(r.I), net = num(r.net);
-  const D = Math.max(1, Math.min(365, num(r.D)));
-  const unit = f.cmpUnit === 'd' ? 1 : (f.cmpUnit === 'm' ? 30 : 365);
-  const N = Math.max(1, num(f.cmpN) || 3);
-  const rawDays = Math.round(N * unit);
-  const days = Math.max(1, Math.min(10950, rawDays));
-  const capped = rawDays > days;
-  const capQ = Math.max(0, num(r.realCap));
-  const dr = Math.max(0, num(r.r)) / 365;
-  /* 分段步长跟着「你选的单位」走：按天填就看天，按月填就逐月，按年填就逐年 */
-  const step = f.cmpUnit === 'd'
-    ? (days >= 90 ? 30 : (days >= 21 ? 7 : Math.ceil(days / 6)))
-    : (f.cmpUnit === 'm' ? 30 : (days >= 730 ? 365 : 30));
-  let M = M0, capAt = 0, rowStart = M0;
-  const rows = [];
-  /* 年有效 D 天不是「跑完就停」：雨水、检修是散在全年里的，
-     所以按 D/365 的强度摊到每一天，月表不会出现某几个月零收入 */
-  const run = D / 365;
-  for(let d = 1; d <= days; d++){
-    if(I > 0 && M > 0){
-      let q = M / I;
-      if(capQ > 0 && q > capQ){ q = capQ; if(!capAt) capAt = d; }
-      M += q * net * run;
-    }
-    if(dr > 0) M = Math.max(0, M - M * dr);
-    if(d % step === 0 || d === days){
-      rows.push({to:d, start:rowStart, end:M});
-      rowStart = M;
-    }
-  }
+  /* 复利推进天数 = 投资规模卡的有效运营天数。它是「逐日滚动周期」而非年度口径，
+     所以不设 365 上限：滚 2 年、3 年都是同一套逐日现金流往后推。
+     取 r.dayRaw（用户原始输入）而不是 r.D（单利封顶后的值），
+     否则单利切成复利时，超 365 天的输入会被静默吃掉。 */
+  const dRaw = num(r.dayRaw) > 0 ? num(r.dayRaw) : num(r.D);
+  const D = Math.max(1, dRaw);
+  const ceiling = 3650;   /* 10 年硬上限：防误填 99999 天把浏览器算死 */
+  const days = Math.min(ceiling, D), capped = D > ceiling;
+  const C = Math.max(0.01, num(r.C)), adv = Math.max(0, num(r.adv));
+  /* 复利口径：「利润当期抽走」vs「利润留在池里继续周转」，比多赚多少。
+   运力上限只认手填（用户 12-08 决定）：填了按手填值，没填就不设上限——
+   不再拿「本金 ÷ 垫资」这个系统算出来的车数在后台悄悄顶上。
+   为什么以前要顶：允许「赚的钱变成更多车」在数学上会指数爆炸（3650 天实测 1.2e19 车），
+   所以旧版把运力锁在期初资金能支撑的车队上。现在改为不锁，但把超限警示交给界面：
+   renderTurn 里日均发车超出真实运力时推红条，让用户自己判断这个结果可不可信。
+   两条线（抽走 / 再投）用同一个上限，差额才纯粹来自「每车回款多 1,473 元」。 */
+  const capQ = Math.max(0, num(r.realCap));                 // 用户手填的硬上限（0 = 不限）
+  const capEff = capQ;                                      // 复利不设系统兜底上限
+  const baseQ = C > 0 ? Math.max(1, Math.floor(M0 / C + 1e-9)) : 0;  // 期初资金可支撑车队（仅参考）
+  const step = days <= 30 ? Math.max(1, Math.ceil(days / 12)) : 30;
+  const singleSim = daySim(M0, C, net, adv, r.t1, r.T, days, days, capEff, false, 0);
+  const sim = daySim(M0, C, net, adv, r.t1, r.T, days, days, capEff, true, step);
+  const M = sim.end;
   const gain = M - M0;
   const cagr = (M0 > 0 && days > 0) ? (Math.pow(Math.max(1e-6, M) / M0, 365 / days) - 1) : 0;
-  const single = num(r.netYr) * days / 365;
-  const na = !(M0 > 0) || !(I > 0) || !(net > 0);
-  return {M0, end:M, gain, cagr, single, days, step, capAt, capQ, rows, na, capped,
-          unit, cu: f.cmpUnit, N, net, lenTxt: (f.cmpUnit === 'd' ? fmt(days,0) + ' 天' : f.cmpUnit === 'm' ? fmt(N,0) + ' 个月' : fmt(N,0) + ' 年'),
+  const single = singleSim.profit;
+  const na = !(M0 > 0) || !(I > 0) || !(net > 0) || (C > 0 && M0 + 0.005 < C);
+  /* 推导中间量：差额恒等于「多发车数 × 每车净利」（400 组随机参数实测误差 0），
+     界面把这四步拆开显示，用户能逐位对上。 */
+  const carsDiff = sim.cars - singleSim.cars;
+  const backPull = C;                                       // 抽走：每车回款只够再发一车
+  const backRoll = C + Math.max(0, net);                     // 再投：每车回款多出这轮利润
+  return {M0, C, end:M, gain, cagr, single, days, step, capAt:sim.capAt, capQ, baseQ, capEff,
+          idle:sim.cash, rows:sim.rows, na, capped,
+          singleCars:singleSim.cars, gainCars:sim.cars, carsDiff,
+          backPull, backRoll, singleEnd:singleSim.end, fullDay:sim.capAt,
+          avgPull:singleSim.cars / days, avgRoll:sim.cars / days,
+          unit: days, cu: days <= 30 ? 'd' : 'y', N: 1, net, lenTxt: fmt(days, 0) + ' 天',
           perWan: I > 0 ? net / I * 10000 : 0};
 }
+
 function cmpWhen(d){
   if(d <= 60) return '第 ' + fmt(d,0) + ' 天';
   if(d < 365) return '第 ' + Math.floor(d / 30) + ' 个月';
   const y = Math.floor(d / 365), mo = Math.round((d % 365) / 30);
   return '第 ' + y + ' 年' + (mo > 0 ? ' ' + mo + ' 个月' : '');
 }
-function cmpColName(c){ return c.step === 365 ? '年' : (c.step === 30 && c.cu !== 'd' ? '月份' : '天数'); }
+/* 复利不设运力上限时会滚出天文数字（实测 3650 天 1e19 车）。
+   金额一旦超过 1 万亿元，再逐位写出来只会撑爆卡片、也没人能用，
+   统一写成「＞1 万亿」并在旁边说明这个数已无参考意义。 */
+function cmpBig(v){
+  const a = Math.abs(num(v));
+  if(!isFinite(a)) return '—';
+  if(a >= 1e12) return '＞1 万亿';
+  return tMoney(v);
+}
+function cmpBigCar(v){
+  const a = Math.abs(num(v));
+  if(!isFinite(a)) return '—';
+  if(a >= 1e10) return '＞100 亿';
+  return fmt(v, 0);
+}
+/* 日均发车同样可能滚到 1e84，写成「日均 4,681,251,...,000.0 车」整段是噪音。
+   超过 1 万车/天就没有任何业务含义，统一折成「＞1 万」。 */
+function cmpRate(v){
+  const a = Math.abs(num(v));
+  if(!isFinite(a)) return '—';
+  if(a >= 1e4) return '＞1 万';
+  return fmt(v, 1);
+}
+function cmpColName(c){ return (c.step === 30 && c.cu !== 'd') ? '月份' : '天数'; }
 function cmpRowLabel(c, i, row){
-  if(c.step === 365) return '第 ' + (i + 1) + ' 年';
-  if(c.step === 30 && c.cu !== 'd') return '第 ' + (i + 1) + ' 个月';
+  if(c.step === 30 && c.cu !== 'd'){
+    const from = i * 30 + 1;
+    const part = row.to !== (i + 1) * 30 ? '（第 ' + fmt(from, 0) + '–' + fmt(row.to, 0) + ' 天）' : '';
+    return '第 ' + (i + 1) + ' 个月' + part;
+  }
   const from = i * c.step + 1;
-  return '第 ' + from + '–' + row.to + ' 天';
+  return from === row.to ? '第 ' + fmt(from, 0) + ' 天' : '第 ' + fmt(from, 0) + '–' + fmt(row.to, 0) + ' 天';
 }
 function cmpHTML(c){
   if(c.na) return '<div class="hint" style="margin:10px 0 0">单车利润非正，或本金不足一车——此状态下投入资金将持续亏损，不具备复利测算前提。</div>';
+  const diff = c.gain - c.single;
+  const idlePct = c.end > 0 ? c.idle / c.end : 0;
+  /* 零差额：钱始终没多到能多发一车，两种做法完全等价。硬套推导会写成「多发 0 车」，
+     那样反而让人以为算错了，所以单独给一句话。 */
+  const flat = c.carsDiff <= 0;
   let h = '';
-  h += '<div class="cmp-hd"><b>' + tMoney(c.end) + '</b><i>' + c.lenTxt + '后本金</i></div>';
-  h += '<div class="cmp-kv"><span>期初本金</span><b>' + tMoney(c.M0) + '</b></div>';
-  h += '<div class="cmp-kv"><span>累计赚到</span><b class="up">' + tMoney(c.gain) + '</b></div>';
-  h += '<div class="cmp-kv"><span>复利年化</span><b>' + pct(c.cagr) + '</b></div>';
-  h += '<div class="cmp-note">每 1 万元本金每天赚 <b>¥' + fmt(c.perWan, 1) + '</b>（单车利润 ÷ 每车占用本金天数）。复利即于当日将收益<b>并回本金</b>，次日可发车量随之增加。</div>';
-  h += '<div class="cmp-note">同样这笔钱、同样的生意，<b>赚了就拿走不再投</b>，' + c.lenTxt + '累计是 <b>'
-    + tMoney(c.single) + '</b>；滚进去是 <b class="up">' + tMoney(c.gain) + '</b>，差 <b>'
-    + tMoney(c.gain - c.single) + '</b>。</div>';
-  if(c.capped) h += '<div class="cmp-note">超过 30 年的部分仅计前 30 年，其后数值已无参考意义。</div>';
-  if(c.capQ > 0 && c.capAt){
-    h += '<div class="cmp-cap">' + cmpWhen(c.capAt) + '就撞到日发车上限 <b>' + fmt(c.capQ, 1)
-      + ' 车/天</b>：超出后资金无法转化为更多运力，富余资金只能闲置，或用于新增经营点。</div>';
-  }else if(!(c.capQ > 0)){
-    h += '<div class="cmp-cap">未设置日发车上限时，此处为<b>资金可支撑的数学上限</b>，并非实际可达成量。填写「实际日发车」后，结果将更贴近实际。</div>';
+  /* 主角是「再投入比抽走多赚多少」，而不是一个滚到天上的期末本金 */
+  h += '<div class="cmp-hd"><b class="up">+' + cmpBig(Math.max(0, diff)) + '</b><i>'
+    + c.lenTxt + '内，利润留着再周转比当期抽走多赚</i></div>';
+  h += '<div class="cmp-kv"><span>利润当期抽走，累计赚</span><b>' + cmpBig(c.single) + '</b></div>';
+  h += '<div class="cmp-kv"><span>利润留在池里再周转，累计赚</span><b class="up">' + cmpBig(c.gain) + '</b></div>';
+  h += '<div class="cmp-kv"><span>差额（留下的价值）</span><b class="up">+' + cmpBig(Math.max(0, diff)) + '</b></div>';
+  /* ===== 计算过程：四步推导，最后一行用「=」收口到上面的大字 ===== */
+  if(flat){
+    h += '<div class="cmp-calc"><div class="cmp-calc-h">差额是这么算出来的</div>'
+      + '<div class="cmp-calc-note">这 ' + c.lenTxt + '里，池子里的钱始终没多到能多发一车——'
+      + '两种做法累计都是 <b>' + fmt(c.singleCars, 0) + ' 车</b>，所以利润留不留都一样，差额为 0。</div></div>';
+  }else{
+    h += '<div class="cmp-calc"><div class="cmp-calc-h">差额是这么算出来的</div><ol class="cmp-calc-l">';
+    h += '<li>期初本金 <b>' + tMoney(c.M0) + '</b> ÷ 每车垫资 <b>' + tMoney(c.C) + '</b> = 首日可发 <b>'
+      + fmt(c.baseQ, 0) + ' 车</b>' + (c.capQ > 0 ? '（手填运力上限 ' + fmt(c.capQ, 0) + ' 车/天）' : '') + '</li>';
+    h += '<li>每车回款：抽走 <b>' + tMoney(c.backPull) + '</b>，再投 <b>' + tMoney(c.backRoll)
+      + '</b>（多出的 ' + tMoney(c.net) + ' 利润留在池里继续当车本）</li>';
+    h += '<li>' + c.lenTxt + '累计发车：抽走 <b>' + cmpBigCar(c.singleCars) + ' 车</b>（日均 '
+      + cmpRate(c.avgPull) + '）、再投 <b>' + cmpBigCar(c.gainCars) + ' 车</b>（日均 ' + cmpRate(c.avgRoll) + '）</li>';
+    h += '<li>多发 <b>' + cmpBigCar(c.carsDiff) + ' 车</b> × 每车净利 <b>' + tMoney(c.net) + '</b> = <b class="up">+'
+      + cmpBig(Math.max(0, diff)) + '</b></li>';
+    h += '</ol></div>';
   }
-  h += '<div class="cmp-note" style="margin-top:10px">上述测算前提为：<b>每日均可发满资金允许的车辆数</b>、每车均实现 ' + tMoney(c.net)
-    + '、上游不断货、纸厂不压款、无坏账。实际经营中，制约因素为<b>货源、人力与运力</b>，而非资金。</div>';
+  if(c.capQ > 0){
+    h += '<div class="cmp-note">按你手填的运力上限 <b>' + fmt(c.capQ, 0) + ' 车/天</b> 测算，两种做法都受它约束。</div>';
+  }else{
+    h += '<div class="cmp-note">复利<b>未设运力上限</b>：每天能发几车完全由池子里的钱决定。'
+      + '这不等于现实做得到——若要按真实运力看，请在「实际日发车」填数。</div>';
+    /* 不设上限的结果会随天数指数膨胀，而现实里的车队、磅房、纸厂收货量是硬的。
+       实测：t1=2、T=7 的短账期下，288 天就能滚到 62.9 亿车/天——
+       因为一轮只要 7 天，41 轮滚下来是 49 倍，再叠加每天并行发车。
+       这不是算错，是「利润全部变车」这个假设本身脱离业务。
+       阈值取 2 倍：日均一旦超过期初车队两倍，就该提醒用户填真实运力。 */
+    const qRef = Math.max(1, c.baseQ);
+    if(c.avgRoll > qRef * 2){
+      h += '<div class="cmp-cap">注意：这个结果要求日均发 <b>' + cmpRate(c.avgRoll) + ' 车</b>，'
+        + '是期初本金能开出的车队（' + fmt(qRef, 0) + ' 车/天）的 <b>' + cmpRate(c.avgRoll / qRef) + ' 倍</b>。'
+        + '现实中车队、司机、磅房和纸厂日收量都撑不到这个量级，说明「利润全部并回本金继续扩车」'
+        + '这个假设已经脱离实际。请把天数调到一年以内，或在「实际日发车」填入真实运力上限。</div>';
+    }
+  }
+  h += '<div class="cmp-note">每 1 万元本金每天赚 <b>¥' + fmt(c.perWan, 1) + '</b>。</div>';
+  if(c.capped) h += '<div class="cmp-note">超过 10 年的部分仅计前 10 年。</div>';
+  /* 关键诚实提示：钱留在池里但运力发不完，会变成闲置现金 */
+  if(c.capQ > 0 && idlePct >= 0.2){
+    h += '<div class="cmp-cap">注意：固定运力下，' + c.lenTxt + '末有 <b>' + tMoney(c.idle)
+      + '</b>（占 ' + pct(idlePct) + '）是没投出去的闲置现金——'
+      + '因为日发 ' + fmt(c.capEff, 0) + ' 车已经发满，钱再多也变不成车。'
+      + '要提高这部分的使用效率，只能扩产（买车、招司机）或另开经营点，那是另一笔账，不在本表测算。</div>';
+  }
+  if(c.capQ > 0 && c.capAt){
+    h += '<div class="cmp-cap">' + cmpWhen(c.capAt) + '起就撞到日发车上限 <b>' + fmt(c.capQ, 0)
+      + ' 车/天</b>，此后富余资金只能闲置。</div>';
+  }
+  h += '<div class="cmp-note" style="margin-top:10px">上述测算前提为：'
+    + (c.capQ > 0 ? '<b>每日均可发满运力上限</b>' : '<b>每日发车不受运力约束</b>')
+    + '、每车均实现 ' + tMoney(c.net)
+    + '、上游不断货、纸厂不压款、无坏账。实际经营中，制约因素是<b>货源、人力与运力</b>，而非资金。</div>';
+  h += '<div class="cmp-note">' + (c.days <= 30 ? '每行是' : '每月行是') + '<b>逐日模拟的'
+    + (c.days <= 30 ? '日末快照' : '月末快照') + '</b>：预付款与尾款每天都在到账，到账即回池继续发车。'
+    + '只推进到有效运营第 <b>' + fmt(c.days, 0) + ' 天</b>（取投资规模卡）。'
+    + '期末资金含尚未到账的在途应收。</div>';
   h += '<table class="sg cmp-tb"><thead><tr><th>' + cmpColName(c)
-    + '</th><th>期初</th><th>本期赚</th><th>期末</th></tr></thead><tbody>';
+    + '</th><th>发车</th><th>期初资金</th><th>本期利润</th><th>期末资金</th></tr></thead><tbody>';
   c.rows.forEach((row, i)=>{
     const d = row.end - row.start;
-    h += '<tr><td>' + cmpRowLabel(c, i, row) + '</td><td>' + tMoney(row.start) + '</td>'
+    h += '<tr><td>' + cmpRowLabel(c, i, row) + '</td><td>' + fmt(row.cars || 0, 0) + ' 车</td>'
+      + '<td>' + tMoney(row.start) + '</td>'
       + '<td' + (d < 0 ? ' class="bad"' : '') + '>' + (d >= 0 ? '+' : '') + tMoney(d) + '</td>'
       + '<td><b>' + tMoney(row.end) + '</b></td></tr>';
   });
   return h + '</tbody></table>';
 }
 
-function fundTips(r){
+function fundTips(r, incCar){
   const out = [];
   if(r.state === 'loss'){
     out.push(['d', '这个价差做周转是 <b>亏的</b>，转得越多亏得越多。先去算一车页把价差修好，再回来看能放大到多少。']);
@@ -5526,19 +5997,19 @@ function fundTips(r){
   }
   /* 瓶颈 */
   if(r.binding === 'cap'){
-    out.push(['g', '<b>制约因素为运力而非资金。</b>按现有资金可支撑 <b>' + fmt(r.qCap,2) + ' 车/天</b>，但日发车上限是 <b>'
-      + fmt(r.realCap,2) + ' 车/天</b>。一年只发 <b>' + fmt(r.q*r.D,0) + ' 车</b>、赚 <b>' + tMoney(r.profitYr)
+    out.push(['g', '<b>制约因素为运力而非资金。</b>按现有资金可支撑 <b>' + fmt(r.qCap,0) + ' 车/天</b>，但日发车上限是 <b>'
+      + fmt(r.realCap,0) + ' 车/天</b>。一年只发 <b>' + fmt(r.cars,0) + ' 车</b>、赚 <b>' + tMoney(r.profitYr)
       + '</b>，有 <b>' + tMoney(r.idle) + '</b> 资金闲置。可增加投入车辆，或调减资金投入。']);
   } else if(r.q >= 4){
-    out.push(['g', '<b>该数值为资金上限，并非实际产能。</b>按这笔钱算能撑 <b>' + fmt(r.q,1)
-      + ' 车/天</b>（一年 ' + fmt(r.q*r.D,0) + ' 车），前提是货源、车辆与纸厂日收量均能匹配。请将「实际日发车」填写为实际可达的发车速度，测算结果方具参考意义。']);
+    out.push(['g', '<b>该数值为资金上限，并非实际产能。</b>按这笔钱算能撑 <b>' + fmt(r.q,0)
+      + ' 车/天</b>（一年 ' + fmt(r.cars,0) + ' 车），前提是货源、车辆与纸厂日收量均能匹配。请将「实际日发车」填写为实际可达的发车速度，测算结果方具参考意义。']);
   } else {
-    out.push(['g', '<b>资金为制约因素。</b>一年 <b>' + fmt(r.q*r.D,0) + ' 车</b> 已达该资金规模的上限（全款压在路上 ' + fmt(r.nFull,1) + ' 车）。欲扩大规模仅有两条路径：追加资金，或加快资金回笼。']);
+    out.push(['g', '<b>资金为制约因素。</b>一年 <b>' + fmt(r.cars,0) + ' 车</b> 已达该资金规模的上限（全款压在路上 ' + fmt(r.nFull,0) + ' 车）。欲扩大规模仅有两条路径：追加资金，或加快资金回笼。']);
   }
   /* 容错：满负荷时一车晚点就断链 */
   if(r.lateTol < 1){
     out.push(['d', '<b>资金无余量，单车延误即可能造成周转中断。</b>峰值占本金 <b>' + pct(r.peakPct) + '</b>；若有 1 车出磅延迟一天，将额外占用 <b>'
-      + tMoney(r.C) + '</b>。将日发车量调整至 <b>' + fmt(Math.max(1, Math.floor(r.M / Math.max(1, r.I) * 0.58)), 0)
+      + tMoney(r.C) + '</b>。将日发车量调整至 <b>' + fmt(Math.max(1, Math.floor(r.qCap * 0.6)), 0)
       + ' 车</b>（约六成负荷）；保留余量方能承受延误、抢收与临时加单，此即「短期可运行」与「长期可持续」的差别。']);
   } else {
     out.push(['t', '余量 <b>' + tMoney(r.headroom) + '</b>，能扛 <b>' + fmt(Math.floor(r.lateTol), 0)
@@ -5556,28 +6027,21 @@ function fundTips(r){
   if(r.binding === 'cap'){
     out.push(['t', '追加资金无法提升运力，制约因素在车辆。新增一车运力，年利润可增加 <b>' + tMoney(r.net * r.D) + '</b>。']);
   } else {
-    out.push(['t', '追加 <b>' + tMoney(r.C) + '</b>（相当于一车资金），年利润增加 <b>' + tMoney(r.D * r.net * r.C / r.I)
-      + '</b>，回报率不变。']);
+    out.push(['t', '追加 <b>' + tMoney(r.C) + '</b>（相当于一车资金），'
+      + (incCar > 0 ? '年利润增加 <b>' + tMoney(incCar) + '</b>，回报率不变。'
+                    : '当前资金已压满，再多一车也发不出去，需同时加快回款。')]);
   }
-  /* 年化为什么这么高 */
+  /* 为什么全年能赚这么多：资金周转快，不是算错 */
   const effDays = r.C > 0 ? r.I / r.C : 0;
-  out.push(['t', '每车平均只占 <b>' + fmt(effDays,1) + ' 天</b> 本金（不是 ' + fmt(r.T,1) + ' 天账期），在 <b>'
-    + fmt(r.D,0) + ' 天</b>运营期里同一笔钱能滚 <b>'
-    + fmt(r.D / Math.max(0.5, effDays),0) + ' 次</b>，每次赚 ' + pct(r.rTurn) + '，乘起来就是 <b>' + pct(r.rateYr)
-    + '</b>—— 并非计算错误，而是回款速度较快所致。']);
-  if(r.r > 0){
-    if(r.beRate <= 1){
-      out.push(['t', '借款利息为 <b>' + tMoney(r.interest) + '</b>，净得 <b>' + tMoney(r.netYr)
-        + '</b>。利率超过 ' + pct(r.beRate) + ' 时收益为零。']);
-    }else{
-      out.push(['t', '借款利息为 <b>' + tMoney(r.interest) + '</b>，净得 <b>' + tMoney(r.netYr)
-        + '</b>。以这个回款速度，利息不是主要成本，真正的风险是货源断和纸厂停收。']);
-    }
-  }
+  out.push(['t', '单车资金平均占用 <b>' + fmt(effDays,1) + ' 天</b>（按占用积分 ÷ 每车垫资折算，实际回款周期 '
+    + fmt(r.T,1) + ' 天）；<b>' + fmt(r.D,0) + ' 天</b>运营期里，同一笔本金可循环 <b>'
+    + fmt(r.cars / Math.max(1, r.q),0) + ' 轮</b>，每车赚 ' + pct(r.rTurn)
+    + '—— 收益来自回款后立刻再发车，并非重复计算。']);
   out.push(['t', '上述测算按所填的 <b>' + fmt(r.D,0) + ' 天/年</b> 有效运营天数算（约占全年 '
     + pct(r.D / 365) + '）。木材与运输受气候影响显著：雨季、道路管制、纸厂检修与春节均会停运，不宜以 365 天满负荷数据对外披露。'
-    + '若按 365 天连续满负荷运转，一年约 <b>' + tMoney(r.q * 365 * r.net)
-    + '</b>，比当前口径多 ' + tMoney(r.q * Math.max(0, 365 - r.D) * r.net) + '。']);
+    + '若按 365 天连续满负荷运转，一年约 <b>'
+    + tMoney(daySim(r.M, r.C, r.net, r.adv, r.t1, r.T, 365, 365, r.realCap, false, 0).cars * r.net)
+    + '</b>，按整车逐日滚动重算。']);
   out.push(['t', '首车资金占用 <b>' + fmt(r.T,1) + ' 天</b> 后方可收齐，第一年实际约 <b>'
     + tMoney(r.profitYr * Math.max(0, (r.D - r.T) / r.D)) + '</b>。']);
   return out;
@@ -5598,11 +6062,10 @@ function gridHTML(f, base){
     const f2 = Object.assign({}, f, {cap: mWan * 10000, tailDays: tail});
     const r2 = fundCalc(f2, base);
     const p2 = isFinite(r2.profitYr) ? r2.profitYr : 0;
-    const rt2 = isFinite(r2.rateYr) ? r2.rateYr : 0;
     const cur = Math.abs(mWan - curWan) < 0.5 && days === curMill;
     const cls = (cur ? 'cur' : '') + (p2 < 0 ? (cur ? ' bad' : 'bad') : '');
     return '<td' + (cls ? ' class="' + cls + '"' : '') + '>'
-      + '<b>' + (p2/10000).toFixed(1) + '万</b><i>' + (rt2*100).toFixed(1) + '%</i></td>';
+      + '<b>' + (p2/10000).toFixed(1) + '万</b></td>';
   };
   let h = '<table class="sg"><thead><tr><th>资金</th>'
         + cols.map(d=> '<th>账期 ' + d + ' 天</th>').join('') + '</tr></thead><tbody>';
@@ -5628,8 +6091,6 @@ function turnPane(){
 function renderTurn(){
   if(!$('tProfit')) return;
   const f = readFundForm();
-  /* 账期只读框跟随化验/付尾款/回款在途实时刷新 */
-  if($('fMill')) $('fMill').value = String(f.millDays);
   const ab = autoBase();
   const base = {
     net: f.netOv === '' ? ab.net : num(f.netOv),
@@ -5637,20 +6098,52 @@ function renderTurn(){
     moist: ab.moist,
     rev: ab.rev
   };
-  /* 日发车上限：手填优先，否则按台账实际速度自动带出 */
+  /* 日发车上限只认手填：0 = 自动，能发几车由资金决定。
+     台账历史速度只用来提示与建议（见下方 tip），绝不当硬上限——
+     否则本金越大收益也不涨，全部锁死在 台账日均 × 运营天数 × 单车利润。
+     旧版此处 autoReal 会自动顶替 realCapDay，导致 100 万与 200 万算出同一个数。 */
   const pace = ledgerPace();
-  const autoReal = (pace.cars >= 5 && pace.days >= 7) ? pace.q : 0;
-  const realSrc = f.realCapDay > 0 ? 'manual' : (autoReal > 0 ? 'ledger' : 'none');
-  const fEff = Object.assign({}, f, {realCapDay: f.realCapDay > 0 ? f.realCapDay : autoReal});
+  const autoReal = 0;
+  /* 只有「手填」才算限流；没有台账/没点过一律按资金能力 */
+  const realSrc = f.realCapDay > 0 ? 'manual' : 'none';
+  const totalM = Math.max(0, num(f.cap));
+  const heldReserve = Math.min(Math.max(0, num(f.reserve)), totalM);
+  const workingM = Math.max(0, totalM - heldReserve);
+  const fEff = Object.assign({}, f, {cap:workingM, realCapDay: f.realCapDay > 0 ? f.realCapDay : 0});
   const r = fundCalc(fEff, base);
+  const baseR = fundCalc(Object.assign({}, fEff, {cap:totalM, reserve:0}), base);
+  /* 复利「净增」：固定滚一整年（运营天数取投资规模卡）。复利下每轮周转天数与「每月」金额
+     随本金滚大而变，给不出确定值，所以复利时这两项隐藏，只留净增金额。 */
+  /* 复利「净增」：与下方明细卡（tCmp / cmpHTML）必须同源，
+     都用扣除预留后的 fEff 测算。旧版此处传的是未扣预留的 f，
+     导致标题永远显示「不预留」的结果、明细却随预留变化，两个数字打架。 */
+  let _cmpYearGain = 0, _cmpLen = '', _cmpNa = true;
+  try{
+    const _cy = cmpCalc(fEff, r);
+    _cmpNa = !!_cy.na;
+    _cmpYearGain = Math.max(0, num(_cy.gain) - num(_cy.single));
+    _cmpLen = _cy.lenTxt || '';
+  }catch(e){}
+  const reserveHint = $('fReserveHint');
+  const reserveSuggest = Math.max(0, baseR.M - Math.max(0, baseR.peak));
+  if(reserveHint) reserveHint.innerHTML = '按未预留基础测算：投入 ' + tMoney(baseR.M) + ' − 峰值占用 ' + tMoney(baseR.peak)
+    + ' = 建议预留 <b>' + tMoney(reserveSuggest) + '</b>。这只是峰值后闲置资金参考，不代表额外风险保证。';
   const dn = n => fmt(n, 1).replace(/\.0$/, '');
   /* 运距卡片：车台数依赖 q，所以每次重算都跟着刷 */
   try{ renderRoute(); }catch(e){}
 
   if($('btnRealFromLedger')){
-    $('btnRealFromLedger').textContent = pace.q > 0 ? fmt(pace.q, 2) : '取';
-    $('btnRealFromLedger').disabled = !(pace.q > 0);
-    $('btnRealFromLedger').title = pace.q > 0 ? ('按台账日均 ' + fmt(pace.q,2) + ' 车/天 填入') : '台账还不够';
+    /* 这个按钮的语义是「回到自动」：清掉手填的日发车上限，让每天发几车完全由资金决定。
+       旧版它把 qCap（按当前本金算出的整车队数）写进 fReal，等于给未来所有本金都钉死一个上限——
+       10 万时 qCap=4，调到 30 万还是 4，单利封顶 4×250=1000 车、复利更是永远线性（不可能滚）。
+       现在点位只清除上限，可支撑车数仅作提示展示。 */
+    const sugQ = r.qCap > 0 ? r.qCap : 0;
+    const hasCap = num(f.realCapDay) > 0;
+    $('btnRealFromLedger').textContent = hasCap ? '清除' : (sugQ > 0 ? '自动' : '—');
+    $('btnRealFromLedger').disabled = !hasCap && !(sugQ > 0);
+    $('btnRealFromLedger').title = hasCap
+      ? ('当前手填上限 ' + fmt(f.realCapDay, 0) + ' 车/天，点击清除、恢复按资金自动（约 ' + fmt(sugQ, 0) + ' 车/天）')
+      : (sugQ > 0 ? ('日发车按资金自动：当前本金可支撑约 ' + fmt(sugQ, 0) + ' 车/天') : '先填投入资金');
   }
 
   if($('fBaseHint')){
@@ -5667,9 +6160,18 @@ function renderTurn(){
     }
     $('fBaseHint').innerHTML = h;
     const manual = (f.netOv !== '' || f.costOv !== '' || f.moistOv !== '');
-    if($('btnSrcCalc')) $('btnSrcCalc').classList.toggle('on', !manual);
-    if($('tSrcTag')) $('tSrcTag').textContent = manual ? '手填'
-      : (ab.from === 'calc' ? '跟随测算' : (ab.from === 'ledger' ? '台账均值' : '待填'));
+    /* 「取台账均值」带进来的值若没被手改，就保持台账态：按钮亮起、标题标明来源 */
+    const snap = (P.fund && P.fund.expSnap) ? P.fund.expSnap : null;
+    const isLedger = !!snap && manual
+      && num(f.netOv) === num(snap.net) && num(f.costOv) === num(snap.cost)
+      && (f.moistOv === '' || num(f.moistOv) === num(snap.moist));
+    /* 两个来源按钮互斥点亮：自动取值时亮「跟随当前测算」，点过「取台账均值」且未手改时亮它；
+       一旦手填，两个都熄灭。标题按数据来源标注，区分跟随的是算一车还是台账。 */
+    const following = !manual && ab.from !== 'none';
+    if($('btnSrcCalc')) $('btnSrcCalc').classList.toggle('on', following);
+    if($('btnExpFromLedger')) $('btnExpFromLedger').classList.toggle('on', isLedger);
+    if($('tSrcTag')) $('tSrcTag').textContent = isLedger ? '台账均值' : (manual ? '手填'
+      : (ab.from === 'calc' ? '跟随测算' : (ab.from === 'ledger' ? '跟随台账' : '待填')));
   }
   if($('fTHint')){
     $('fTHint').innerHTML = '上游 ' + dn(r.dUp) + ' + 在途 ' + dn(r.dTr) + ' + 账期 ' + dn(r.dMl)
@@ -5683,12 +6185,35 @@ document.querySelectorAll('#fPreChips button').forEach(b=>{
     b.classList.toggle('on', num(b.dataset.fp) === num(f.preDay));
   });
 
+  /* 复利时「一轮周转 / 每月」随本金滚大而变化，无法给出确定值：仅在单利下显示 */
+  const _isCmp = _turnPane === 'b';
+  const _tTw = $('tT') ? $('tT').parentElement : null;
+  const _tMw = $('tMonth') ? $('tMonth').parentElement : null;
+  if(_tTw) _tTw.style.display = _isCmp ? 'none' : '';
+  if(_tMw) _tMw.style.display = _isCmp ? 'none' : '';
+
+  /* 有效运营天数：单利是「一年」口径，超过 365 天没有意义（也不该悄悄截断，
+     要让用户看见实际用了多少）；复利是逐日滚动周期，不设上限。 */
+  if($('fDayHint')){
+    const dIn = num(f.activeDays);
+    const dInShown = dIn > 0 ? dIn : 288;
+    if(_isCmp){
+      $('fDayHint').innerHTML = '雨季、检修与春节期间停运；288 天约合月均 24 个工作日。'
+        + '<b>复利按这里的天数逐日滚动</b>，可填超过 365 天（滚动周期，不是年度口径）。';
+    }else if(dInShown > 365){
+      $('fDayHint').innerHTML = '<b>单利按一年 365 天上限计算</b>：已填 ' + fmt(dInShown, 0)
+        + ' 天，实际按 365 天算。要看更长的滚动周期，请切到「复利口径」。';
+    }else{
+      $('fDayHint').innerHTML = '雨季、检修与春节期间停运；288 天约合月均 24 个工作日，全年利润按此折算。'
+        + '单利上限 365 天；更长周期请用复利口径。';
+    }
+  }
+
   const card = $('tSumCard');
   if(r.state === 'noMoney' || r.state === 'noCost' || r.state === 'short'){
     card.classList.remove('loss');
     $('tHead').textContent = '一年净赚';
     $('tProfit').textContent = r.state === 'short' ? '不够一车' : '—';
-    $('tRate').textContent = '—';
     $('tT').textContent = r.state === 'noMoney' ? '—' : dn(r.T) + ' 天';
     $('tMonth').textContent = '—';
     $('tBadge').textContent = r.state === 'noMoney' ? '待填资金' : (r.state === 'noCost' ? '待填垫资' : '资金偏少');
@@ -5702,16 +6227,18 @@ document.querySelectorAll('#fPreChips button').forEach(b=>{
     $('tTips').innerHTML = '<div class="tip">' + msg + '。</div>';
     $('tGrid').innerHTML = '<div class="hint" style="margin:0">先填投入资金</div>';
     if($('tCmp')) $('tCmp').innerHTML = '<div class="hint" style="margin:10px 0 0">先填投入资金</div>';
-    if($('tCmpTag')) $('tCmpTag').textContent = _turnPane === 'b' ? '复利 · 每天滚' : '本金不变 · 单利';
+    if($('tCmpTag')) $('tCmpTag').textContent = _turnPane === 'b' ? '再投入 vs 抽走' : '本金不变 · 单利';
     return;
   }
 
   const neg = r.netYr < 0;
   card.classList.toggle('loss', neg);
-  const ttl = neg ? '一年净亏' : (r.r > 0 ? '一年净赚（已扣资金成本）' : '一年净赚');
-  $('tHead').textContent = (!neg && r.binding === 'money' && r.q >= 6) ? '一年净赚 · 资金上限' : ttl;
-  $('tProfit').textContent = tMoney(r.netYr);
-  $('tRate').textContent = pct(r.realRate);
+  const ttl = neg ? '一年净亏' : '一年净赚';
+  $('tHead').textContent = _turnPane === 'b'
+    ? (_cmpNa ? '复利不适用' : '再投入多赚 · ' + (_cmpLen || '当前期限'))
+    : ((!neg && r.binding === 'money' && r.q >= 6) ? '一年净赚 · 资金上限' : ttl);
+  $('tProfit').textContent = _turnPane === 'b'
+    ? (_cmpNa ? '—' : tMoney(Math.max(0, _cmpYearGain))) : tMoney(r.netYr);
   $('tT').textContent = dn(r.T) + ' 天';
   $('tMonth').textContent = tMoney(r.netYr / 12);
   $('tBadge').textContent = '一轮 ' + dn(r.T) + ' 天';
@@ -5731,28 +6258,24 @@ document.querySelectorAll('#fPreChips button').forEach(b=>{
   h += lineHTML('尾款收齐', '第 ' + dn(r.T) + ' 天');
   h += lineHTML('预付后仍压本金', r.gap > 0.5 ? tMoney(r.gap) + ' × ' + dn(r.tap) + ' 天' : '不压（本金已回笼）');
   h += '<div class="sheet-t">周转侧</div>';
+  /* I 是「单车」的资金占用积分（元·天/车）：
+     I/C = 折合占用天数，I/T = 平均每车压的本金（数值应≈单车垫资），二者都是单车口径 */
   h += lineHTML('资金当量占用', dn(r.I / Math.max(1, r.C)) + ' 天/车');
   h += lineHTML('平均每车占用本金', tMoney(r.I / Math.max(1, r.T)));
-  h += lineHTML('日发车上限' + (realSrc === 'ledger' ? '（台账实际）' : realSrc === 'manual' ? '（手填）' : '（资金能力）'), fmt(r.q, 2) + ' 车/天');
-  h += lineHTML('全年发车', fmt(r.q*r.D, 0) + ' 车');
+  h += lineHTML('日发车上限' + (realSrc === 'manual' ? '（手填）' : '（资金能力）'), fmt(r.q, 0) + ' 车/天');
+  h += lineHTML('全年发车', fmt(r.cars, 0) + ' 车');
   h += lineHTML('全款压在路上', fmt(r.nFull, 1) + ' 车');
-  h += lineHTML('在途总车数（含已收预付）', fmt(r.nAll, 1) + ' 车');
+  h += lineHTML('在途总车数（含已收预付）', fmt(r.nAll, 0) + ' 车');
   h += lineHTML('峰值占用', tMoney(r.peak) + ' · 本金的 ' + pct(r.peakPct));
   h += lineHTML('余量能扛', r.lateTol >= 1
     ? fmt(Math.floor(r.lateTol), 0) + ' 车晚一天出磅'
     : '不足一车 · 零容错', r.lateTol >= 2 ? '' : 'bad');
   h += '<div class="sheet-t">结果</div>';
-  h += lineHTML('年有效运营', fmt(r.D, 0) + ' 天 · 全年发 ' + fmt(r.q*r.D, 0) + ' 车');
+  h += lineHTML('年有效运营', fmt(r.D, 0) + ' 天 · 全年发 ' + fmt(r.cars, 0) + ' 车');
   h += lineHTML('年利润', tMoney(r.profitYr));
-  h += lineHTML('年化回报率', pct(r.rateYr));
   h += lineHTML('每月利润', tMoney(r.profitMonth));
   if(r.idle > 1) h += lineHTML('闲置资金', tMoney(r.idle));
-  if(r.r > 0){
-    h += '<div class="sheet-t">资金成本</div>';
-    h += lineHTML('年利息（' + fmt(r.r*100,1) + '%）', '-' + tMoney(r.interest));
-    if(r.beRate <= 1) h += lineHTML('保本利率', pct(r.beRate));
-  }
-  h += lineHTML(r.r > 0 ? '净得' : '到手（无资金成本）', tMoney(r.netYr), 'total' + (neg ? ' bad' : ''));
+  h += lineHTML('全年到手（自有资金・无资金成本）', tMoney(r.netYr), 'total' + (neg ? ' bad' : ''));
   /* 结论在上，逐项明细收起：19 行中间数不必天天看 */
   const _cut = h.indexOf('<div class="sheet-t">结果</div>');
   const _det = _cut > 0 ? h.slice(0, _cut) : '';
@@ -5761,15 +6284,33 @@ document.querySelectorAll('#fPreChips button').forEach(b=>{
     ? '<details class="fold" style="margin-top:12px"><summary>逐项明细 · 投入 / 回款 / 周转</summary><div class="body">'
       + _det + '</div></details>' : '');
 
-  const tips = fundTips(r);
+  /* 加一车资金后真实能多赚多少：用整车逐日模拟重算，不用连续公式估 */
+  let incCar = 0;
+  try{
+    const _r2 = fundCalc(Object.assign({}, fEff, {cap: fEff.cap + r.C, realCapDay: fEff.realCapDay}), base);
+    incCar = _r2.cars * _r2.net - r.cars * r.net;
+  }catch(e){}
+  const tips = fundTips(r, incCar);
+  /* 手填的日发车上限若低于资金可支撑量，收益就被这个上限压住：明确点出来并给出一键清除。
+     旧版没有这条警示时，用户从 10 万「取」到 4 车/天，加到 30 万还以为能按资金发车，
+     实际被 4 车/天钉死（单利封顶 1000 车、复利永远线性），却只看到一句「运力瓶颈」。 */
+  if(realSrc === 'manual' && r.binding === 'cap'){
+    tips.push(['d', '日发车上限 <b>' + fmt(r.realCap, 0) + ' 车/天</b>正在压制收益：按 ' + tMoney(r.M)
+      + ' 本金本可支撑 <b>' + fmt(r.qCap, 0) + ' 车/天</b>，多出的资金只能闲置。'
+      + '若这不是真实运力限制，点右侧「清除」恢复按资金自动。']);
+  }
   if(pace.q > 0){
-    if(realSrc === 'ledger'){
-      tips.push(['t', '日发车上限按台账近 ' + pace.days + ' 天实际发的 <b>' + pace.cars + ' 车</b>自动带出（日均 '
-        + fmt(pace.q,2) + ' 车）。如需测算更高发车量，请在「实际日发车」中填入相应数值。']);
-    }else if(realSrc === 'none'){
+    const _pq = Math.max(1, Math.round(pace.q));
+    if(realSrc === 'manual'){
+      tips.push(['t', '日发车已手填 <b>' + fmt(r.q, 0) + ' 车/天</b>，收益按这个上限算。'
+        + '台账近 ' + pace.days + ' 天实际发了 <b>' + pace.cars + ' 车</b>（日均 ' + fmt(_pq, 0) + ' 车），仅作参考。']);
+    }else{
       const pr = pace.q * r.D * r.net;
-      tips.push(['t', '台账近 ' + pace.days + ' 天只发了 <b>' + pace.cars + ' 车</b>，样本太少，先按资金能力算。'
-        + '按这个历史速度，一年约 <b>' + tMoney(pr) + '</b>、年化 ' + pct(r.M > 0 ? pr / r.M : 0) + '。']);
+      tips.push(['t', '收益按资金能力算：' + tMoney(r.M) + ' 本金、每车垫资 ' + tMoney(r.C)
+        + '，可同时开 <b>' + fmt(r.q, 0) + ' 车/天</b>。'
+        + (pace.cars >= 5 && pace.days >= 7
+            ? '台账近 ' + pace.days + ' 天实际日均 ' + fmt(_pq, 0) + ' 车；若受运力限制，请在「实际日发车」填入真实上限（按历史速度一年约 ' + tMoney(pr) + '）。'
+            : '台账样本太少（近 ' + pace.days + ' 天 ' + pace.cars + ' 车），未作参考。')]);
     }
   }
   const _tipHTML = t=>{
@@ -5785,16 +6326,22 @@ document.querySelectorAll('#fPreChips button').forEach(b=>{
 
   $('tGrid').innerHTML = gridHTML(fEff, base);
 
-  /* 复利：单位切换 + 结果 */
-  const cmpU = f.cmpUnit || 'y';
-  document.querySelectorAll('#fCmpUnit button').forEach(b=>{
-    b.classList.toggle('on', b.dataset.cu === cmpU);
-  });
+  /* 复利：推进天数取投资规模卡的有效运营天数，不再摊成整年 12 个月 */
   if($('tCmp')){
-    const unitTxt = cmpU === 'd' ? '天' : (cmpU === 'm' ? '月' : '年');
     if($('tCmpTag')) $('tCmpTag').textContent = _turnPane === 'b'
-      ? ('复利 · 每天滚 · ' + dn(f.cmpN || 3) + ' ' + unitTxt) : '本金不变 · 单利';
-    $('tCmp').innerHTML = cmpHTML(cmpCalc(f, r));
+      ? ('再投入 vs 抽走 · ' + fmt(r.D, 0) + ' 天') : '本金不变 · 单利';
+    $('tCmp').innerHTML = cmpHTML(cmpCalc(fEff, r));
+    /* 复利不设运力上限时，顶部「再投入多赚」那个大字同样会指数膨胀。
+       明细区已经给了红条，标题也必须跟着警示，否则只看标题的人会被误导。 */
+    try{
+      const _c2 = cmpCalc(fEff, r);
+      if(!_c2.na && !(_c2.capQ > 0) && _c2.avgRoll > Math.max(1, _c2.baseQ) * 2){
+        $('tHead').textContent = '再投入多赚 · ' + (_c2.lenTxt || '当前期限') + ' · 超运力假设';
+        $('tHead').style.color = 'var(--warn)';
+      }else{
+        $('tHead').style.color = '';
+      }
+    }catch(e){}
   }
 }
 
@@ -6840,8 +7387,10 @@ function go(page){
   document.querySelectorAll('[data-page]').forEach(sec=>{
     sec.style.display = (sec.dataset.page === page) ? '' : 'none';
   });
-  /* 「经营汇总」已并进经营页，高亮仍落在「经营」上 */
-  const navKey = (page === 'sum') ? 'month' : page;
+  /* 测算页两个页签的选中态 */
+  document.querySelectorAll('[data-mv2]').forEach(b=> b.classList.toggle('on', b.dataset.mv2 === page));
+  /* 「测算」下含一车/周转两个 section；「经营汇总」并进经营页 —— 高亮都落在父级导航上 */
+  const navKey = (page === 'sum') ? 'month' : (page === 'turn' ? 'calc' : page);
   document.querySelectorAll('[data-nav]').forEach(b=> b.classList.toggle('on', b.dataset.nav === navKey));
   $('dock').classList.toggle('on', page === 'calc');
   window.scrollTo(0, 0);
@@ -6856,6 +7405,8 @@ function go(page){
   }
 }
 document.querySelectorAll('[data-nav]').forEach(b=> b.onclick = ()=> go(b.dataset.nav));
+/* 测算页内两个页签：一车 / 周转 */
+document.querySelectorAll('[data-mv2]').forEach(b=> b.onclick = ()=> go(b.dataset.mv2));
 /* 经营页内两个页签：分析 / 汇总 */
 document.querySelectorAll('[data-mv]').forEach(b=> b.onclick = ()=> go(b.dataset.mv === 'sm' ? 'sum' : 'month'));
 
@@ -6876,12 +7427,6 @@ document.querySelectorAll('#fDayChips button').forEach(b=>{
 });
 document.querySelectorAll('#tPaneTabs button').forEach(b=>{
   b.onclick = ()=>{ _turnPane = b.dataset.tp === 'b' ? 'b' : 'a'; turnPane(); };
-});
-document.querySelectorAll('#fCmpUnit button').forEach(b=>{
-  b.onclick = ()=>{
-    _cmpUnit = b.dataset.cu || 'y';
-    saveFund(); renderTurn();
-  };
 });
 document.querySelectorAll('#fPreChips button').forEach(b=>{
   b.onclick = ()=>{
@@ -6949,7 +7494,6 @@ function migrateCal2(){
   try{ migrateCal2(); }catch(e){}
   /* 旧版按月填的费用总数，先转成流水，再画经营页 */
   try{ migrateExpLog(); }catch(e){}
-  $('date').value = today();
   monKey = today().slice(0,7);
   applyParams();
   try{ pxMigrate(); }catch(e){}
@@ -6971,6 +7515,1375 @@ function migrateCal2(){
   /* 打开就静默拉一次最新报价；900ms 让首屏先画完，别抢资源 */
   setTimeout(()=>{ try{ autoPx(); }catch(e){} }, 900);
 })();
+/* CHART-JS-START */
+/* 图形展示层：只读计算层与已渲染明细，不写回任何业务数据。
+   容器由 CHART-H 标记块静态声明；用 MutationObserver 跟随原容器刷新，
+   因此 render / renderSum / renderMon / renderTurn 一个都不必改。 */
+(function(){
+  var CC = ['ch-s1','ch-s2','ch-s3','ch-s4','ch-s5'];
+  var box = function(id){ return document.getElementById(id); };
+  var n = function(v){ return num(v) || 0; };
+  var money = function(v){ return '¥' + fmt(Math.abs(n(v)), 0); };
+  var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var cut = function(s, k){ s = String(s == null ? '' : s);
+    return s.length > k ? s.slice(0, k - 1) + '…' : s; };
+
+  /* 环形构成图：扇形 path + 中心白圆；图例可带 data-excat 转发现有分类筛选 */
+  function chDonut(items, top, bottom){
+    var tot = items.reduce(function(s, x){ return s + Math.max(0, n(x.v)); }, 0);
+    if(!(tot > 0)) return '<div class="ch-empty">暂无可展示的构成数据。</div>';
+    var cx = 90, cy = 90, r = 64, a = -Math.PI / 2;
+    var s = '<svg class="ch-svg" viewBox="0 0 180 180" role="img" aria-label="构成占比环形图">';
+    items.forEach(function(x, i){
+      var v = Math.max(0, n(x.v)); if(!v) return;
+      var sw = v / tot * Math.PI * 2, a2 = a + sw, lg = sw > Math.PI ? 1 : 0;
+      var x1 = cx + r * Math.cos(a), y1 = cy + r * Math.sin(a);
+      var x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
+      s += '<path class="' + (x.c || CC[i % 5]) + '" d="M' + cx + ' ' + cy
+        + ' L' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' A' + r + ' ' + r + ' 0 '
+        + lg + ' 1 ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + ' Z"/>';
+      a = a2;
+    });
+    s += '<circle class="ch-hole" cx="' + cx + '" cy="' + cy + '" r="37"/>'
+      + '<text class="ch-mid1" x="' + cx + '" y="' + (cy - 4) + '" text-anchor="middle">' + E(top) + '</text>'
+      + '<text class="ch-mid2" x="' + cx + '" y="' + (cy + 15) + '" text-anchor="middle">' + E(bottom) + '</text>'
+      + '</svg><div class="ch-legend">';
+    items.forEach(function(x, i){
+      var pc = tot > 0 ? (Math.max(0, n(x.v)) / tot * 100).toFixed(0) : 0;
+      s += '<div class="ch-lg"' + (x.cat ? ' data-excat="' + E(x.cat) + '"' : '') + '>'
+        + '<i class="' + (x.c || CC[i % 5]) + '"></i><span>' + E(cut(x.n, 10)) + '</span><b>' + pc + '%</b></div>';
+    });
+    return s + '</div>';
+  }
+
+  /* 正负柱状图：零轴上方盈利、下方亏损；柱数多时容器横向滚动，字号不缩放 */
+  function chBars(items){
+    if(!items.length) return '<div class="ch-empty">暂无数据。</div>';
+    var W = Math.max(300, items.length * 56), H = 178, zero = 96, upH = 62, dnH = 42;
+    var max = Math.max.apply(null, [1].concat(items.map(function(x){ return Math.abs(n(x.v)); })));
+    var step = (W - 16) / items.length, bw = Math.min(34, step - 12);
+    var s = '<div class="ch-scroll"><svg class="ch-barsvg" style="width:' + W + 'px" viewBox="0 0 '
+      + W + ' ' + H + '" role="img" aria-label="盈亏柱状图">'
+      + '<line class="ch-axis" x1="8" y1="' + zero + '" x2="' + (W - 8) + '" y2="' + zero + '"/>';
+    items.forEach(function(x, i){
+      var v = n(x.v), h = Math.abs(v) / max * (v >= 0 ? upH : dnH);
+      var bx = 8 + step * i + (step - bw) / 2, by = v >= 0 ? zero - h : zero;
+      var at = x.mon ? ' data-chmon="' + E(x.mon) + '"' : '';
+      s += '<rect class="' + (v >= 0 ? 'ch-pos' : 'ch-neg') + '"' + at + ' x="' + bx.toFixed(1)
+        + '" y="' + by.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="'
+        + Math.max(2, h).toFixed(1) + '" rx="3"/>';
+      if(h >= 12) s += '<text class="ch-lab" x="' + (bx + bw / 2).toFixed(1) + '" y="'
+        + (v >= 0 ? by - 5 : by + h + 12).toFixed(1) + '" text-anchor="middle">'
+        + (v < 0 ? '−' : '') + fmt(Math.abs(v), 0) + '</text>';
+      s += '<text class="ch-lab ch-xlab" x="' + (bx + bw / 2).toFixed(1) + '" y="' + (H - 6)
+        + '" text-anchor="middle">' + E(cut(x.n, 6)) + '</text>';
+    });
+    return s + '</svg></div>';
+  }
+
+  /* 统一详细柱状图：柱顶金额、柱内占比、柱下科目名；负值画到零轴下方 */
+  function chDetailBars(rows, opt){
+    opt = opt || {};
+    if(!rows.length) return '<div class="ch-empty">暂无数据。</div>';
+    var H = opt.h || 172, base = opt.base || 128, maxH = opt.maxH || 82, dnH = opt.dnH || 26;
+    var W = Math.max(300, rows.length * (opt.stepW || 68));
+    var max = Math.max.apply(null, [1].concat(rows.map(function(x){ return Math.abs(n(x.v)); })));
+    var minV = Math.min.apply(null, [0].concat(rows.map(function(x){ return n(x.v); })));
+    var step = (W - 16) / rows.length, bw = Math.min(opt.bw || 34, step - 12);
+    var s = '<div class="ch-scroll"><svg class="ch-barsvg ch-dbars" style="width:'
+      + W + 'px" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="'
+      + E(opt.aria || '详细柱状图') + '">';
+    s += '<line class="ch-axis" x1="8" y1="' + base + '" x2="' + (W - 8)
+      + '" y2="' + base + '"/>';
+    if(minV < 0) s += '<line class="ch-zero" x1="8" y1="' + base + '" x2="' + (W - 8)
+      + '" y2="' + base + '"/>';
+    rows.forEach(function(x, i){
+      var v = n(x.v), h = Math.abs(v) / max * (v >= 0 ? maxH : dnH);
+      var bx = 8 + step * i + (step - bw) / 2, by = v >= 0 ? base - h : base;
+      var at = (x.cat ? ' data-excat="' + E(x.cat) + '"' : '')
+        + (x.mon ? ' data-chmon="' + E(x.mon) + '"' : '');
+      s += '<rect class="' + (x.c || (v >= 0 ? 'ch-good' : 'ch-neg')) + '"' + at
+        + ' x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + bw.toFixed(1)
+        + '" height="' + Math.max(2, h).toFixed(1) + '" rx="3"/>';
+      var amtTxt = (v < 0 ? '−' : '') + money(v);
+      /* 小柱放不下柱内占比时，把占比并到柱顶金额里，保证每项都能读到 */
+      if(x.pc !== undefined && h < 16) amtTxt += ' · ' + x.pc;
+      s += '<text class="ch-db-amt" x="' + (bx + bw / 2).toFixed(1) + '" y="'
+        + (v >= 0 ? by - 4 : by + h + 11).toFixed(1) + '" text-anchor="middle">'
+        + amtTxt + '</text>';
+      if(x.pc !== undefined && h >= 16) s += '<text class="ch-db-pct" x="'
+        + (bx + bw / 2).toFixed(1) + '" y="' + (by + Math.min(h, 18) / 2 + 4).toFixed(1)
+        + '" text-anchor="middle">' + E(x.pc) + '</text>';
+      var nm = String(x.n || '');
+      var lines = nm.length > 5 ? [nm.slice(0, 5), nm.slice(5)] : [nm];
+      lines.forEach(function(t, j){
+        s += '<text class="ch-db-name" x="' + (bx + bw / 2).toFixed(1) + '" y="'
+          + (base + 14 + j * 11) + '" text-anchor="middle">' + E(t) + '</text>';
+      });
+      if(x.sub) s += '<text class="ch-db-sub" x="' + (bx + bw / 2).toFixed(1) + '" y="'
+        + (base + 14 + lines.length * 11) + '" text-anchor="middle">' + E(x.sub) + '</text>';
+    });
+    s += '</svg></div>';
+    if(opt.legend) s += '<div class="ch-legend">'
+      + opt.legend.map(function(L){ return '<div class="ch-lg"><i class="' + L.c
+        + '"></i><span>' + E(L.n) + '</span></div>'; }).join('') + '</div>';
+    return s;
+  }
+
+  /* 折线 / 面积图：复利期末本金趋势 */
+  function chLine(rows, base){
+    var W = 320, H = 146, pad = 12;
+    var vals = [n(base)].concat(rows.map(function(x){ return n(x.v); }));
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    var span = Math.max(1, hi - lo);
+    var yy = function(v){ return pad + 8 + (1 - (n(v) - lo) / span) * (H - 42); };
+    var xx = function(i){ return pad + 32 + i * (W - pad - 44) / Math.max(1, vals.length - 1); };
+    var d = '';
+    vals.forEach(function(v, i){ d += (i ? ' L' : 'M') + xx(i).toFixed(1) + ' ' + yy(v).toFixed(1); });
+    var area = d + ' L' + xx(vals.length - 1).toFixed(1) + ' ' + (H - 24)
+      + ' L' + xx(0).toFixed(1) + ' ' + (H - 24) + ' Z';
+    return '<svg class="ch-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="本金增长趋势图">'
+      + '<line class="ch-axis" x1="' + pad + '" y1="' + (H - 24) + '" x2="' + (W - pad) + '" y2="' + (H - 24) + '"/>'
+      + '<path class="ch-area" d="' + area + '"/>'
+      + '<path class="ch-line" d="' + d + '" fill="none"/>'
+      + '<text class="ch-lab" x="' + pad + '" y="' + (H - 8) + '">期初</text>'
+      + '<text class="ch-lab" x="' + (W - pad) + '" y="' + (H - 8) + '" text-anchor="end">期末</text>'
+      + '</svg>';
+  }
+
+  /* 资金安全余量条：文字建议的可视化补充，不替代 fundTips 的条件判断 */
+  function chMeter(r){
+    if(r.state === 'loss') return '<div class="ch-mnote bad">单车利润非正，周转将放大亏损；先在「算一车」修正价差。</div>';
+    var p = Math.max(0, Math.min(1, n(r.peakPct)));
+    var cls = p >= 0.85 ? 'bad' : (p >= 0.6 ? 'warn' : '');
+    return '<div class="ch-h"><b>资金安全余量</b><i>峰值占用 ' + (p * 100).toFixed(0) + '%</i></div>'
+      + '<div class="ch-meter"><div class="track"><div class="fill ' + cls + '" style="width:'
+      + (p * 100).toFixed(1) + '%"></div></div></div>'
+      + '<div class="ch-mnote">可用余量 ' + money(r.headroom) + '，可承受 '
+      + fmt(Math.floor(n(r.lateTol)), 0) + ' 车顺延一天出磅。</div>';
+  }
+
+  /* 周转页口径与 renderTurn 一致：读表单 → 自动基准 → 日发车上限 → fundCalc / cmpCalc */
+  function chTurn(){
+    var f = readFundForm(), ab = autoBase();
+    var base = {net: f.netOv === '' ? ab.net : num(f.netOv),
+                cost: f.costOv === '' ? ab.cost : num(f.costOv),
+                moist: ab.moist, rev: ab.rev};
+    var pace = ledgerPace();
+    /* 与 renderTurn 同口径：台账速度只作提示，不当硬上限 */
+    var totalM = Math.max(0, num(f.cap));
+    var reserve = Math.max(0, num(f.reserve));
+    var held = Math.min(reserve, totalM);
+    var workingM = Math.max(0, totalM - held);
+    var fEff = Object.assign({}, f, {cap:workingM, realCapDay:f.realCapDay > 0 ? f.realCapDay : 0});
+    var fBase = Object.assign({}, fEff, {cap:totalM, reserve:0});
+    var r = fundCalc(fEff, base);
+    var baseR = fundCalc(fBase, base);
+    var fullR = fundCalc(Object.assign({}, fEff, {realCapDay:0, reserve:0}), base);
+    /* 未预留满负荷基准：档位金额只由总本金决定，不随当前预留漂移 */
+    var fullBase = fundCalc(Object.assign({}, f, {cap:totalM, realCapDay:0, reserve:0}), base);
+    return {f:f, fEff:fEff, r:r, c:cmpCalc(fEff, r), baseR:baseR,
+      baseC:cmpCalc(fBase, baseR), fullR:fullR, fullBase:fullBase, base:base,
+      totalM:totalM, reserve:reserve, held:held, workingM:workingM};
+  }
+
+  /* 收入构成柱状图：逐科目列出不含税金额与占收入比例。
+     恒等式 Σ(amt−vat) + 税费杂费 + 税前利润(可为负) = 不含税收入。
+     柱顶金额、柱内占比、柱下科目名，不再把多个科目压成一个大扇区。 */
+  function chCostBars(R){
+    var rev = n(R.revNet);
+    if(!rev) return '<div class="ch-empty">暂无可展示的构成数据。</div>';
+    var rows = [];
+    (R.items || []).forEach(function(x){
+      if(x.pending) return;
+      var v = n(x.amt) - n(x.vat);
+      if(v > 0.5) rows.push({n:x.k, v:v, c:'ch-s1'});
+    });
+    var fee = n(R.surtax) + n(R.stamp) + n(R.period);
+    if(fee > 0.5) rows.push({n:'税费杂费', v:fee, c:'ch-s4'});
+    var net = n(R.net);
+    rows.push({n: net >= 0 ? '税前利润' : '税前亏损', v: Math.abs(net),
+               c: net >= 0 ? 'ch-s2' : 'ch-neg'});
+    var W = Math.max(300, rows.length * 68), H = 190, base = 142, maxH = 92;
+    var max = Math.max.apply(null, [1].concat(rows.map(function(x){ return x.v; })));
+    var step = (W - 16) / rows.length, bw = Math.min(34, step - 14);
+    var s = '<div class="ch-scroll"><svg class="ch-barsvg ch-costbars" style="width:'
+      + W + 'px" viewBox="0 0 ' + W + ' ' + H
+      + '" role="img" aria-label="本车收入构成柱状图">'
+      + '<line class="ch-axis" x1="8" y1="' + base + '" x2="' + (W - 8)
+      + '" y2="' + base + '"/>';
+    rows.forEach(function(x, i){
+      var h = Math.max(2, x.v / max * maxH);
+      var bx = 8 + step * i + (step - bw) / 2, by = base - h;
+      s += '<rect class="' + x.c + '" x="' + bx.toFixed(1) + '" y="' + by.toFixed(1)
+        + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3"/>';
+      s += '<text class="ch-cb-amt" x="' + (bx + bw / 2).toFixed(1) + '" y="'
+        + (by - 5).toFixed(1) + '" text-anchor="middle">' + money(x.v) + '</text>';
+      if(h >= 18) s += '<text class="ch-cb-pct" x="' + (bx + bw / 2).toFixed(1)
+        + '" y="' + (by + Math.min(h, 20) / 2 + 4).toFixed(1)
+        + '" text-anchor="middle">' + (x.v / Math.abs(rev) * 100).toFixed(0) + '%</text>';
+      var nm = String(x.n || '');
+      var lines = nm.length > 5 ? [nm.slice(0, 5), nm.slice(5)] : [nm];
+      lines.forEach(function(t, j){
+        s += '<text class="ch-cb-name" x="' + (bx + bw / 2).toFixed(1) + '" y="'
+          + (base + 14 + j * 12) + '" text-anchor="middle">' + E(t) + '</text>';
+      });
+    });
+    s += '</svg></div>';
+    s += '<div class="ch-tot">不含税收入 <b>' + money(rev)
+      + '</b>；柱高按不含税金额，柱内占比以收入为分母。本图仅展示不含税口径。</div>';
+    if(net < 0) s += '<div class="ch-note">本车税前亏损 <b>' + money(net)
+      + '</b>，已用红柱单列；成本高于收入时，柱内占比可超过 100%。</div>';
+    return s;
+  }
+  function chCalc(){
+    var el = box('calcChart'); if(!el) return;
+    var dock = box('dock');
+    if(!dock || dock.classList.contains('tip')){
+      el.style.display = 'none'; el.innerHTML = ''; return;
+    }
+    var R; try{ R = compute(readInp(), P); }catch(e){ return; }
+    if(!R || !(R.D > 0)){ el.style.display = 'none'; el.innerHTML = ''; return; }
+    el.style.display = '';
+    el.innerHTML = '<div class="ch-h"><b>本车收入构成</b><i>逐项柱状 · 金额与占比见图中</i></div>'
+      + '<div class="ch-box"><div class="ch-cap">不含税口径 · 柱高=金额 · 柱内=占收入比例</div>'
+      + chCostBars(R) + '</div>';
+  }
+
+  function chSum(){
+    var el = box('sumChart'); if(!el) return;
+    var arr = []; try{ arr = aggregate(grpBy); }catch(e){ return; }
+    if(!arr.length){ el.innerHTML = ''; return; }
+    var rows = [];
+    arr.slice(0, 6).forEach(function(g){
+      var cost = 0;
+      try{
+        REC.forEach(function(r){
+          if(hasTail(r) && !isWeigh(r) && groupKey(r, grpBy) === g.k) cost += n((r.out||{}).costNet);
+        });
+      }catch(e){}
+      var nm = /^\d{4}-\d{2}$/.test(String(g.k)) ? String(g.k).slice(5) + '月' : String(g.k);
+      var mon = grpBy === 'month' ? g.k : '';
+      rows.push({n:nm, v:g.rev, c:'ch-s1', sub:g.n + '车', mon:mon});
+      rows.push({n:nm, v:cost, c:'ch-s4', sub:'成本', mon:mon});
+      rows.push({n:nm, v:g.net, c:g.net >= 0 ? 'ch-s2' : 'ch-neg',
+                 sub:(g.margin * 100).toFixed(0) + '%', mon:mon});
+    });
+    el.innerHTML = '<div class="ch-h"><b>盈亏分布</b><i>每组：收入 / 成本 / 税前利润 · 点柱跳期</i></div>'
+      + '<div class="ch-box">' + chDetailBars(rows, {h:182, base:134, maxH:88, stepW:58,
+          aria:'收入成本利润分组柱状图', legend:[{n:'不含税收入',c:'ch-s1'},
+          {n:'不含税成本',c:'ch-s4'}, {n:'税前利润',c:'ch-s2'}]})
+      + '<div class="ch-tot">柱顶为金额，利润柱下为利润率；收支差即税前利润，负利润用红柱。</div></div>';
+  }
+
+  /* 费用分类直接取已渲染的分类小计，保证与明细同一口径 */
+  function chExp(){
+    var el = box('expChart'); if(!el) return;
+    var rows = [].map.call(document.querySelectorAll('#moExpCat .mo-h'), function(e){
+      var k = e.querySelector('.k'), v = e.querySelector('.v');
+      var name = k && k.firstChild ? String(k.firstChild.textContent || '').trim() : '';
+      var val = parseFloat(String(v ? v.textContent : '').replace(/[^\d.\-]/g, '')) || 0;
+      return {n: name, v: val, cat: e.getAttribute('data-excat') || ''};
+    }).filter(function(x){ return x.v > 0; });
+    rows.forEach(function(x, i){ x.c = CC[i % 5]; });
+    if(!rows.length){ el.innerHTML = ''; return; }
+    var tot = rows.reduce(function(s, x){ return s + x.v; }, 0);
+    rows.forEach(function(x){ x.pc = (x.v / tot * 100).toFixed(0) + '%'; });
+    el.innerHTML = '<div class="ch-h"><b>费用构成</b><i>点柱可筛选下方流水</i></div>'
+      + '<div class="ch-box">' + chDetailBars(rows, {h:166, base:122, maxH:78,
+          aria:'期间费用构成柱状图'})
+      + '<div class="ch-tot">期间费用合计 <b>' + money(tot)
+      + '</b>；柱顶金额、柱内占费用比例。</div></div>';
+  }
+
+  function chCmp(){
+    var el = box('cmpChart'); if(!el) return;
+    var d; try{ d = chTurn(); }catch(e){ return; }
+    if(d.r.state === 'short' || d.c.na || !d.c.rows.length){ el.innerHTML = ''; return; }
+    var endAssets = Math.max(0, n(d.c.end)) + d.held;
+    var singleAssets = Math.max(0, d.baseC.M0 + n(d.baseC.single));
+    var bars = [
+      {n:'总投入期初', v:d.totalM, c:'ch-s1'},
+      {n:'复利期末总资产', v:endAssets, c:'ch-s2'},
+      {n:'单利期末总资产', v:singleAssets, c:'ch-s4'},
+      {n:'固定预留', v:d.held, c:'ch-s3'}
+    ];
+    el.innerHTML = '<div class="ch-h"><b>复利与单利资金对照</b><i>预留固定不增值 · ' + E(d.c.lenTxt || '当前期限') + '</i></div>'
+      + '<div class="ch-box">' + chDetailBars(bars, {h:162, base:120, maxH:74, aria:'复利单利期末总资产对照柱状图'})
+      + '<div class="ch-note">投入 <b>' + money(d.totalM) + '</b>，固定预留 <b>' + money(d.held)
+      + '</b>；复利情景期末经营本金 <b>' + money(d.c.end) + '</b>，加预留后总资产 <b>' + money(endAssets)
+      + '</b>；单利期末总资产 <b>' + money(singleAssets) + '</b>。</div></div>';
+  }
+
+  /* 满负荷安全诊断：只复用 fundCalc 的结果，不改任何计算口径。
+     满负荷＝不设发车上限，看资金极限能否扛住一次意外；预留＝把钱从周转变抗风险缓冲。 */
+  function riskDiag(d, isCmp){
+    var f=d.f, r=d.r, baseR=d.baseR, full=d.fullR, totalM=d.totalM, held=d.held;
+    if(!(totalM>0) || !(r.C>0)) return '';
+    var C = Math.max(0,n(r.C)), qFull = Math.max(0,n(d.fullBase ? d.fullBase.q : full.q));
+    var fullPeak = Math.max(0,n(full.peak)), pctFull = totalM>0 ? fullPeak/totalM : 0;
+    var tol = C>0 ? held/C : 0;
+    var sug1 = C, sug2 = 2*C, sug3 = 3*C;
+    /* 安全余量 = 抗风险缓冲，量纲必须是「几车的钱」，不是「一天要发几车」。
+       旧口径 sugDay = 满负荷日发车 × 单车垫资；而满负荷日发车 ≈ 本金 ÷ 垫资，
+       相乘即等于全部本金（实测 96%~99%），点下去把本金全锁成预留、一车都发不出，
+       这不是余量而是自废运力。
+       用户口径（原话）：「安全余量只是我抗风险的限度」「难道我一天的安全余量真的需要几十车，
+       难道我发的车在某一天所有车次都出现问题」——正常是扛一两车，极端才是三五车，与本金规模无关。
+       所以「整批一天」按**真实车队规模**算，不按资金能开多少车：
+       —— 填了「实际日发车」（真实运力）就用它；
+       —— 没填就退回「三五车」这个用户认可的量级（取 3 车），不随本金膨胀。
+       上限 30% 本金只作为极端兜底（本金小到连车队都开不满时避免出现负值/超本金）。 */
+    var qNow = Math.max(0, n(r.q));
+    var qPhys = Math.max(0, n(f.realCapDay));          // 真实车队规模（手填才有效）
+    var qDay = qPhys > 0 ? qPhys : Math.min(qNow, 3);  // 没填就按三五车（3）这个量级
+    var sugDayRaw = qDay * C;
+    var capDay = totalM * 0.30;
+    var sugDay = Math.min(sugDayRaw, capDay);
+    var dayCapped = sugDayRaw > capDay + 0.5;
+    var netBase = n(baseR.netYr), netNow = n(r.netYr), delta = netNow-netBase;
+    var badFull = pctFull >= 0.999 || n(full.lateTol) < 1;
+    var lvl = tol>=1 ? 'good' : 'bad';
+    function row(label, val, cls){ return '<div class="rk-line'+(cls?' '+cls:'')+'"><span>'+label+'</span><b>'+val+'</b></div>'; }
+    function btn(k, label, on){ return '<button type="button" data-rk="'+k+'"'+(on?' class="on"':'')+'>'+label+'</button>'; }
+    return '<div class="rk-diag">'
+      + '<div class="rk-t"><b>满负荷安全诊断</b><i>压力测试 · 不设发车上限</i></div>'
+      + row('满负荷日发车', fmt(qFull,0)+' 车 · 峰值占用 '+money(fullPeak)+'（本金 '+pct(pctFull)+'）', '')
+      + row('满负荷结论', badFull?'零容错：1 车晚出磅即断链':'有缓冲：可扛 '+fmt(Math.floor(n(full.lateTol)),0)+' 车晚一天', 'bad')
+      + (isCmp ? row('复利口径', '经营本金逐日滚大、发车量随时间递增；峰值按期初最脆弱时点评估，越往后抗风险越强', 'note') : '')
+      + row('抗风险能力（预留 '+money(held)+'）', '可扛 '+fmt(tol,1)+' 车晚一天', lvl)
+      + row('建议预留', '至少 '+money(sug1)+'（1 车）· 稳健 '+money(sug2)+'（2 车）', '')
+      + '<div class="rk-quick">'
+        + btn('0','不预留', held<1)
+        + btn('1','1 车 · '+money(sug1), Math.abs(held-sug1)<1)
+        + btn('2','2 车 · '+money(sug2), Math.abs(held-sug2)<1)
+        + btn('3','3 车 · '+money(sug3), Math.abs(held-sug3)<1)
+        + btn('d','整批一天 · '+money(sugDay), Math.abs(held-sugDay)<1)
+      + '</div>'
+      + (qDay > 0
+          ? '<div class="rk-note" style="margin-top:2px">「整批一天」＝按真实车队 '+fmt(qDay,0)
+            + ' 车全部晚一天出磅所需的缓冲 '+money(sugDayRaw)
+            + (dayCapped ? '，已按本金 30% 兜底为 '+money(sugDay) : '')
+            + (qPhys > 0 ? '（取你手填的实际日发车）' : '（未填实际日发车，按三五车的最坏情形估）')
+            + '；它不是日常建议值，只用来量极端情形。</div>'
+          : '')
+      + '<div class="rk-note">点档位即改预留并即时重算：不预留 '+money(totalM)+' → 日发车 '+fmt(Math.max(0,n(baseR.q)),0)
+      + ' · 年净得 '+money(netBase)+'；当前 '+money(held)+' → 经营本金 '+money(Math.max(0,totalM-held))
+      + ' · 日发车 '+fmt(Math.max(0,n(r.q)),0)+' · 年净得 '+money(netNow)+'（'+(delta>=0?'+':'−')+money(Math.abs(delta))
+      + '）。少赚的部分就是买这份抗风险确定性的代价。</div>'
+      + '</div>';
+  }
+  /* 把 renderTurn 里的旧建议口径改成压力测试口径；只在旧文案出现时替换，避免观察器递归 */
+  function fixRiskHint(d){
+    var hint=box('fReserveHint'); if(!hint) return;
+    if(!/峰值后闲置资金参考/.test(hint.textContent)) return;
+    var C=Math.max(0,n(d.r.C));
+    hint.innerHTML = C>0
+      ? '满负荷压力测试：建议至少预留 <b>'+money(C)+'</b>（1 车垫资），可扛 1 车晚出磅；稳健 '+money(2*C)+'（2 车）。'
+      : '待填垫资后给出建议预留；满负荷下缓冲为零，一车晚到即断链。';
+  }
+  function chTips(){
+    var el = box('tipMeter'); if(!el) return;
+    var d; try{ d = chTurn(); }catch(e){ return; }
+    var f = d.f, r = d.r, c = d.c;
+    var totalM = d.totalM, reserve = d.reserve, held = d.held, available = d.workingM;
+    var safeR = r;
+    var enoughCar = safeR.C > 0 && available + 0.005 >= safeR.C;
+    var safeQ = Math.max(0, n(safeR.q));
+    var safePeak = Math.min(available, Math.max(0, n(safeR.peak)));
+    var safeIdle = Math.max(0, available - safePeak);
+    var safeNetYr = n(safeR.netYr);
+    var s = '';
+    if(_turnPane === 'b'){
+      var canCompound = !c.na && c.M0 > 0 && c.net > 0;
+      var safeEnd = canCompound ? Math.max(0, n(c.end)) : available;
+      var totalEnd = safeEnd + held;
+      var baseEnd = Math.max(0, n(d.baseC.end));
+      var diff = totalEnd - baseEnd;
+      var bars = [
+        {n:'未预留基准期末资产',v:baseEnd,c:'ch-s1'},
+        {n:'预留情景期末总资产',v:totalEnd,c:'ch-s2'},
+        {n:'固定预留',v:held,c:'ch-s4'},
+        {n:'经营本金期末',v:safeEnd,c:'ch-s3'}
+      ];
+      s = '<div class="ch-h"><b>复利安全余量</b><i>预留固定不增值 · ' + E(c.lenTxt || '当前期限') + '</i></div>'
+        + '<div class="ch-box">' + chDetailBars(bars, {h:176,base:134,maxH:78,aria:'复利安全余量与基准总资产对比柱状图'})
+        + '<div class="ch-mnote">总投入 <b>' + money(totalM) + '</b> − 手动预留 <b>' + money(held)
+        + '</b> = 复利经营本金 <b>' + money(available) + '</b>；期限后经营本金 <b>'
+        + money(safeEnd) + '</b> + 固定预留 <b>' + money(held) + '</b> = 总资产 <b>' + money(totalEnd) + '</b>。</div>'
+        + '<div class="ch-mnote">未预留基准期末资产 <b>' + money(baseEnd) + '</b> · 预留情景差异 <b>'
+        + (diff >= 0 ? '+' : '−') + money(Math.abs(diff)) + '</b>。</div>'
+        + (!canCompound ? '<div class="ch-mnote">预留后经营本金不足覆盖一车垫资或单车利润非正，经营本金保持不增长；预留部分固定不变。</div>' : '')
+        + (reserve > totalM ? '<div class="ch-mnote bad">预留金额超过投入资金，实际可保留仅 ' + money(held) + '，经营本金为 ¥0。</div>' : '')
+        + '</div>';
+    }else{
+      var peak = safePeak;
+      var idle = safeIdle, total = Math.max(1, totalM);
+      var reserveW = Math.min(300, Math.max(0, 300 * held / total));
+      var peakW = Math.min(300 - reserveW, Math.max(0, 300 * peak / total));
+      var idleW = Math.max(0, 300 - reserveW - peakW);
+      var cls = !enoughCar ? 'ch-warn' : (safeR.state === 'short' ? 'ch-warn' : 'ch-good');
+      s = '<div class="ch-h"><b>单利安全余量</b><i>固定预留不参与周转 · 经营本金不滚入收益</i></div>'
+        + '<div class="ch-box"><svg class="ch-svg" viewBox="0 0 320 64" role="img" aria-label="单利资金预留、峰值占用与闲置资金柱形图">'
+        + '<rect class="ch-bar-track" x="10" y="20" width="300" height="18" rx="7"/>'
+        + '<rect class="ch-s4" x="10" y="20" width="' + reserveW.toFixed(1) + '" height="18" rx="7"/>'
+        + '<rect class="' + cls + '" x="' + (10+reserveW).toFixed(1) + '" y="20" width="' + peakW.toFixed(1) + '" height="18"/>'
+        + '<rect class="ch-s3" x="' + (10+reserveW+peakW).toFixed(1) + '" y="20" width="' + idleW.toFixed(1) + '" height="18" rx="7"/>'
+        + '<text class="ch-db-sub" x="10" y="55">¥0</text><text class="ch-db-sub" x="310" y="55" text-anchor="end">总投入 ' + money(totalM) + '</text></svg>'
+        + '<div class="ch-mnote">手动预留 <b>' + money(held) + '</b> · 经营本金 <b>' + money(available)
+        + '</b> · 峰值占用 <b>' + money(peak) + '</b> · 峰值后经营资金余量 <b>' + money(idle) + '</b>。</div>'
+        + '<div class="ch-mnote">预留后日发车能力 <b>' + (r.C > 0 ? fmt(safeQ,0) + ' 车/天' : '—')
+        + '</b> · 单车资金占用 <b>' + money(r.I) + '</b> · ' + (enoughCar ? '资金够一车' : '资金不足一车')
+        + ' · 年净得 <b>' + money(safeNetYr) + '</b>。</div>'
+        + (reserve > totalM ? '<div class="ch-mnote bad">预留金额超过投入资金，经营本金为 ¥0；图中仅显示投入资金范围内的保留额。</div>' : '')
+        + (safeR.I > 0 && !enoughCar ? '<div class="ch-mnote bad">当前经营本金不足覆盖一车资金占用，暂不能按完整车辆启动。</div>' : '')
+        + '</div>';
+    }
+    fixRiskHint(d);
+    el.innerHTML = '<div class="ch-meterbox">' + s + riskDiag(d, _turnPane === 'b') + '</div>';
+  }
+
+  /* 余量卡片：盈亏平衡与反算共用。大号数字直接给余量，柔和条只作位置示意，不再用圆点/虚线 */
+  function chGapCards(items){
+    if(!items.length) return '<div class="ch-empty">暂无可展示的上限数据。</div>';
+    return '<div class="ch-gaps">' + items.map(function(x){
+      var cur = Math.max(0, n(x.cur)), lim = Math.max(0, n(x.lim));
+      var m = String(x.txt || '').match(/^(余|超)\s*([\d,.]+)\s*(.*)$/);
+      var verb = m ? m[1] : (x.ok ? '余' : '超');
+      var numTxt = m ? m[2] : '';
+      var unit = m ? m[3] : '';
+      var pct = Math.max(4, Math.min(100, Math.abs(cur - lim) / Math.max(cur, lim, 1) * 100));
+      return '<div class="ch-gap' + (x.ok ? '' : ' bad') + '">'
+        + '<div class="ch-gap-n">' + E(x.n) + '</div>'
+        + '<div class="ch-gap-v"><em>' + verb + '</em><b>' + E(numTxt) + '</b><small>'
+        + E(unit) + '</small></div>'
+        + '<div class="ch-gap-bar"><i style="width:' + pct.toFixed(1) + '%"></i></div>'
+        + '<div class="ch-gap-d">当前 ' + E(x.curTxt) + '<br>临界 ' + E(x.limTxt) + '</div>'
+        + '</div>';
+    }).join('') + '</div>';
+  }
+
+  /* 极限对比条：圆点=当前值，虚线=临界值；绿=达标，红=已越线 */
+  function chLimitChart(items, title, sub){
+    if(!items.length) return '<div class="ch-empty">暂无可展示的上限数据。</div>';
+    var W = 320, rowH = 42, H = items.length * rowH + 14;
+    var x0 = 8, x1 = W - 8;
+    var s = '<svg class="ch-svg" viewBox="0 0 ' + W + ' ' + H
+      + '" role="img" aria-label="' + E(title) + '">';
+    items.forEach(function(x, i){
+      var y = 10 + i * rowH;
+      var cur = Math.max(0, n(x.cur)), lim = Math.max(0, n(x.lim));
+      var hi = Math.max(cur, lim, 1) * 1.12;
+      var px = function(v){ return x0 + Math.min(1, v / hi) * (x1 - x0); };
+      s += '<text class="ch-db-name" x="' + x0 + '" y="' + y + '">' + E(x.n) + '</text>'
+        + '<text class="ch-db-amt" x="' + x1 + '" y="' + y + '" text-anchor="end">'
+        + E(x.txt) + '</text>'
+        + '<rect class="ch-bar-track" x="' + x0 + '" y="' + (y + 6) + '" width="'
+        + (x1 - x0) + '" height="8" rx="4"/>';
+      if(lim > 0){
+        var lx = px(lim);
+        s += '<line class="ch-lim" x1="' + lx.toFixed(1) + '" y1="' + (y + 3)
+          + '" x2="' + lx.toFixed(1) + '" y2="' + (y + 17) + '"/>';
+      }
+      s += '<circle class="' + (x.ok ? 'ch-good' : 'ch-neg') + '" cx="'
+        + px(cur).toFixed(1) + '" cy="' + (y + 10) + '" r="5"/>'
+        + '<text class="ch-db-sub" x="' + x0 + '" y="' + (y + 27) + '">当前 '
+        + E(x.curTxt) + '</text>'
+        + '<text class="ch-db-sub" x="' + x1 + '" y="' + (y + 27)
+        + '" text-anchor="end">临界 ' + E(x.limTxt) + '</text>';
+    });
+    /* sub 由调用方构造，含受控的 <b> 强调标记，不再二次转义 */
+    return s + '</svg><div class="ch-tot">' + sub + '</div>';
+  }
+
+  /* 算一车：复用 pwFor/pdFor/mFor 求盈亏平衡上限，只看目标 0 的平价线 */
+  function chBreak(){
+    var el = box('breakChart'); if(!el) return;
+    var dock = box('dock');
+    if(!dock || dock.classList.contains('tip')){ el.style.display = 'none'; el.innerHTML = ''; return; }
+    var inp = readInp(), R;
+    try{ R = compute(inp, P); }catch(e){ return; }
+    if(!R || !(R.D > 0)){ el.style.display = 'none'; el.innerHTML = ''; return; }
+    el.style.display = '';
+    el.innerHTML = '<div class="ch-h"><b>盈亏平衡余量</b><i>离保本还有多远 · 目标利润 ≥ 0</i></div>';
+    if(String(inp.mode) === '1'){
+      el.innerHTML += '<div class="ch-empty">到场价进销同额、利润恒为 0，不适用价格上限。</div>';
+      return;
+    }
+    var is3 = String(inp.mode) === '3';
+    var buy = is3 ? logFor(inp, P, 0) : pwFor(inp, P, 0);
+    var sell = pdFor(inp, P, 0), mm = mFor(inp, P, 0);
+    var cBuy = is3 ? n(inp.plog) : n(inp.pw), cSell = n(inp.pd), cM = n(R.M) * 100;
+    var items = [];
+    if(buy !== null && buy > 0) items.push({n:is3 ? '最高原木价' : '最高采购价',
+      cur:cBuy, lim:buy, ok:cBuy <= buy, curTxt:'¥' + fmt(cBuy,0),
+      limTxt:'¥' + fmt(buy,0), txt:(buy >= cBuy ? '余 ' : '超 ') + fmt(Math.abs(buy - cBuy),0) + ' 元/湿吨'});
+    if(sell !== null && sell > 0) items.push({n:'最低纸厂价',
+      cur:cSell, lim:sell, ok:cSell >= sell, curTxt:'¥' + fmt(cSell,0),
+      limTxt:'¥' + fmt(sell,0), txt:(cSell >= sell ? '余 ' : '超 ') + fmt(Math.abs(cSell - sell),0) + ' 元/绝干吨'});
+    if(mm !== null) items.push({n:'含水率红线', cur:cM, lim:mm*100, ok:cM <= mm*100,
+      curTxt:cM.toFixed(1) + '%', limTxt:(mm*100).toFixed(1) + '%',
+      txt:((mm*100) >= cM ? '余 ' : '超 ') + Math.abs((mm*100) - cM).toFixed(1) + ' 点'});
+    el.innerHTML += '<div class="ch-box">' + chGapCards(items)
+      + '<div class="ch-tot">当前税前利润 <b>' + money(R.net) + '</b>，每绝干吨 <b>'
+      + money(R.perDry) + '</b>，利润率 <b>' + (n(R.netMargin)*100).toFixed(1)
+      + '%</b>。卡片大数为距保本的余量，红卡表示该项已越线。</div></div>';
+  }
+
+  /* 单据反算：把三项上限画成同一套对比条，文字结果保留不动 */
+  function chRevBox(){
+    var box = document.getElementById('revOut'); if(!box || !box.parentNode) return;
+    var host = box.parentNode;
+    var el = document.getElementById('revChart');
+    if(!el || el.parentNode !== host){
+      el = document.createElement('div');
+      el.id = 'revChart'; el.className = 'ch-rev';
+      host.insertBefore(el, box.nextSibling);
+    }
+    if(!_revCtx){ el.innerHTML = ''; el.style.display = 'none'; return; }
+    el.style.display = '';
+    var t = document.getElementById('tgtNet');
+    var tgt = num(t ? t.value : 0);
+    var inp = _revCtx.inp, R = _revCtx.R, is3 = String(inp.mode) === '3';
+    var base = revAssumeBase(inp);
+    var buy = is3 ? logFor(base, P, tgt) : pwFor(base, P, tgt);
+    var sell = pdFor(base, P, tgt), mm = mFor(base, P, tgt);
+    var av = _revAssume;
+    if(av && av.key && av.val !== null && isFinite(av.val)){
+      if(av.key === 'buy') buy = av.val;
+      if(av.key === 'sell') sell = av.val;
+      if(av.key === 'm') mm = av.val / 100;
+    }
+    var cBuy = is3 ? n(inp.plog) : n(inp.pw), cSell = n(inp.pd), cM = n(R.M) * 100;
+    var items = [];
+    if(buy !== null && buy > 0) items.push({n:is3 ? '最高原木价' : '最高采购价',
+      cur:cBuy, lim:buy, ok:cBuy <= buy, curTxt:'¥' + fmt(cBuy,0),
+      limTxt:'¥' + fmt(buy,0), txt:(buy >= cBuy ? '余 ' : '超 ') + fmt(Math.abs(buy - cBuy),0) + ' 元/湿吨'});
+    if(sell !== null && sell > 0) items.push({n:'最低纸厂价',
+      cur:cSell, lim:sell, ok:cSell >= sell, curTxt:'¥' + fmt(cSell,0),
+      limTxt:'¥' + fmt(sell,0), txt:(cSell >= sell ? '余 ' : '超 ') + fmt(Math.abs(cSell - sell),0) + ' 元/绝干吨'});
+    if(mm !== null) items.push({n:'含水率红线', cur:cM, lim:mm*100, ok:cM <= mm*100,
+      curTxt:cM.toFixed(1) + '%', limTxt:(mm*100).toFixed(1) + '%',
+      txt:((mm*100) >= cM ? '余 ' : '超 ') + Math.abs((mm*100) - cM).toFixed(1) + ' 点'});
+    var html = '<div class="ch-h"><b>目标利润余量</b><i>目标 ¥' + fmt(tgt,0)
+      + '/车 · 绿达标/红越线</i></div>'
+      + '<div class="ch-box">' + chGapCards(items) + '</div>';
+    if(el.innerHTML !== html) el.innerHTML = html;
+  }
+
+  function chAll(){
+    try{ chCalc(); }catch(e){}
+    try{ chBreak(); }catch(e){}
+    try{ chSum(); }catch(e){}
+    try{ chExp(); }catch(e){}
+    try{ chCmp(); }catch(e){}
+    try{ chTips(); }catch(e){}
+    try{ chRevBox(); }catch(e){}
+  }
+
+  /* 原容器一变就重绘：go() 切页、逐笔费用、报价更新、导入归档都覆盖得到 */
+  var queued = false;
+  function schedule(){
+    if(queued) return; queued = true;
+    requestAnimationFrame(function(){ queued = false; chAll(); });
+  }
+  try{
+    var mo = new MutationObserver(schedule);
+    ['dockNet','smBars','moExpCat','tCmp','tTips','fReserveHint'].forEach(function(id){
+      var el = box(id);
+      if(el) mo.observe(el, {childList:true, subtree:true, characterData:true, attributes:true});
+    });
+    var sh = box('sheet');
+    if(sh) mo.observe(sh, {attributes:true, attributeFilter:['class']});
+  }catch(e){}
+  document.addEventListener('click', function(e){
+    var lg = e.target.closest && e.target.closest('[data-excat]');
+    if(lg && !lg.classList.contains('mo-h')){
+      var row = document.querySelector('#moExpCat .mo-h[data-excat="' + lg.getAttribute('data-excat') + '"]');
+      if(row) row.click();
+    }
+    var b = e.target.closest && e.target.closest('[data-chmon]');
+    if(b){ monKey = b.getAttribute('data-chmon'); go('month'); renderMon(); }
+    if(e.target.closest && e.target.closest('#sheet')) schedule();
+    var rk = e.target.closest && e.target.closest('[data-rk]');
+    if(rk){
+      var d2; try{ d2=chTurn(); }catch(e2){ return; }
+      var C2=Math.max(0,n(d2.r.C)), M2=Math.max(0,n(d2.totalM));
+      var k=rk.getAttribute('data-rk');
+      /* 固定车数档位：0 / 1 车 / 2 车 / 3 车，纯按垫资倍数，不随发车能力漂移。
+         「整批一天」＝按真实车队规模全部晚一天出磅的缓冲（手填实际日发车就用它，
+         没填按三五车估），上限 30% 本金只作极端兜底
+         （旧口径用满负荷日发车 × 垫资，恒等于全部本金，点下去一车都发不出）。 */
+      var v;
+      if(k === 'd'){
+        var qNow2 = Math.max(0, n(d2.r.q));
+        var qPhys2 = Math.max(0, n(d2.f && d2.f.realCapDay));
+        var qDay2 = qPhys2 > 0 ? qPhys2 : Math.min(qNow2, 3);
+        v = Math.min(M2 * 0.30, qDay2 * C2);
+      }else{
+        v = k==='0'?0 : k==='1'?C2 : k==='2'?2*C2 : 3*C2;
+      }
+      v=Math.min(M2, Math.max(0,v));
+      var fe=box('fReserve');
+      if(fe){ fe.value=(v/10000).toFixed(4).replace(/0+$/,'').replace(/\.$/,'');
+        fe.dispatchEvent(new Event('input',{bubbles:true})); fe.dispatchEvent(new Event('change',{bubbles:true})); }
+      try{ renderTurn(); }catch(e2){}
+      return;
+    }
+  });
+  ['input','change'].forEach(function(ev){
+    document.addEventListener(ev, function(e){
+      if(e.target && /^(tgtNet|revVal|revKey)$/.test(e.target.id)) schedule();
+    });
+  });
+  chAll();
+  setTimeout(chAll, 1100);
+})();
+/* CHART-JS-END */
+/* PROC-JS-START */
+/* 子页签吸顶跟随顶栏实际高度，避开安全区与不同机型顶栏差异。 */
+(function(){
+  function syncHeaderOffset(){
+    var h=document.querySelector('header');
+    if(!h) return;
+    var n=Math.max(0, Math.ceil(h.getBoundingClientRect().height));
+    if(n>0) document.documentElement.style.setProperty('--app-header-height', n+'px');
+  }
+  syncHeaderOffset();
+  window.addEventListener('resize', syncHeaderOffset);
+  if(window.visualViewport) window.visualViewport.addEventListener('resize', syncHeaderOffset);
+})();
+/* 原木加工台账：原木池 → 加工 → 木片池 → 装车。独立 IIFE，不触碰原渲染与计算层。 */
+(function(){
+  'use strict';
+  function init(){
+    if(!P.proc || typeof P.proc !== 'object') P.proc = {lots:[], runs:[], ships:[]};
+    ['lots','runs','ships'].forEach(function(k){ if(!Array.isArray(P.proc[k])) P.proc[k] = []; });
+    return P.proc;
+  }
+  function pid(){ return 'pr' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function gv(id){ var e = document.getElementById(id); return e ? e.value : ''; }
+  function setv(id, v){ var e = document.getElementById(id); if(e) e.value = v; }
+  function txt(id, v){ var e = document.getElementById(id); if(e) e.textContent = v; }
+  function m0(n){ return (n < 0 ? '−' : '') + '¥' + fmt(Math.abs(n), 0); }
+
+  var LEGACY_CAT = '历史未分类', LEGACY_MILL = '历史未指定加工厂';
+  function pool(map, cat, mill){
+    var k = JSON.stringify([cat, mill]);
+    if(!map[k]) map[k] = {cat:cat, mill:mill, wet:0, net:0, vat:0, inputWet:0, outputWet:0, logWetBasis:0};
+    return map[k];
+  }
+  function keyDims(x, catKey, millKey){
+    var cat = String(x && x[catKey] != null ? x[catKey] : '').trim() || LEGACY_CAT;
+    var mill = String(x && x[millKey] != null ? x[millKey] : '').trim() || LEGACY_MILL;
+    return {cat:cat, mill:mill};
+  }
+  function totalPools(map){
+    var out = {wet:0, net:0, vat:0, inputWet:0, outputWet:0, logWetBasis:0};
+    Object.keys(map).forEach(function(k){ out.wet += map[k].wet; out.net += map[k].net; out.vat += map[k].vat; out.inputWet += num(map[k].inputWet); out.outputWet += num(map[k].outputWet); out.logWetBasis += num(map[k].logWetBasis); });
+    return out;
+  }
+  function calc(){
+    var d = init(), sur = num(P.surtax)/100, st = num(P.stamp)/100;
+    var logPools = {}, chipPools = {}, wipPools = {}, ev = [];
+    d.lots.forEach(function(x, i){ ev.push({t:0, i:i, d:x.d || '', x:x}); });
+    d.runs.forEach(function(x, i){ ev.push({t:1, i:i, d:x.d || '', x:x}); });
+    d.ships.forEach(function(x, i){ ev.push({t:2, i:i, d:x.d || '', x:x}); });
+    ev.sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : (a.t - b.t) || (a.i - b.i); });
+    var lots = [], runs = [], ships = [];
+    ev.forEach(function(e){
+      var x = e.x;
+      if(e.t === 0){
+        var dimsLot = keyDims(x, 'cat', 'mill'), cat = dimsLot.cat, mill = dimsLot.mill;
+        var lp = pool(logPools, cat, mill), wet = num(x.wet), amt = wet * num(x.price);
+        var rate = x.ticket === '9' ? 0.09 : x.ticket === '13' ? 0.13 : 0;
+        var inn = rate ? amt/(1+rate)*rate : 0;
+        var frAmt = wet * num(x.frLog), frIn = frAmt/1.09*0.09;
+        var netIn = (amt - inn) + (frAmt - frIn);
+        lp.wet += wet; lp.net += netIn; lp.vat += inn + frIn; lp.inputWet += wet;
+        lots.push({x:x, wet:wet, amt:amt, frAmt:frAmt, net:netIn, cat:cat, mill:mill,
+          poolWet:lp.wet, poolNet:lp.net});
+      }else if(e.t === 1){
+        var runDims = keyDims(x, 'cat', 'fromMill');
+        var targetMill = String(x && x.mill != null ? x.mill : '').trim() || LEGACY_MILL;
+        if(runDims.cat === LEGACY_CAT || runDims.mill === LEGACY_MILL) targetMill = LEGACY_MILL;
+        var rc = runDims.cat, rm = runDims.mill, dm = targetMill;
+        var lp2 = pool(logPools, rc, rm), cp2 = pool(chipPools, rc, dm);
+        var rate1 = num(x.rate), requested = num(x.wet), use = requested;
+        if(!(requested > 0) || requested > lp2.wet + 0.000001){
+          runs.push({x:x, use:0, chip:0, cost:0, invalid:1, cat:rc, fromMill:rm, mill:dm,
+            poolWet:lp2.wet, poolNet:lp2.net});
+          return;
+        }
+        var uNet = lp2.wet > 0 ? lp2.net/lp2.wet : 0, uVat = lp2.wet > 0 ? lp2.vat/lp2.wet : 0;
+        var cOut = use * uNet, vOut = use * uVat;
+        lp2.wet -= use; lp2.net -= cOut; lp2.vat -= vOut; lp2.outputWet += use;
+        if(!(rate1 > 0)){
+          var wp = pool(wipPools, rc, dm);
+          wp.wet += use; wp.net += cOut; wp.vat += vOut; wp.logWetBasis += use;
+          runs.push({x:x, use:use, chip:0, cost:0, pending:1, reservedCost:cOut, reservedVat:vOut, cat:rc, fromMill:rm, mill:dm,
+            poolWet:lp2.wet, poolNet:lp2.net});
+          return;
+        }
+        var chip = use * rate1/100;
+        var feeAmt = (x.feeBase === 'chip' ? chip : use) * num(x.fee);
+        /* 加工票进项跟着加工厂性质走：一般纳税人 13%、小规模 3%/1%、免税普票不可抵 */
+        var feeTk = String(x.feeTk === undefined ? '13' : x.feeTk);
+        var feeRate = feeTk === '3' ? 0.03 : feeTk === '1' ? 0.01 : feeTk === '0' ? 0 : 0.13;
+        var feeIn = feeRate > 0 ? feeAmt/(1+feeRate)*feeRate : 0, feeNet = feeAmt - feeIn;
+        cp2.wet += chip; cp2.net += cOut + feeNet; cp2.vat += vOut + feeIn; cp2.inputWet += chip; cp2.logWetBasis += use;
+        runs.push({x:x, use:use, chip:chip, cost:cOut + feeNet, cat:rc, fromMill:rm, mill:dm,
+          cOut:cOut, feeAmt:feeAmt, feeIn:feeIn,
+          poolWet:lp2.wet, poolNet:lp2.net, chipPoolWet:cp2.wet, chipPoolNet:cp2.net});
+      }else{
+        var rec = null;
+        if(x.recId){ for(var q2 = 0; q2 < REC.length; q2++){ if(REC[q2].id === x.recId){ rec = REC[q2]; break; } } }
+        var sw, mRaw, impRaw, pdRaw, frRaw, plate2, mill2 = '', cat2 = '', gone = 0;
+        var logCat = LEGACY_CAT, procMill = LEGACY_MILL;
+        if(rec){
+          var ri = rec.inp || {};
+          sw = num(ri.wIn); mRaw = num(ri.m); impRaw = num(ri.impurity);
+          pdRaw = num(rec.weighPd) > 0 ? num(rec.weighPd) : num(ri.pd);
+          frRaw = num(ri.freight3);
+          plate2 = ri.plate || ''; mill2 = ri.mill || ''; cat2 = ri.cat || '';
+          logCat = keyDims(ri, 'logCat', 'procMill').cat; procMill = keyDims(ri, 'logCat', 'procMill').mill;
+        }else{
+          gone = !!x.recId;
+          sw = num(x.wet); mRaw = num(x.m); impRaw = num(x.imp);
+          pdRaw = num(x.pd); frRaw = num(x.fr);
+          plate2 = x.plate || ''; mill2 = x.mill || ''; cat2 = x.cat || '';
+          logCat = keyDims(x, 'logCat', 'procMill').cat; procMill = keyDims(x, 'logCat', 'procMill').mill;
+        }
+        var cp3 = pool(chipPools, logCat, procMill), ready = sw > 0;
+        if(!ready){
+          ships.push({x:x, wet:0, D:0, rev:0, cost:0, vat:0, surtax:0, stamp:0, ebt:0,
+            pending:1, gone:gone, plate:plate2, mill:mill2, cat:cat2, logCat:logCat, procMill:procMill,
+            poolWet:cp3.wet, poolNet:cp3.net});
+          return;
+        }
+        var requestedShip = sw;
+        if(requestedShip > cp3.wet + 0.000001){
+          ships.push({x:x, wet:0, D:0, rev:0, cost:0, vat:0, surtax:0, stamp:0, ebt:0,
+            pending:1, invalid:1, gone:gone, plate:plate2, mill:mill2, cat:cat2, logCat:logCat, procMill:procMill,
+            requestedWet:requestedShip, poolWet:cp3.wet, poolNet:cp3.net});
+          return;
+        }
+        var shipLogWetBasis = cp3.wet > 0 ? requestedShip * cp3.logWetBasis / cp3.wet : 0;
+        var uC = cp3.wet > 0 ? cp3.net/cp3.wet : 0, uCV = cp3.wet > 0 ? cp3.vat/cp3.wet : 0;
+        var c2 = requestedShip * uC, v2 = requestedShip * uCV;
+        cp3.wet -= requestedShip; cp3.net -= c2; cp3.vat -= v2; cp3.outputWet += requestedShip; cp3.logWetBasis -= shipLogWetBasis;
+        var mm = Math.min(0.95, Math.max(0.01, mRaw/100));
+        var D = Math.max(0, (requestedShip - impRaw) * (1 - mm));
+        var revTax = D * pdRaw, outVat = revTax/1.13*0.13, revNet = revTax - outVat;
+        var frAmt3 = sw * frRaw, frIn3 = frAmt3/1.09*0.09;
+        var costNet = c2 + frAmt3 - frIn3, costIn = v2 + frIn3;
+        var vatPay = Math.max(0, outVat - costIn);
+        var surtax = vatPay * sur, stamp = (costNet + revNet) * st;
+        var ebt = revNet - costNet - surtax - stamp;
+        ships.push({x:x, wet:requestedShip, D:D, rev:revNet, cost:costNet, vat:vatPay, mRaw:mRaw, impurity:impRaw, pdRaw:pdRaw, freight3:frRaw,
+          surtax:surtax, stamp:stamp, ebt:ebt, carry:c2, fr3:frAmt3, logWetBasis:shipLogWetBasis,
+          plate:plate2, mill:mill2, cat:cat2, logCat:logCat, procMill:procMill, linked:!!rec,
+          poolWet:cp3.wet, poolNet:cp3.net});
+      }
+    });
+    var sum = function(a, k){ return a.reduce(function(s, r){ return s + r[k]; }, 0); };
+    var pendRun = runs.filter(function(r){ return r.pending; }).length;
+    var pendShip = ships.filter(function(r){ return r.pending; }).length;
+    var lp = totalPools(logPools), cp = totalPools(chipPools), wip = totalPools(wipPools);
+    return {lp:lp, cp:cp, wip:wip, logPools:logPools, chipPools:chipPools, wipPools:wipPools,
+      lots:lots, runs:runs, ships:ships, pendRun:pendRun, pendShip:pendShip,
+      buyWet:sum(lots,'wet'), useWet:sum(runs.filter(function(r){ return !r.invalid; }),'use'),
+      makeWet:sum(runs,'chip'), shipWet:sum(ships,'wet'), dry:sum(ships,'D'), rev:sum(ships,'rev'),
+      cost:sum(ships,'cost'), ebt:sum(ships,'ebt'), buyAmt:sum(lots,'net'), carryAmt:sum(runs,'cost')};
+  }
+  function procLogOptions(field){
+    var d = init(), out = [], seen = {};
+    function add(v){ v = String(v || '').trim() || (field === 'cat' ? LEGACY_CAT : LEGACY_MILL); if(!seen[v]){ seen[v]=1; out.push(v); } }
+    d.lots.forEach(function(x){ add(field === 'cat' ? x.cat : x.mill); });
+    d.runs.forEach(function(x){ add(field === 'cat' ? x.cat : (field === 'fromMill' ? x.fromMill : x.mill)); });
+    add(field === 'cat' ? LEGACY_CAT : LEGACY_MILL);
+    return out;
+  }
+  function poolWet(map, cat, mill){
+    var d = keyDims({cat:cat, mill:mill}, 'cat', 'mill');
+    var p = map[JSON.stringify([d.cat, d.mill])];
+    return p ? p.wet : 0;
+  }
+  function renderProcOptions(){
+    var cats = procLogOptions('cat'), mills = procLogOptions('mill');
+    var c = document.getElementById('procCats'), m = document.getElementById('procMills');
+    if(c) c.innerHTML = cats.map(function(v){ return '<option value="' + esc(v) + '"></option>'; }).join('');
+    if(m) m.innerHTML = mills.map(function(v){ return '<option value="' + esc(v) + '"></option>'; }).join('');
+    ['plCat','prCat','wgLogCat'].forEach(function(id){ var e=document.getElementById(id); if(e) e.setAttribute('list','procCats'); });
+    ['plMill','prFromMill','prMill','wgProcMill'].forEach(function(id){ var e=document.getElementById(id); if(e) e.setAttribute('list','procMills'); });
+  }
+  function poolSummary(map){
+    return Object.keys(map).map(function(k){
+      var p = map[k];
+      return esc(p.cat + ' · ' + p.mill) + ': ' + fmt(p.wet,1) + ' 吨 / ' + m0(p.net);
+    }).join('；') || '暂无池';
+  }
+
+  function delBtn(kind, id){ return '<button class="pc-del" data-act="proc-del" data-kind="' + kind + '" data-id="' + esc(id) + '">删</button>'; }
+
+  /* ---- 装车 → 单车台账 单向联动 ----
+     原木加工只管成本在池子里怎么流转；真正对外的单据（检验单、尾款、票据）在单车台账。
+     点「同步台账」就按这车的过磅事实生成一条待补全的车，不用把湿吨、含水率再录一遍。
+     状态是 stage='weigh'：待补全，不计入汇总；补完 03 检验与 04 上游成本后才进经营分析。
+     上游成本按木片池加权均价反推成「原木湿吨 × 原木单价」，加工费记 0（已含在结转成本里），
+     这样生成的车重算出来的利润与原木加工那行基本对得上，差额只来自票种税率。 */
+  function syncBtn(x){
+    if(x.recId)
+      return '<button class="pc-sync on" data-act="proc-open" data-id="' + esc(x.recId) + '">打开单据</button>';
+    return x.syncTo
+      ? '<button class="pc-sync on" data-act="proc-open" data-id="' + esc(x.syncTo) + '">已同步</button>'
+      : '<button class="pc-sync" data-act="proc-sync" data-id="' + esc(x.id) + '">同步台账</button>';
+  }
+  function syncToLedger(shipId){
+    var c = calc(), hit = null;
+    c.ships.forEach(function(s){ if(s.x.id === shipId) hit = s; });
+    if(!hit){ toast('找不到这车装车记录'); return; }
+    if(hit.pending){ toast('这车还没过磅，先补湿吨与含水率再同步'); return; }
+    if(hit.x.syncTo && REC.some(function(x){ return x.id === hit.x.syncTo; })){
+      toast('这车已经同步过台账了'); return;
+    }
+    if(!(hit.D > 0)){ toast('绝干吨为 0，先补含水率与扣杂'); return; }
+    if(!(hit.rev > 0)){ toast('填上纸厂价再同步'); return; }
+    var x = hit.x, sw = hit.wet, fr = num(x.fr);
+    /* 木片运费在台账里单独一笔，先剔出来，剩下的是木片池结转过来的成本 */
+    var frGross = fr * sw, frNet = frGross - frGross/1.09*0.09;
+    var carry = Math.max(0, hit.cost - frNet);
+    var logWet = hit.logWetBasis > 0 ? hit.logWetBasis : sw;
+    var rAvg = logWet > 0 ? sw / logWet * 100 : 0;
+    var plog = logWet > 0 ? carry / logWet : 0;
+    var recId = 'r' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+    var inp = {
+      mode: '3', date: x.d || today(), plate: x.plate || '', supplier: '', mill: '', cat: '',
+      pdAt: '', ticket: P.ticket || '13',
+      wOut: 0, wIn: sw, impurity: num(x.imp), m: Math.min(95, Math.max(1, num(x.m))), m0: num(P.m0),
+      basis: 'in', pw: 0, pd: num(x.pd), pd3: num(x.pd),
+      freightMode: 'perWet', freight: 0,
+      plog: Math.round(plog * 100) / 100, logWet: Math.round(logWet * 100) / 100,
+      r: Math.round(rAvg * 10000) / 100,       process: 0, procBasis: 'log',
+      logCat: hit.logCat || LEGACY_CAT, procMill: hit.procMill || LEGACY_MILL,
+      logTicket: '9', freight3: fr, logFreight: 0, other: 0, periodCost: 0
+    };
+    var rec = {
+      id: recId, inp: inp, out: compute(inp, P), savedAt: new Date().toISOString(),
+      stage: 'weigh', weighPd: num(x.pd), flags: {}, lock: ['mode'],
+      procShip: shipId, procAt: nowStamp(),
+      pay: {preAt: today(), preAmt: weighAdvance(inp, P), finAt: '', finAmt: 0, done: false}
+    };
+    REC.push(rec);
+    x.syncTo = recId;
+    save(K.R, REC); save(K.P, P);
+    render(); renderRec(); renderSum(); dataInfo();
+    toast('已同步为台账车 · 待补全 · 补完检验与上游成本后计入汇总');
+  }
+  /* 盘点行：标题一行、算式一行，窄屏也不至于把算式挤没 */
+  function auditRow(title, expr, tag, ok){
+    return '<tr class="pc-au-t"><td colspan="2">' + title + '</td></tr>'
+      + '<tr class="pc-au-e"><td colspan="2"><span class="pc-au-x">' + expr + '</span>'
+      + '<em class="pc-au-g ' + (ok ? 'pc-ok' : 'pc-bad') + '">' + tag + '</em></td></tr>';
+  }
+
+  /* 明细表只显示最近若干条，其余折起来：录到几百车时页面不会无限往下长 */
+  var LIST_CAP = 8;
+  function moreRow(total, shown, kind){
+    if(total <= shown) return '';
+    return '<tr class="pc-more"><td colspan="8"><button class="pc-sync" data-act="proc-more" data-kind="'
+      + kind + '">展开全部 ' + total + ' 条（当前显示最近 ' + shown + ' 条）</button></td></tr>';
+  }
+  var _showAll = {lots:0, runs:0, ships:0};
+
+  /* 加工/装车的补录：点「待补」就地输入，避免两处表单来回切 */
+  function fixBtn(x, kind){
+    if(kind === 'runs' && !(num(x.rate) > 0))
+      return '<button class="pc-sync" data-act="proc-fix-run" data-id="' + esc(x.id) + '">补出片率</button>';
+    if(kind === 'ships' && !x.recId && !(num(x.wet) > 0))
+      return '<button class="pc-sync" data-act="proc-fix-ship" data-id="' + esc(x.id) + '">补过磅</button>';
+    return '';
+  }
+
+  function render(){
+    var d = init(), c = calc();
+    txt('pcProfit', m0(c.ebt));
+    txt('pcProfitR', '收入 ' + m0(c.rev) + ' · 成本 ' + m0(c.cost) + ' · ' + c.ships.filter(function(r){ return !r.pending; }).length + ' 车');
+    txt('pcLogStock', fmt(c.lp.wet, 1) + ' 湿吨');
+    txt('pcLogR', '账面 ' + m0(c.lp.net) + ' · 均价 ' + (c.lp.wet > 0 ? m0(c.lp.net/c.lp.wet) : '¥0') + '/湿吨');
+    txt('pcChipStock', fmt(c.cp.wet, 1) + ' 湿吨');
+    txt('pcChipR', '账面 ' + m0(c.cp.net) + ' · 均价 ' + (c.cp.wet > 0 ? m0(c.cp.net/c.cp.wet) : '¥0') + '/湿吨');
+    txt('pcShipWet', fmt(c.shipWet, 1) + ' 湿吨');
+    txt('pcShipR', '绝干 ' + fmt(c.dry, 2) + ' 吨 · 每绝干吨 ' + m0(c.dry > 0 ? c.ebt/c.dry : 0));
+    txt('pcLotAvg', '原木累计入库 ' + fmt(c.buyWet, 1) + ' 湿吨（不含税成本 ' + m0(c.buyAmt) + '），已结转 '
+      + fmt(c.useWet, 1) + ' 湿吨（结转成本 ' + m0(c.carryAmt) + '）。各池：' + poolSummary(c.logPools));
+    txt('pcChipAvg', '木片累计产出 ' + fmt(c.makeWet, 1) + ' 湿吨，已装车 ' + fmt(c.shipWet, 1) + ' 湿吨。各池：' + poolSummary(c.chipPools) + (c.wip.wet > 0 ? '；待补出片率占用 ' + fmt(c.wip.wet,1) + ' 原木湿吨 / ' + m0(c.wip.net) : '')
+      + (c.pendRun ? ' 有 ' + c.pendRun + ' 次加工待补出片率。' : '')
+      + (c.pendShip ? ' 有 ' + c.pendShip + ' 车待补过磅。' : ''));
+
+    /* ---- 原木入库 ---- */
+    var lots = c.lots, lh = '';
+    var lShow = _showAll.lots ? lots.length : Math.min(LIST_CAP, lots.length);
+    lots.slice(lots.length - lShow).reverse().forEach(function(r){
+      lh += '<tr><td>' + esc(r.x.d || '') + '</td><td>' + esc(r.x.sup || '—') + '</td><td>' + esc(r.cat + ' · ' + r.mill)
+        + '</td><td>' + fmt(r.wet, 1) + '</td><td>' + m0(num(r.x.price)) + '</td><td>' + (r.x.ticket === 'free' ? '免税' : esc(r.x.ticket) + '%')
+        + '</td><td><b>' + m0(r.net) + '</b></td><td>' + delBtn('lots', r.x.id) + '</td></tr>';
+    });
+    lh += moreRow(lots.length, lShow, 'lots');
+    document.getElementById('pcLots').innerHTML = lh || '<tr><td colspan="7">暂无入库记录。</td></tr>';
+
+    /* ---- 加工结转 ---- */
+    var runs = c.runs, rh = '';
+    var rShow = _showAll.runs ? runs.length : Math.min(LIST_CAP, runs.length);
+    runs.slice(runs.length - rShow).reverse().forEach(function(r){
+      var pend = !!r.pending, poolFrom = r.cat + ' · ' + r.fromMill, poolTo = r.cat + ' · ' + r.mill;
+      rh += '<tr' + (pend ? ' class="pc-rowwait"' : '') + '><td>' + esc(r.x.d || '') + '</td><td>' + esc(poolFrom) + '</td><td>' + fmt(r.use, 1)
+        + '</td><td>' + (r.invalid ? '<em class="pc-bad">库存不足</em>' : pend ? '<em class="pc-todo">待补</em>' : fmt(num(r.x.rate), 1) + '%')
+        + '</td><td>' + esc(poolTo) + '</td><td>' + (pend || r.invalid ? '—' : fmt(r.chip, 1))
+        + '</td><td><b>' + (pend || r.invalid ? '—' : m0(r.cost)) + '</b></td><td>'
+        + (r.invalid ? '' : fixBtn(r.x, 'runs')) + delBtn('runs', r.x.id) + '</td></tr>';
+    });
+    rh += moreRow(runs.length, rShow, 'runs');
+    document.getElementById('pcRuns').innerHTML = rh || '<tr><td colspan="8">暂无加工记录。</td></tr>';
+
+    /* ---- 装车发运 ---- */
+    var ships = c.ships, sh = '';
+    var sShow = _showAll.ships ? ships.length : Math.min(LIST_CAP, ships.length);
+    ships.slice(ships.length - sShow).reverse().forEach(function(r){
+      var pend = !!r.pending;
+      var mc = [r.mill, r.cat].filter(Boolean).join(' · ');
+      var head = r.mill || r.cat ? mc : (r.gone ? '<em class="pc-bad">台账已删除</em>' : '<em class="pc-todo">待补纸厂</em>');
+      sh += '<tr' + (pend ? ' class="pc-rowwait"' : '') + '><td>' + esc(r.x.d || '') + (r.plate ? ' · ' + esc(r.plate) : '')
+        + '</td><td>' + head
+        + '</td><td>' + (pend ? '<em class="pc-todo">待过磅</em>' : fmt(r.wet, 1))
+        + '</td><td>' + (pend ? '—' : fmt(r.D, 2))
+        + '</td><td>' + (pend ? '—' : m0(r.rev)) + '</td><td>' + (pend ? '—' : m0(r.cost))
+        + '</td><td><b class="' + (!pend && r.ebt >= 0 ? 'pc-ok' : !pend ? 'pc-bad' : '') + '">'
+        + (pend ? '—' : m0(r.ebt)) + '</b></td><td>'
+        + (r.x.recId ? '' : fixBtn(r.x, 'ships')) + syncBtn(r.x) + delBtn('ships', r.x.id) + '</td></tr>';
+    });
+    sh += moreRow(ships.length, sShow, 'ships');
+    document.getElementById('pcShips').innerHTML = sh || '<tr><td colspan="8">暂无装车记录。</td></tr>';
+
+    /* 同步到台账的进度：已同步几车、其中几车还没补全（待补全不计入汇总） */
+    var synced = 0, pending = 0;
+    d.ships.forEach(function(x){
+      if(!x.syncTo) return;
+      var rec = null;
+      REC.forEach(function(y){ if(y.id === x.syncTo) rec = y; });
+      if(!rec) return;
+      synced++;
+      if(rec.stage === 'weigh') pending++;
+    });
+    var sh0 = document.getElementById('pcSyncHint');
+    if(sh0){
+      sh0.innerHTML = synced
+        ? '已同步 <b>' + synced + '</b> 车到单车台账' + (pending
+            ? '，其中 <b class="pc-bad">' + pending + '</b> 车待补全（补完检验与上游成本才计入汇总）'
+            : '，均已补全')
+          + ' · <button class="pc-sync" data-act="proc-golage">去台账</button>'
+        : '原木加工的车在台账页「过磅登记」保存后自动出现在这里；老的手录发运可点「同步台账」补进台账。';
+    }
+
+    /* ---- 盘点对账：物料守恒 + 成本穿透 ---- */
+    var logOk = Math.abs(c.buyWet - c.useWet - c.lp.wet) < 0.05;
+    var chipOk = Math.abs(c.makeWet - c.shipWet - c.cp.wet) < 0.05;
+    /* 成本穿透：累计投入（原木入库 + 加工费 + 木片运费）= 原木结存 + 木片结存 + 已发运成本。
+       加工费与木片运费是入库之后另付的钱，左边必须单独加，否则会以为「钱对不上」。 */
+    var procFee = c.runs.reduce(function(s2, r){ return s2 + ((num(r.feeAmt) || 0) - (num(r.feeIn) || 0)); }, 0);
+    var frShip = c.ships.reduce(function(s2, r){ return s2 + (num(r.fr3) || 0) - (num(r.fr3) || 0)/1.09*0.09; }, 0);
+    var inAmt = c.buyAmt + procFee + frShip;
+    var outAmt = c.lp.net + c.cp.net + c.wip.net + c.cost;
+    var amtOk = Math.abs(inAmt - outAmt) < Math.max(1, inAmt * 0.001);
+    document.getElementById('pcAudit').innerHTML =
+      auditRow('原木：入库 − 加工 = 库存',
+        fmt(c.buyWet, 1) + ' − ' + fmt(c.useWet, 1) + ' = <b>' + fmt(c.lp.wet, 1) + '</b> 湿吨',
+        logOk ? '平' : '不平', logOk)
+      + auditRow('木片：产出 − 装车 = 库存',
+        fmt(c.makeWet, 1) + ' − ' + fmt(c.shipWet, 1) + ' = <b>' + fmt(c.cp.wet, 1) + '</b> 湿吨',
+        chipOk ? '平' : '不平', chipOk)
+      + auditRow('成本穿透：入库 + 加工费 + 木片运费 = 结存 + 已发运',
+        m0(inAmt) + ' = ' + m0(c.lp.net) + ' + ' + m0(c.cp.net) + ' + ' + m0(c.wip.net) + ' + ' + m0(c.cost),
+        amtOk ? '对得上' : '差 ' + m0(inAmt - outAmt), amtOk)
+      + auditRow('账面：收入 − 成本 − 税费 = 利润',
+        m0(c.rev) + ' − ' + m0(c.cost) + ' − 税费 = <b>' + m0(c.ebt) + '</b>',
+        '已结转', true);
+  }
+
+  function commit(){
+    _showAll = {lots:0, runs:0, ships:0};
+    save(K.P, P); render();
+  }
+
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('[data-act]');
+    if(!b || b.dataset.act.indexOf('proc-') !== 0) return;
+    var a = b.dataset.act, d = init();
+    if(a === 'proc-add-lot'){
+      var wet = num(gv('plWet'));
+      var lotCat = String(gv('plCat') || '').trim(), lotMill = String(gv('plMill') || '').trim();
+      if(!(wet > 0)){ toast('请填原木湿吨'); return; }
+      if(!lotCat || !lotMill){ toast('采购入库需选择原木品类和加工厂'); return; }
+      d.lots.push({id:pid(), d:gv('plD') || today(), sup:gv('plSup'), cat:lotCat, mill:lotMill, wet:wet,
+        price:num(gv('plPrice')), ticket:gv('plTicket') || '9', frLog:num(gv('plFrLog'))});
+      commit(); renderProcOptions(); toast('已记一批采购入库');
+    }else if(a === 'proc-fill-run'){
+      var fc = calc(), fillCat = String(gv('prCat') || '').trim(), fillMill = String(gv('prFromMill') || '').trim();
+      if(!fillCat || !fillMill){ toast('请先选择原木品类和来源加工厂'); return; }
+      setv('prWet', String(Math.round(poolWet(fc.logPools, fillCat, fillMill) * 100)/100));
+    }else if(a === 'proc-add-run'){
+      var use = num(gv('prWet'));
+      if(!(use > 0)){ toast('请填投入原木湿吨'); return; }
+      var runCat = String(gv('prCat') || '').trim(), fromMill = String(gv('prFromMill') || '').trim(), targetMill = String(gv('prMill') || '').trim();
+      if(!runCat || !fromMill || !targetMill){ toast('请选择原木品类、原料来源加工厂和目标加工厂'); return; }
+      var stock = poolWet(calc().logPools, runCat, fromMill);
+      if(use > stock + 0.000001){ toast('投入量超过所选原木品类/来源厂库存（' + fmt(stock,1) + ' 湿吨）'); return; }
+      var rate0 = num(gv('prRate'));
+        if(rate0 > 100){ toast('出片率要在 0~100 之间'); return; }
+      /* 出片率可以留空：实际出片率要打完片才知道，先记领用，之后再补 */
+      d.runs.push({id:pid(), d:gv('prD') || today(), cat:runCat, fromMill:fromMill, mill:targetMill, wet:use, rate:rate0,
+        fee:num(gv('prFee')), feeBase:gv('prFeeBase') || 'log', feeTk:gv('prFeeTk') || '13'});
+      commit(); renderProcOptions();
+      toast(rate0 > 0 ? '已记一次加工结转' : '已记领用 ' + fmt(use,1) + ' 湿吨 · 出片率待补');
+
+    }else if(a === 'proc-fix-run'){
+      var rr = null;
+      d.runs.forEach(function(x){ if(x.id === b.dataset.id) rr = x; });
+      if(!rr) return;
+      var v = prompt('这一次投入了 ' + fmt(num(rr.wet), 1) + ' 湿吨原木，实际出片率是多少 %？\n（出片湿吨 ÷ 原木湿吨，填完立刻结转到木片池）', '');
+      if(v === null) return;
+      var rt = num(v);
+      if(!(rt > 0 && rt <= 100)){ toast('出片率要在 0~100 之间'); return; }
+      rr.rate = rt;
+      commit(); toast('已补出片率 ' + rt + '% · 木片池已更新');
+    }else if(a === 'proc-fix-ship'){
+      var ss = null;
+      d.ships.forEach(function(x){ if(x.id === b.dataset.id) ss = x; });
+      if(!ss) return;
+      var v2 = prompt('纸厂过磅湿吨（吨）', ss.wet > 0 ? String(ss.wet) : '');
+      if(v2 === null) return;
+      var wet2 = num(v2);
+      if(!(wet2 > 0)){ toast('湿吨必须大于 0'); return; }
+      var v3 = prompt('实测含水率 %（纸厂检验单）', ss.m > 0 ? String(ss.m) : '');
+      if(v3 === null) return;
+      var m2 = num(v3);
+      if(!(m2 > 0 && m2 < 100)){ toast('含水率要在 0~100 之间'); return; }
+      var v4 = prompt('扣杂 吨（没有就填 0）', ss.imp > 0 ? String(ss.imp) : '0');
+      if(v4 === null) return;
+      var shipDims = keyDims(ss, 'logCat', 'procMill');
+      var shipPool = calc().chipPools[JSON.stringify([shipDims.cat, shipDims.mill])];
+      var shipStock = shipPool ? shipPool.wet : 0;
+      if(wet2 > shipStock + 0.000001){ toast('过磅湿吨超过所选木片池库存（' + fmt(shipStock,1) + ' 湿吨）；品类/发货厂需一致'); return; }
+      ss.logCat = shipDims.cat; ss.procMill = shipDims.mill;
+      ss.wet = wet2; ss.m = m2; ss.imp = num(v4);
+      ss.at = nowStamp();
+      commit(); toast('已补过磅 ' + wet2 + ' 湿吨 · 含水率 ' + m2 + '%');
+    }else if(a === 'proc-more'){
+      _showAll[b.dataset.kind] = 1;
+      render();
+      return;
+    }else if(a === 'proc-golage'){
+      go('ledger');
+    }else if(a === 'proc-sync'){
+      syncToLedger(b.dataset.id);
+    }else if(a === 'proc-open'){
+      var s0 = null;
+      REC.forEach(function(x){ if(x.id === b.dataset.id) s0 = x; });
+      if(s0) openRec(s0); else toast('台账里已找不到这条车');
+    }else if(a === 'proc-del'){
+      var kind = b.dataset.kind, id = b.dataset.id, hit = null;
+      d[kind].forEach(function(x){ if(x.id === id) hit = x; });
+      /* 发运行三种连坐：过磅生成的（recId）→ 删台账车；同步生成的（syncTo）→ 删台账车 */
+      var side = kind === 'ships' ? (hit && (hit.recId || hit.syncTo)) || '' : '';
+      var sideRec = side ? REC.some(function(x){ return x.id === side; }) : false;
+      if(!confirm(sideRec ? '这车发运与台账单据是同一件事，删除会同时删掉台账里那张单，确定继续？'
+                          : '确定删除这条记录？')) return;
+      if(sideRec){
+        REC = REC.filter(function(x){ return x.id !== side; });
+        save(K.R, REC);
+      }
+      d[kind] = d[kind].filter(function(x){ return x.id !== id; });
+      commit();
+      if(sideRec){ renderRec(); renderSum(); dataInfo(); }
+    }else if(a === 'proc-csv'){
+      var c = calc(), rows = [['类型','日期','车号/供货商','原木品类','原料来源厂','木片目标厂','湿吨','单价或纸厂价','含水率%','绝干吨','不含税金额','税前利润']];
+      c.lots.forEach(function(r){ rows.push(['采购入库', r.x.d, r.x.sup, r.cat, '', r.mill, r.wet, num(r.x.price), '', '', r.net, '']); });
+      c.runs.forEach(function(r){ rows.push(['加工结转', r.x.d, '', r.cat, r.fromMill, r.mill, r.use, num(r.x.rate) + '%', '', r.chip, r.cost, '']); });
+      c.ships.forEach(function(r){ rows.push(['装车发运', r.x.d, r.x.plate, r.logCat, '', r.procMill, r.wet, num(r.x.pd), num(r.x.m), r.D, r.rev, r.ebt]); });
+      download('原木加工台账.csv', toCSV(rows));
+    }else if(a === 'proc-clear'){
+      if(!confirm('将清空全部原木入库、加工结转与装车发运记录，确定继续？')) return;
+      P.proc = {lots:[], runs:[], ships:[]}; commit(); toast('已清空原木加工台账');
+    }
+  });
+
+  window.procCalc = calc; window.procRender = render; window.procSync = syncToLedger;
+
+  /* 同步车没有供应商与纸厂（原木加工台账里只有车号），台账副标题会退化成
+     「原木加工 · 原木加工」。这里只把重复的那一段去掉，不动渲染函数本身。 */
+  var _rl = document.getElementById('recList');
+  if(_rl && typeof MutationObserver === 'function'){
+    new MutationObserver(function(){
+      var box = _rl.querySelectorAll('.rec-s');
+      for(var i = 0; i < box.length; i++){
+        var s = box[i], t = s.textContent;
+        if(t.indexOf('原木加工 · 原木加工') >= 0){
+          s.textContent = t.replace('原木加工 · 原木加工', '原木加工');
+        }
+      }
+    }).observe(_rl, {childList:true, subtree:true});
+  }
+  /* 台账页两页签：车次台账 / 原木加工。原木加工不再是独立页，导航少一项。 */
+  var _lgPane = 'lg';
+  function lgView(k){
+    _lgPane = (k === 'pc') ? 'pc' : 'lg';
+    var lg = document.querySelector('[data-page="ledger"]');
+    if(!lg) return;
+    document.body.classList.toggle('lgpc', _lgPane === 'pc');
+    lg.classList.toggle('lg-pc', _lgPane === 'pc');
+    /* 原木加工块自带内联 display:none（原独立页遗留），要跟着页签切换改掉 */
+    var pcg = lg.querySelector('[data-ppane="proc"]');
+    if(pcg) pcg.style.display = (_lgPane === 'pc') ? '' : 'none';
+    var btns = lg.querySelectorAll('#lgView [data-lv]');
+    for(var j = 0; j < btns.length; j++){
+      btns[j].classList.toggle('on', btns[j].dataset.lv === _lgPane);
+    }
+    if(_lgPane === 'pc') render();
+  }
+  window.lgView = lgView;
+  var lvBox = document.getElementById('lgView');
+  if(lvBox) lvBox.addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-lv]');
+    if(b) lgView(b.dataset.lv);
+  });
+
+  /* 原木加工并进台账页后：go('proc') 转发到台账页并切「原木加工」页签，
+     导航高亮落在「台账」；go('ledger') 保持上次停留的页签。 */
+  var _go = window.go;
+  window.go = function(page){
+    if(page === 'proc'){ _go('ledger'); lgView('pc'); return; }
+    _go(page);
+    if(page === 'ledger') lgView(_lgPane);
+  };
+
+
+
+  /* 过磅登记（原木加工）保存成功后自动生成发运行：
+     主 click 委托先注册先执行，这个监听排其后，看到新出的台账车就补一条 ship。 */
+  document.addEventListener('click', function(ev0){
+    var wb = ev0.target && ev0.target.closest ? ev0.target.closest('[data-act="weighsave"]') : null;
+    if(!wb) return;
+    var r = REC[REC.length - 1];
+    if(!r || String((r.inp || {}).mode) !== '3') return;
+    var d0 = init();
+    if(d0.ships.some(function(x){ return x.recId === r.id; })) return;
+    d0.ships.push({id:pid(), d:(r.inp.date) || today(), recId:r.id});
+    save(K.P, P);
+    render();
+  });
+  ['plD','prD'].forEach(function(id){ setv(id, today()); });
+  render();
+})();
+/* 档案联想与自动归档：木片供应商 / 原木供应商 / 车号。
+   共用三个 datalist：可选档案、也可手输；新值在 change / blur 时写进档案。 */
+(function(){
+  'use strict';
+  var KEY = {sup:'supList', logsup:'logSupList', plate:'plateList'};
+  function list(kind){
+    var key = KEY[kind];
+    if(!key) return [];
+    if(!Array.isArray(P[key])) P[key] = [];
+    return P[key];
+  }
+  function buildDL(){
+    var box = document.getElementById('archDL');
+    if(!box){
+      box = document.createElement('div');
+      box.id = 'archDL';
+      box.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+      document.body.appendChild(box);
+    }
+    Object.keys(KEY).forEach(function(kind){
+      var id = 'arch-' + kind;
+      var dl = document.getElementById(id);
+      if(!dl){ dl = document.createElement('datalist'); dl.id = id; box.appendChild(dl); }
+      dl.innerHTML = list(kind).map(function(v){
+        return '<option value="' + esc(v) + '"></option>';
+      }).join('');
+    });
+  }
+  function add(kind, raw){
+    var v = String(raw == null ? '' : raw).trim();
+    if(!v || !KEY[kind]) return false;
+    var arr = list(kind);
+    if(arr.indexOf(v) >= 0) return false;
+    arr.push(v);
+    save(K.P, P);
+    buildDL();
+    if(typeof renderChips === 'function') renderChips();
+    return true;
+  }
+  function kindOf(el){
+    if(!el || !el.tagName) return '';
+    var id = el.id || '';
+    var doc = (el.getAttribute && el.getAttribute('data-doc')) || '';
+    if(id === 'plate' || id === 'wgPlate' || id === 'psPlate' || doc === 'inp.plate') return 'plate';
+    if(id === 'plSup') return 'logsup';
+    if(id === 'supplier' || id === 'wgSup' || doc === 'inp.supplier'){
+      var md = '';
+      if(id === 'supplier') md = (typeof mode === 'undefined' ? '' : mode);
+      else if(id === 'wgSup' && document.getElementById('wgMode')) md = document.getElementById('wgMode').value;
+      else {
+        var ms = document.querySelector('#sheetB [data-doc="inp.mode"]');
+        if(ms) md = ms.value;
+      }
+      return String(md) === '3' ? 'logsup' : 'sup';
+    }
+    return '';
+  }
+  function setDL(el){
+    var kind = kindOf(el);
+    if(!kind) return;
+    if(el.getAttribute('data-pf') !== kind) el.setAttribute('data-pf', kind);
+    if(el.getAttribute('list') !== 'arch-' + kind) el.setAttribute('list', 'arch-' + kind);
+  }
+  function archive(el){
+    if(!el || !el.getAttribute) return;
+    var kind = el.getAttribute('data-pf');
+    if(!kind){ setDL(el); kind = el.getAttribute('data-pf'); }
+    if(kind) add(kind, el.value);
+  }
+  /* 算一车：只读点选框改为可选可输，清空后也不再被锁回去 */
+  ['plate','supplier'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(!el) return;
+    el.removeAttribute('readonly');
+    el.classList.remove('typing');
+    el.placeholder = id === 'plate' ? '选车号或直接输入' : '选供应商或直接输入';
+  });
+  window.lockSel = function(){};
+  /* 运行时扩档案字典，不碰原声明 */
+  if(typeof DICTS !== 'undefined'){
+    DICTS.logsup = {k:'logSupList', label:'原木供应商'};
+    if(DICTS.supplier) DICTS.supplier.label = '木片供应商';
+  }
+  /* 设置页补一块「原木供应商」档案 */
+  var anchor = document.getElementById('chips-supplier');
+  if(anchor && !document.getElementById('chips-logsup')){
+    var det = document.createElement('details');
+    det.open = true;
+    det.innerHTML = '<summary>原木供应商</summary><div class="body">'
+      + '<div class="chips" id="chips-logsup"></div><div class="addrow">'
+      + '<input type="text" id="add-logsup" placeholder="名称，回车添加">'
+      + '<button data-add="logsup">添加</button></div>'
+      + '<div class="arch-tip">手动输入的新名称会自动入档</div></div>';
+    anchor.closest('details').insertAdjacentElement('afterend', det);
+  }
+  buildDL();
+  if(typeof renderChips === 'function') renderChips();
+  document.addEventListener('focusin', function(e){
+    setDL(e.target);
+    if(e.target && e.target.getAttribute && e.target.getAttribute('data-pf') && e.target.showPicker){
+      try{ e.target.showPicker(); }catch(err){}
+    }
+  });
+  document.addEventListener('change', function(e){ archive(e.target); }, true);
+  document.addEventListener('focusout', function(e){ archive(e.target); }, true);
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' && e.target && e.target.id === 'add-logsup'){
+      e.preventDefault();
+      if(typeof addChip === 'function') addChip('logsup');
+    }
+  });
+  /* 单据输入框是动态生成的：子树变化时补 list */
+  if(typeof MutationObserver !== 'undefined'){
+    var mo = new MutationObserver(function(){
+      [].forEach.call(document.querySelectorAll('input[data-doc="inp.plate"],input[data-doc="inp.supplier"]'), setDL);
+    });
+    mo.observe(document.body, {childList:true, subtree:true});
+  }
+  /* 导入备份：原合并白名单尚未含 logSupList，这里补回 */
+  var _apply = window.applyImport;
+  if(typeof _apply === 'function'){
+    window.applyImport = function(kind){
+      var d = window._pendingImport;
+      _apply(kind);
+      if(d && d.P && Array.isArray(d.P.logSupList)){
+        var arr = list('logsup'), n = 0;
+        d.P.logSupList.forEach(function(v){
+          v = String(v || '').trim();
+          if(v && arr.indexOf(v) < 0){ arr.push(v); n++; }
+        });
+        if(n){ save(K.P, P); buildDL(); if(typeof renderChips === 'function') renderChips(); }
+      }
+    };
+  }
+  /* 切模式时立即刷新供应商框的档案归属 */
+  var _setMode = window.setMode;
+  if(typeof _setMode === 'function'){
+    window.setMode = function(m){
+      _setMode(m);
+      var el = document.getElementById('supplier');
+      if(el){ el.removeAttribute('data-pf'); setDL(el); }
+    };
+  }
+  window.archAdd = add; window.archList = list; window.archKind = kindOf; window.archRefreshDL = buildDL;
+})();
+
+/* 档案 chip 行内改名：点名称进入编辑，回车/失焦保存，Esc 取消；× 删除仍走原委托。 */
+(function(){
+  'use strict';
+  function boxKind(box){
+    var id = (box && box.id) || '';
+    if(id === 'chips-supplier') return 'supplier';
+    if(id === 'chips-logsup') return 'logsup';
+    if(id === 'chips-plate') return 'plate';
+    if(id === 'chips-mill') return 'mill';
+    return '';
+  }
+  function editChip(chip){
+    var kind = boxKind(chip.parentElement);
+    if(!kind || typeof arrOf !== 'function') return;
+    var arr = arrOf(kind);
+    var idx = [].indexOf.call(chip.parentElement.children, chip);
+    var sp = chip.querySelector('span');
+    if(idx < 0 || !arr[idx] || !sp || sp.querySelector('input')) return;
+    var old = arr[idx];
+    sp.innerHTML = '<input type="text" class="chip-edit" value="' + esc(old) + '">';
+    var inp = sp.querySelector('input');
+    inp.focus(); inp.select();
+    var done = false;
+    function finish(ok){
+      if(done) return; done = true;
+      var v = String(inp.value || '').trim();
+      if(ok && v && v !== old){
+        var dup = arr.indexOf(v);
+        if(dup >= 0 && dup !== idx){ toast('该名称已存在'); }
+        else { arr[idx] = v; save(K.P, P); if(typeof window.archRefreshDL === 'function') window.archRefreshDL(); toast('已改名'); }
+      }
+      if(typeof renderChips === 'function') renderChips();
+    }
+    inp.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); finish(true); }
+      else if(e.key === 'Escape'){ e.preventDefault(); finish(false); }
+    });
+    inp.addEventListener('blur', function(){ finish(true); });
+    inp.addEventListener('click', function(e){ e.stopPropagation(); });
+  }
+  document.addEventListener('click', function(e){
+    var sp = e.target && e.target.closest && e.target.closest('.chip > span');
+    if(sp && !sp.querySelector('input')) editChip(sp.parentElement);
+  });
+  /* 删除/添加后同样刷新联想数据源 */
+  var _rc = window.renderChips;
+  if(typeof _rc === 'function'){
+    window.renderChips = function(){ _rc(); if(typeof window.archRefreshDL === 'function') window.archRefreshDL(); };
+  }
+})();
+
+
+/* PROC-JS-END */
 </script>
 </body>
 </html>
