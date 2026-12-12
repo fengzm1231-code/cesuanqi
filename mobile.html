@@ -248,12 +248,19 @@ table.tbl .muted{color:var(--muted)}
 #calcTurnCard[data-direct="1"] .off-field select{
   background:var(--ro);color:var(--muted);cursor:not-allowed;
 }
-/* 「直送不适用」徽标：走 label 的 ::after，与标签同行，不额外占一行高度（挂字段容器会撑高整格、破坏对齐） */
+/* 「直送不适用」徽标：走 label 的 ::after，与标签同行，不额外占一行高度（挂字段容器会撑高整格、破坏对齐）
+   ★第 18 期：徽标原来 10px×1.5 行高 + padding + border = 19px，比标签行高(12px)高 7px，
+     行盒被它撑到 19px，底边直接压到输入值上（实测 gap=-5px）。这里把徽标压到正好 12px，
+     与 .field>label 的 line-height 对齐，行盒不再被撑高。
+     手机 390px 下标签可用宽仅约 152px，塞不下 5 字徽标，直接隐藏 —— 信息由 #cDirectNote 整段说明兜底。 */
 #calcTurnCard[data-direct="1"] .off-field label::after{
-  content:"直送不适用";display:inline-block;margin-left:6px;padding:1px 6px;
-  font-size:10px;line-height:1.5;font-weight:500;color:var(--muted);
+  content:"直送不适用";display:inline-block;margin-left:5px;padding:0 4px;
+  font-size:9px;line-height:9px;font-weight:500;color:var(--muted);
   background:var(--soft);border:1px solid var(--line3);border-radius:var(--r-xs);
-  vertical-align:1px;
+  vertical-align:middle;
+}
+@media(max-width:600px){
+  #calcTurnCard[data-direct="1"] .off-field label::after{display:none}
 }
 
 /* 键值对照（档位标签） */
@@ -919,6 +926,176 @@ details.card.fold-card{
   [style*='margin-top:16px']{margin-top:8px !important}
 }
 
+/* ============================================================
+ * FIELD18-CSS — 第 18 期：字段框统一 + 名称移入框内
+ *
+ * 用户原话：「信息框的高度明显不一样，时间框的长度也不一样，顺便统一一下格式，
+ *            名称都放在信息框内，而不是上面」
+ *
+ * 量测到的事实（390px 视口，改前）：
+ *   37px × 11（input[type=text]/number）  39px × 11（select、input[type=date]）
+ *   → select 与 date 走 UA 内在高度，不服从 text input 靠 padding 撑开的算法；
+ *     靠 padding 撑高度这条路必然对不齐，所以这里改成「显式定高」。
+ *
+ * 做法：
+ *   ① 所有控件统一 --ctl-h 定高 + line-height 单行居中，text/number/select/date/textarea
+ *      一律同高（date 的 ::-webkit-datetime-edit 也强制单行居中，否则内容偏上）。
+ *   ② 标签移入框内：.field 改 position:relative，label 绝对定位到框内左上，
+ *      控件本体补 padding-top 给标签让位。label 里的「必填 *」「单位」随标签一起进框。
+ *   ③ 整个字段只保留「一个框」这一个视觉矩形，标签不再是框外的一行文字。
+ *
+ * ★为什么用「绝对定位 label + 控件补上内边距」而不是浮动 label：
+ *   本项目大量字段是 readonly / 置灰（`input[readonly]`、`#calcTurnCard[data-direct="1"] .off-field`），
+ *   浮动 label 依赖 :placeholder-shown 判断有无值，而 readonly 框常常没有 placeholder，
+ *   会误判成「已填」把标签顶上去了。绝对定位不依赖任何状态，永远在框内同一位置。
+ * ============================================================ */
+.field{
+  --ctl-h:44px;
+  position:relative;display:block;margin-bottom:8px;
+}
+/* 标签：框内左上角，小字、不抢值的位置
+   ★用 block + 固定 line-height，不用 flex：flex 容器的子项默认可收缩，
+     中文 min-content 只有一个字宽，一旦祖先链给了收缩压力就逐字竖排，
+     实测同一个 label 在周转卡里 height 变成 19px（两行），克隆到普通 div 里却是 10px。
+     固定 line-height 让高度与祖先上下文无关，永远是 13px。
+   ★不再用 max-width + overflow:hidden + ellipsis 截断标签：
+     「字被框遮住一部分」正是省略号裁字造成的。改成左右都贴边（left+right 定宽），
+     overflow:visible —— 宁可标签在极窄屏溢出一点，也绝不把字吃掉。 */
+.field>label{
+  position:absolute;left:11px;right:9px;top:5px;z-index:3;
+  font-size:10.5px;line-height:13px;font-weight:600;color:var(--muted);
+  letter-spacing:.1px;pointer-events:none;
+  display:block;
+  white-space:nowrap;overflow:visible;
+}
+.field>label .unit{font-size:.95em;font-weight:500;color:var(--muted)}
+.field>label .unit,.field>label .hint{
+  font-size:.95em;font-weight:500;color:var(--muted);
+  margin:0 0 0 3px;display:inline;
+}
+/* 控件：统一高度，给上方标签留出 20px（19px 时标签底边与值只差 0.9px，视觉上贴住）
+   ★左右内边距压到 9px：手机窄列里「广西仙鹤新材料有限公司」这类厂名全称
+     原来差 6~26px 被硬切，压内边距 + 字号 12.5 后 390/360 都能完整显示。 */
+.field input,.field select,.field textarea{
+  width:100%;height:var(--ctl-h);min-height:var(--ctl-h);
+  box-sizing:border-box;
+  background:var(--field);border:1px solid var(--line3);border-radius:10px;
+  padding:21px 9px 5px;outline:none;
+  font-size:12.5px;line-height:1;            /* 单行居中靠 line-height:1 + 上下内边距差 */
+  transition:border-color .15s,box-shadow .15s;
+  box-shadow:inset 0 1px 2px rgba(22,74,52,.03);
+}
+/* textarea 不能定高单行：给回常规内边距，只保证顶上让位 */
+.field textarea{
+  height:auto;min-height:calc(var(--ctl-h) + 26px);
+  padding:21px 9px 8px;line-height:1.5;resize:vertical;
+}
+/* select：右侧箭头改成自绘，宽度自己说了算。
+   ★原来用 UA 自带箭头（appearance 默认），它在移动端比 padding-right:22px 还宽，
+     实测「广西仙鹤新材料有限公司」可视宽只剩 141px、文字要 137.5px，
+     再加上 UA 箭头压在末尾，最后一个字就被吃掉。
+     自绘箭头固定 9px、距右 10px，padding-right:22px 正好容纳，文字可用宽拿满。 */
+.field select{
+  -webkit-appearance:none;-moz-appearance:none;appearance:none;
+  padding-right:22px;
+  text-overflow:ellipsis;
+  background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6' viewBox='0 0 9 6'%3E%3Cpath d='M1 1l3.5 3.5L8 1' fill='none' stroke='%237d8c83' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 10px center;
+}
+/* date：内部各段强制单行居中，否则 Chrome 会把日期推到中间偏下 */
+.field input[type="date"]{
+  display:flex;align-items:center;
+  padding-top:21px;padding-bottom:5px;
+}
+.field input[type="date"]::-webkit-datetime-edit{
+  display:flex;align-items:center;height:100%;padding:0;
+}
+.field input[type="date"]::-webkit-datetime-edit-fields-wrapper{padding:0}
+.field input[type="date"]::-webkit-calendar-picker-indicator{
+  margin:0;padding:0;opacity:.55;flex:0 0 auto;
+}
+.field input[type="date"]::-webkit-inner-spin-button{display:none}
+/* 聚焦 / 只读 / 置灰：只改颜色，不改尺寸 —— 与上面定高配合，任何状态都不跳动 */
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--p2);box-shadow:0 0 0 4px rgba(46,165,120,.16);
+}
+.field input[readonly],.field select[disabled],.field input[disabled]{
+  background:var(--ro);color:var(--sub);
+}
+.field .hint{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+.field .unit{font-size:11px;color:var(--muted)}
+
+/* 桌面：控件变矮，标签字号同步下调，但「定高」这条不变 */
+
+/* 手机：保持 44px 触摸高度，不跟桌面一起压 */
+@media(max-width:600px){
+  .field{--ctl-h:44px;margin-bottom:5px}
+  .field>label{font-size:10.5px;top:5px;line-height:13px}
+  .field input,.field select,.field textarea{padding:21px 9px 5px}
+  .field select{padding-right:22px}
+}
+
+/* --- FIELD18：档案「添加」行也并入同一把尺子 ---
+   设置页每张档案卡底部是「输入框 + 添加按钮」，原来靠 padding 撑高（32px），
+   和上面 40px 的字段框并排就一眼看出不齐。这里只统一高度/圆角/边框，
+   不改 placeholder 那套「无标签」的写法 —— 它本来就该是浅文字提示、不是标签。 */
+.arch-add{align-items:center}
+.arch-add input,
+.arch-add select{
+  flex:1;min-width:0;
+  height:var(--ctl-add-h,34px);min-height:var(--ctl-add-h,34px);
+  box-sizing:border-box;
+  background:var(--field);border:1px solid var(--line3);border-radius:8px;
+  padding:0 9px;outline:none;font-size:12.5px;
+  transition:border-color .15s,box-shadow .15s;
+  box-shadow:inset 0 1px 2px rgba(22,74,52,.03);
+}
+.arch-add input:focus,.arch-add select:focus{
+  border-color:var(--p2);box-shadow:0 0 0 3px rgba(46,165,120,.16);
+}
+.arch-add .btn{
+  height:var(--ctl-add-h,34px);box-sizing:border-box;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+@media(max-width:600px){.arch-add{--ctl-add-h:40px}}
+
+/* ============================================================
+ * FIELD18-MQ — 下拉长名字走马灯
+ *
+ * 用户原话：「有些信息框为什么被拉长了…如果说名字过长的话，
+ *            就用走马灯的形式展现，不要把信息框拉长，要保持一致」
+ *
+ * 前因：手机两列时半栏可用宽只有约 120px，而档案全称
+ *   「广西仙鹤新材料有限公司」要 138px，硬塞会把最后一个字裁掉。
+ *   一度用「整行」解决，但那样框被拉长、和旁边的框不齐，更难看。
+ *
+ * 做法：框宽一律不动。选中值超宽时，在框内叠一层文字浮层，
+ *   让文字在可视区内缓慢左右平移（走马灯），完整名字总能看全；
+ *   不超宽就不加浮层，与普通框完全一致。
+ *   select 本体只把文字设为透明（箭头是 UA 画的，不受 color 影响），
+ *   所以外观、可点区域、原生下拉行为全部不变。
+ * ============================================================ */
+.field .mq-ghost{
+  position:absolute;left:9px;right:22px;
+  top:var(--mq-top,21px);height:var(--mq-h,18px);
+  line-height:var(--mq-h,18px);overflow:hidden;
+  pointer-events:none;z-index:1;
+  font-size:12.5px;color:var(--ink);
+}
+.field .mq-ghost>i{
+  display:inline-block;white-space:nowrap;font-style:normal;
+  will-change:transform;
+  animation:mq-x 7s linear infinite alternate;
+}
+/* 走马灯运行时，select 本体文字透明，避免和浮层重影 */
+.field select.mq-on{color:transparent}
+@keyframes mq-x{
+  from{transform:translateX(0)}
+  to{transform:translateX(var(--mq,-40px))}
+}
+
+
 /* ===== 手机版强制窄屏布局（构建生成，勿手改） ===== */
 body[data-device="mobile"]>header,body[data-device="mobile"]>nav,body[data-device="mobile"]>main{width:100%;max-width:430px;margin-left:auto;margin-right:auto}
 body[data-device="mobile"] .g3,body[data-device="mobile"] .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -927,6 +1104,7 @@ body[data-device="mobile"] #archiveBlocks{grid-template-columns:1fr}
 body[data-device="mobile"] .px-groups{grid-template-columns:1fr}
 body[data-device="mobile"] .field-row.c2,body[data-device="mobile"] .field-row.c3,body[data-device="mobile"] .field-row.c4{grid-template-columns:repeat(2,minmax(0,1fr))}
 body[data-device="mobile"] .metrics{grid-template-columns:1fr 1fr}
+body[data-device="mobile"] #calcTurnCard[data-direct="1"] .off-field label::after{display:none}
 body[data-device="mobile"] main{padding:10px}
 body[data-device="mobile"] .card{padding:12px}
 body[data-device="mobile"] /* 手机端小按钮加到约 34px 高：26px 太细，手指不好点；仍比 44px 主按钮紧凑 */
@@ -1024,6 +1202,11 @@ body[data-device="mobile"] details.card.fold-card>summary.card-h{padding:9px 10p
 body[data-device="mobile"] details.card.fold-card>.body{padding:0 10px 10px}
 body[data-device="mobile"] .tip-item{padding:5px 0;line-height:1.5}
 body[data-device="mobile"] [style*='margin-top:16px']{margin-top:8px !important}
+body[data-device="mobile"] .field{--ctl-h:44px;margin-bottom:5px}
+body[data-device="mobile"] .field>label{font-size:10.5px;top:5px;line-height:13px}
+body[data-device="mobile"] .field input,body[data-device="mobile"] .field select,body[data-device="mobile"] .field textarea{padding:21px 9px 5px}
+body[data-device="mobile"] .field select{padding-right:22px}
+body[data-device="mobile"] .arch-add{--ctl-add-h:40px}
 
 </style>
 </head>
@@ -4754,6 +4937,8 @@ body[data-device="mobile"] [style*='margin-top:16px']{margin-top:8px !important}
     el.innerHTML = html;
     // 历史值保留
     if (cur && Array.prototype.some.call(el.options, function (o) { return o.value === cur; })) el.value = cur;
+    /* 选项换了，选中值可能变长/变短，走马灯跟着重算 */
+    try { syncMarquee(el); } catch (e) {}
   }
   function names(type) { return (store.archives(type) || []).map(function (x) { return x.name; }); }
   function catsOf(millName) {
@@ -6987,6 +7172,65 @@ body[data-device="mobile"] [style*='margin-top:16px']{margin-top:8px !important}
     fin: { t: '财务分析', s: '现金流、应收应付、权责对照与勾稽' },
     setting: { t: '设置', s: '纸厂报价、木片厂、供应商、加工厂、车号与费用科目档案' }
   };
+  /* ---------- 下拉长名字走马灯 ----------
+     用户要求：「名字过长就用走马灯，不要把信息框拉长，要保持一致」。
+     做法：框宽不动，选中值超宽时在框内叠一层浮层文字，缓慢左右平移；
+     不超宽就撤掉浮层，与普通框完全一致。select 本体只把文字设透明，
+     箭头（UA 画的）和点击区域、原生下拉行为都不受影响。 */
+  var _mqCv = null;
+  function mqTextWidth(txt, cs) {
+    if (!_mqCv) { try { _mqCv = document.createElement('canvas').getContext('2d'); } catch (e) { return 0; } }
+    _mqCv.font = (cs.fontWeight || '400') + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    return _mqCv.measureText(txt).width;
+  }
+  function syncMarquee(el) {
+    if (!el || el.tagName !== 'SELECT') return;
+    var field = el.parentNode;
+    while (field && field !== document.body && !(field.classList && field.classList.contains('field'))) field = field.parentNode;
+    if (!field || field === document.body) return;
+    var opt = el.options[el.selectedIndex];
+    var txt = opt ? opt.text : '';
+    var cs = window.getComputedStyle(el);
+    var avail = el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    var ghost = field.querySelector('.mq-ghost');
+    /* 框还没显示（切页瞬间 clientWidth=0）时先别动，等可见了再算 */
+    if (avail < 20) return;
+    var tw = mqTextWidth(txt, cs);
+    if (!txt || tw <= avail - 1) {
+      if (ghost) ghost.parentNode.removeChild(ghost);
+      el.classList.remove('mq-on');
+      return;
+    }
+    if (!ghost) {
+      ghost = document.createElement('span');
+      ghost.className = 'mq-ghost';
+      ghost.innerHTML = '<i></i>';
+      field.appendChild(ghost);
+    }
+    var i = ghost.firstChild;
+    if (i.textContent !== txt) i.textContent = txt;
+    var shift = Math.round(tw - avail + 10);
+    i.style.setProperty('--mq', '-' + shift + 'px');
+    /* 距离越长滚得越久，避免长名字快到看不清 */
+    i.style.animationDuration = Math.max(4, Math.min(16, 4 + shift / 12)) + 's';
+    el.classList.add('mq-on');
+  }
+  function syncAllMarquee() {
+    document.querySelectorAll('.field select').forEach(syncMarquee);
+  }
+  /* 挂到 WCT 顶层（本项目惯例是扁平 W.xxx，没有 W.UI 这个子命名空间；
+     原来写 if (W.UI) 是永远不成立的空判断，外部取不到函数，验收脚本也无法断言） */
+  W.syncMarquee = syncMarquee;
+  W.syncAllMarquee = syncAllMarquee;
+  /* 全局委托：任何下拉换选中值都重算走马灯。
+     用捕获阶段 + setTimeout，是因为各字段自己的 onchange 会重填选项，
+     要等它们把 options 换完再量文字宽度。 */
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'SELECT') setTimeout(function () { syncMarquee(t); }, 0);
+  }, true);
+  window.addEventListener('resize', function () { setTimeout(syncAllMarquee, 80); });
+
   function goPage(key) {
     /* 顶部标签与桌面侧栏是两套入口，选中态必须同时同步（只改 appNav 会让侧栏停在旧页） */
     document.querySelectorAll('#appNav [data-page],#appSide [data-page]').forEach(function (x) {
@@ -7004,8 +7248,10 @@ body[data-device="mobile"] [style*='margin-top:16px']{margin-top:8px !important}
     if (key === 'fin') renderFin();
     /* 换页后内容区回到顶部（侧栏菜单是固定列，滚动发生在 main 上） */
     try { window.scrollTo(0, 0); } catch (e) {}
+    /* 切页瞬间元素刚显示，宽度要等一帧才量得准 */
+    setTimeout(syncAllMarquee, 60);
   }
-  if (W.UI) W.UI.goPage = goPage;
+  W.goPage = goPage;
 
   function bind() {
     // 导航（顶部标签 + 桌面侧栏）
