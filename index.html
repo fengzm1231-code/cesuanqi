@@ -330,6 +330,34 @@ table.tbl .muted{color:var(--muted)}
 .pd-tbl .pd-inv:focus,.doc-inv:focus{border-color:var(--p2);box-shadow:0 0 0 3px rgba(42,122,95,.12)}
 .pd-tbl td,.pd-tbl th{white-space:nowrap}
 
+/* 第 20 期：待收票清单「同车聚合」
+   用户原话「我只知道一共有多少张票我还没收，但不知道哪些票是出自同一车货」。
+   同一车的多张票相邻排列，车号后带「第几张/共几张」，并给整组加左侧竖条。 */
+.pd-tip{
+  font-size:12px;color:var(--ink2);background:var(--info-soft,rgba(42,122,95,.06));
+  border-left:3px solid var(--p2);border-radius:var(--r-sm);
+  padding:7px 10px;margin-bottom:10px;line-height:1.6;
+}
+.pd-tip b{color:var(--p-deep)}
+.pd-tbl .pd-car{font-variant-numeric:tabular-nums;color:var(--ink)}
+.pd-car-tag{
+  display:inline-block;margin-left:5px;font-size:10px;line-height:1;
+  padding:3px 5px;border-radius:999px;background:var(--p-soft,rgba(31,122,88,.10));
+  color:var(--p-deep);vertical-align:1px;
+}
+/* 同车行左侧竖条：连续同 evId 的 <tr> 视觉上连成一块 */
+.pd-tbl tbody tr[data-pdcar]{border-left:3px solid transparent}
+.pd-tbl tbody tr[data-pdcar].pd-grp{border-left-color:var(--p2)}
+.pd-tbl tbody tr[data-pdcar].pd-grp-b{border-bottom:1px dashed var(--line3)}
+
+/* 第 20 期：已登记票号（可改）折叠区
+   票号一登记就从「待收」清单消失，纠正入口也跟着消失。
+   这里给已登记的进项票一个常驻的修改入口，默认折叠不占版面。 */
+details.card.fold-card.pd-done{margin-top:12px}
+details.card.fold-card.pd-done>summary.card-h{font-size:13px}
+.pd-done .kv-note{margin-left:8px;font-weight:400}
+.pd-done .tbl-wrap{margin:0 14px 14px}
+
 /* ---------- 单据抽屉 ---------- */
 .doc-mask{
   position:fixed;inset:0;background:rgba(20,36,29,.42);z-index:90;
@@ -962,6 +990,13 @@ details.card.fold-card{
   .fld.c4>.field:last-child:nth-child(4n+1){grid-column:1/-1}
   .fld.c4>.field:last-child:nth-child(7),
   .fld.c4>.field:last-child:nth-child(11){grid-column:span 2}
+  /* 第 21 期：末行只剩 1 格时不许拉伸成整行。
+     ⑯ 台账模式二曾有 15 个字段，照上面的规则末格跨满整行 → 一个输入框横跨 1000px，
+     与「所有字段框宽度一致」直接冲突。改为「补齐剩余列数」，末行仍是一排等宽框。
+     c3 的 3n+2 项 = 末行 2 格，补 1 列；c4 的 4n+2 补 2 列、4n+3 补 1 列。 */
+  .fld.c3>.field:last-child:nth-child(3n+2){grid-column:span 2}
+  .fld.c4>.field:last-child:nth-child(4n+2){grid-column:span 3}
+  .fld.c4>.field:last-child:nth-child(4n+3){grid-column:span 2}
 }
 @media(max-width:600px){
   main{padding:7px}
@@ -1186,6 +1221,257 @@ details.card.fold-card{
   .field .mq-ghost{--mq-top:18px;--mq-h:15px}
 }
 
+/* ============================================================
+ * 第 20 期：必填校验 + 上游服务商档案
+ * ------------------------------------------------------------
+ * 1) 星号字段没填 → 字段框描红 + 下方红字逐条列出缺哪项。
+ *    用户原话：「带星号的信息都要录入完成后才可以记一笔，没有完成的项将用红字提醒」
+ *    ★只加边框与文字颜色，不改控件尺寸 —— 第 18 期定下的「框宽框高全部一致」
+ *      是硬约束，标红绝不能把框撑大或缩进去（用 outline 不用 border，
+ *      outline 不占布局空间，绝对不会让同排框错位）。
+ * 2) 服务商卡的厂区档价行：select + 数字框 + 单位 + 删除，一行放得下。
+ * ============================================================ */
+
+/* 缺项的字段框：outline 不参与布局，框宽框高一个像素都不动 */
+.field input.req-miss,
+.field select.req-miss{
+  outline:2px solid var(--dang);
+  outline-offset:-1px;
+  background:rgba(220,38,38,.05);
+}
+/* 缺项字段的标签文字也变红，让"哪个没填"一眼可见 */
+.field.req-miss-box>label{color:var(--dang)}
+.field.req-miss-box>label .unit{color:var(--dang);opacity:.75}
+
+/* 红字提示条：贴在保存按钮上方 */
+.notice.req-tip{
+  margin-top:10px;
+  border-left:3px solid var(--dang);
+  background:rgba(220,38,38,.07);
+  line-height:1.9;
+}
+.notice.req-tip b{display:inline-block;margin-right:4px}
+.req-miss-item{
+  display:inline-block;
+  margin:2px 6px 2px 0;padding:1px 7px;
+  border-radius:var(--r-chip,10px);
+  background:rgba(220,38,38,.12);
+  color:var(--dang);
+  font-size:12px;font-weight:600;
+}
+
+/* 第 22 期：`details.fold-note`（「冲正是什么意思」折叠条）已按用户要求删除，
+   对应的 9 条样式一并移除，不留死代码。 */
+
+/* 上游服务商档案卡：一家服务商一组，组内每行一个厂区 */
+.arch-svc{display:flex;flex-direction:column;gap:12px}
+.svc-row{
+  border:1px solid var(--line);
+  border-radius:var(--r-ctl,10px);
+  padding:9px 11px;
+  background:var(--card2,rgba(255,255,255,.55));
+}
+.svc-head{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding-bottom:7px;margin-bottom:7px;
+  border-bottom:1px dashed var(--line);
+}
+.svc-head b{font-size:13px;color:var(--ink)}
+.svc-head .x{margin-left:auto}
+.svc-chg{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 88px 48px 18px;
+  align-items:center;gap:6px;
+  padding:4px 0;
+}
+.svc-chg select,
+.svc-chg input{
+  height:var(--ctl-h,34px);
+  box-sizing:border-box;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:var(--field-bg,#fff);
+  font-size:12.5px;
+  padding:0 8px;
+  width:100%;
+  min-width:0;
+}
+.svc-chg .unit{font-size:11px;color:var(--muted);text-align:left}
+.svc-chg .x{
+  cursor:pointer;color:var(--muted);text-align:center;
+  font-size:15px;line-height:1;
+}
+.svc-chg .x:hover{color:var(--dang)}
+@media(max-width:600px){
+  /* 手机上厂区名可能很长，把"元/干吨"单位省掉，宽度让给厂名（标签里已写单位） */
+  .svc-chg{grid-template-columns:minmax(0,1fr) 74px 18px}
+  .svc-chg .unit{display:none}
+}
+
+/* ============================================================
+ * 第 20 期：单据生命周期（发车 → 过磅 → 出报告 → 封存）
+ * ------------------------------------------------------------
+ * ★进度条只用 flex + 圆点，不用绝对定位 —— 单据抽屉宽度在手机/桌面
+ *   差别很大，绝对定位的横线很容易错位。
+ * ★封存后整块变灰加锁图标感（左边条 + 半透明底），但文字必须保持可读：
+ *   封存不是删除，用户要能回看这张单据的全部数据。
+ * ============================================================ */
+.life{
+  margin-top:14px;padding:13px 14px;
+  border:1px solid var(--line);
+  border-radius:var(--r-glass,16px);
+  background:var(--card2,rgba(255,255,255,.55));
+}
+.life.life-sealed{
+  border-left:3px solid var(--muted);
+  background:rgba(120,140,130,.07);
+}
+.life-h{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.life-h b{font-size:13.5px;color:var(--ink)}
+.life-badge{
+  margin-left:auto;
+  padding:1px 9px;border-radius:var(--r-chip,10px);
+  background:rgba(31,122,88,.12);color:var(--p);
+  font-size:11.5px;font-weight:600;white-space:nowrap;
+}
+.life-badge.sealed{background:rgba(120,140,130,.18);color:var(--muted)}
+
+/* 四段进度 */
+.life-steps{display:flex;gap:6px;margin-bottom:11px}
+.life-step{
+  flex:1 1 0;min-width:0;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:7px 3px;border-radius:var(--r-ctl,10px);
+  background:rgba(0,0,0,.03);text-align:center;
+}
+.life-step .dot{
+  width:19px;height:19px;line-height:19px;border-radius:50%;
+  background:var(--line);color:var(--muted);
+  font-size:11px;font-weight:700;
+}
+.life-step .lb{font-size:11.5px;color:var(--muted);font-weight:600}
+.life-step .ds{font-size:10px;color:var(--muted);opacity:.8;line-height:1.35}
+.life-step.on{background:rgba(31,122,88,.08)}
+.life-step.on .dot{background:var(--p);color:#fff}
+.life-step.on .lb{color:var(--p)}
+.life-step.cur{box-shadow:inset 0 0 0 1.5px var(--p2)}
+
+/* 未完成项红字 / 已齐提示 */
+.life-miss{
+  margin-bottom:10px;padding:7px 10px;
+  border-left:3px solid var(--dang);
+  background:rgba(220,38,38,.07);
+  border-radius:var(--r-chip,10px);
+  font-size:12px;line-height:1.9;
+}
+.life-miss b{color:var(--dang);margin-right:4px}
+.life-ok{
+  margin-bottom:10px;padding:7px 10px;
+  border-left:3px solid var(--p2);
+  background:rgba(46,165,120,.09);
+  border-radius:var(--r-chip,10px);
+  font-size:12px;color:var(--p);
+}
+
+/* 补录表单 */
+.life-form{
+  padding:9px 10px;margin-bottom:9px;
+  border:1px dashed var(--line);border-radius:var(--r-ctl,10px);
+}
+.life-form>.kv-note{margin-bottom:7px;max-width:100%}
+.life-f{display:grid;grid-template-columns:minmax(0,1fr) 130px;align-items:center;gap:8px;margin-bottom:6px}
+.life-f label{font-size:12px;color:var(--muted)}
+.life-f input{
+  height:var(--ctl-h,34px);box-sizing:border-box;
+  border:1px solid var(--line);border-radius:8px;
+  background:var(--field-bg,#fff);
+  font-size:12.5px;padding:0 9px;width:100%;min-width:0;
+}
+.life-act{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.life-act .btn[disabled]{opacity:.45;cursor:not-allowed}
+@media(max-width:600px){
+  /* 手机上四段中文标签挤，横排放得下（每段约 78px），只缩字号不换行 */
+  .life{padding:11px 11px}
+  .life-step{padding:6px 2px}
+  .life-step .ds{display:none}
+  .life-f{grid-template-columns:minmax(0,1fr) 92px}
+}
+
+/* 第 20 期：已登记票号改成可编辑（原为纯文本，输错了没法改）。
+   ★视觉上仍要一眼看出「这票已经登记了」，所以给绿底 + 淡边，
+     与空白待填框区分；hover 时才提示可改。 */
+.doc-inv.has{
+  background:rgba(46,165,120,.09);
+  border-color:rgba(46,165,120,.42);
+  color:var(--p);font-weight:600;
+}
+.doc-inv.has:hover{border-color:var(--p2)}
+.doc-chg{
+  margin-left:5px;
+  font-size:10.5px;color:var(--muted);
+  white-space:nowrap;
+}
+
+/* ============================================================
+ * 第 20 期：上游服务费月末结算单
+ * ------------------------------------------------------------
+ * 用户口径：按车（绝干吨×单价）计价，月底支付一次。
+ * 所以这里按月分组、组内按服务商列车数/干吨/计提/已付/待付，末尾一键结付。
+ * ★待付/预付必须用两种颜色区分：预付是资产（我方多付了），
+ *   不能和待付（负债）混成一色，否则财务判断会反。
+ * ============================================================ */
+.svc-set{display:flex;flex-direction:column;gap:14px}
+.svc-set-m{
+  border:1px solid var(--line);border-radius:var(--r-ctl,10px);
+  padding:10px 11px;background:var(--card2,rgba(255,255,255,.5));
+}
+.svc-set-h{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+.svc-set-h b{font-size:13px;color:var(--ink)}
+.svc-open{
+  margin-left:auto;padding:1px 9px;border-radius:var(--r-chip,10px);
+  font-size:11.5px;font-weight:600;white-space:nowrap;
+}
+.svc-open.pend{background:rgba(220,38,38,.10);color:var(--dang)}
+.svc-open.pre{background:rgba(37,99,235,.10);color:#2563eb}
+.svc-open.ok{background:rgba(46,165,120,.12);color:var(--p)}
+@media(max-width:600px){
+  .svc-set-m{padding:9px 9px}
+  .svc-set-h{gap:6px}
+  .svc-open{margin-left:0}
+}
+
+/* 第 20 期：结算表在手机上要放得下，别让用户横向拖着看
+   ★不能靠缩小字号硬塞 —— 12px 以下看不清。做法是砍掉「干吨」列
+     （手机上没人在意小数点后三位），并把按钮换成窄的「结付」两字。
+     干吨数在单据里仍完整可见，只是不在汇总表里挤位置。 */
+@media(max-width:600px){
+  /* 表格必须按容器宽铺满 + 固定布局，否则长服务商名会把整表撑宽 */
+  .svc-set-m .tbl{font-size:11.5px;table-layout:fixed;width:100%}
+  .svc-set-m .tbl th,.svc-set-m .tbl td{padding:6px 4px;white-space:normal;word-break:break-all}
+  .svc-set-m .tbl th:nth-child(3),
+  .svc-set-m .tbl td:nth-child(3){display:none}
+  /* ★7 列都要给明确宽度，否则空表头的「结付」列宽 0、按钮溢出表外。
+     合计 100%：服务商 30 + 车数 9 + 计提 20 + 已付 18 + 待付 15 + 按钮 8 */
+  .svc-set-m .tbl th:nth-child(1),
+  .svc-set-m .tbl td:nth-child(1){width:30%}
+  .svc-set-m .tbl th:nth-child(2),
+  .svc-set-m .tbl td:nth-child(2){width:9%}
+  .svc-set-m .tbl th:nth-child(4),
+  .svc-set-m .tbl td:nth-child(4){width:20%}
+  .svc-set-m .tbl th:nth-child(5),
+  .svc-set-m .tbl td:nth-child(5){width:18%}
+  .svc-set-m .tbl th:nth-child(6),
+  .svc-set-m .tbl td:nth-child(6){width:11%}
+  .svc-set-m .tbl th:nth-child(7),
+  .svc-set-m .tbl td:nth-child(7){width:12%}
+  .svc-set-m .tbl td:nth-child(7){padding:6px 0;text-align:center}
+  /* 按钮必须留在格子里：table-layout:fixed 下它不会撑宽列，只会溢出 */
+  .svc-set-m .tbl td:nth-child(7) .btn.sm{display:block;width:100%;box-sizing:border-box;padding:5px 0}
+  .svc-set-m .btn.sm{padding:5px 6px;font-size:11px}
+  .svc-set-h .kv-note{font-size:11px}
+  .svc-set-h b{font-size:12.5px}
+}
+
 </style>
 </head>
 <body data-device="desktop">
@@ -1260,7 +1546,7 @@ details.card.fold-card{
            手机两列、桌面三列都由 CSS 决定；字段连续排布，只在整块末尾才可能出现半格，
            不再出现「每行 3 个 → 每行都空半格」的锯齿留白） -->
       <div class="fld c3">
-        <div class="field" id="fWet"><label class="req">到厂湿吨 <span class="unit">吨</span></label>
+        <div class="field" id="fWet"><label class="req"><span id="fWetLb">到厂湿吨</span> <span class="unit" id="fWetUnit">吨</span></label>
           <input id="cWet" type="number" step="0.001" placeholder="过磅湿吨"></div>
         <div class="field"><label>扣杂 <span class="unit">吨</span></label>
           <input id="cImp" type="number" step="0.001" value="0"></div>
@@ -1291,17 +1577,26 @@ details.card.fold-card{
 
       <!-- 模式二 -->
       <div class="cal-pane" id="calM2" hidden>
-        <div class="fld c3">
+        <!-- ★用 c2 不是 c3：本 pane 恰好 4 个字段，3 列网格末行会只剩 1 格，
+             旧规则会把它拉成整行（违反「所有字段框宽度一致」）；2 列正好 2×2 排满。 -->
+        <div class="fld c2">
+          <div class="field"><label>纸厂磅 <span class="unit">湿吨 · 只算预付款</span></label>
+            <input id="cWetMill" type="number" step="0.001" placeholder="不填按到厂湿吨"></div>
           <div class="field"><label class="req">采购价 <span class="unit">元/湿吨</span></label>
             <input id="cPw" type="number" step="0.01" placeholder="木片厂报的价"></div>
           <div class="field"><label>采购票种</label>
             <select id="cTicket"><option value="13">13% 专票</option><option value="3">3% 专票</option>
               <option value="1">1% 小规模</option><option value="0">免税 / 普票</option></select></div>
-          <div class="field"><label>运费 <span class="unit">元/湿吨</span></label>
+          <div class="field"><label>运费 <span class="unit">元/湿吨 · 按木片厂磅</span></label>
             <input id="cFr" type="number" step="0.01" value="0"></div>
         </div>
         <div class="notice">车板价<b>付 2 笔取 2 张票</b>：木片采购 13%（或 3% / 1% / 免税）＋ 运费 9%。
           两张票缺一张进项就抵不全，利润会虚高。</div>
+        <div class="notice"><b>两个磅单各管一段，绝不混用</b>：
+          上方<b>到厂湿吨</b>即<b>木片厂磅</b>——定我付木片厂多少钱、定运费多少；
+          <b>纸厂磅</b>只用来算纸厂付我的预付款。
+          结算口径（绝不干吨）只有一套——<b>无论含水率多少、湿吨多少，绝干吨不变</b>。
+          两个磅单之间的差额就是毛利，<b>不单列为损耗、不重复扣成本</b>。</div>
       </div>
 
       <!-- 模式三 -->
@@ -1377,7 +1672,7 @@ details.card.fold-card{
           <div class="field" data-direct-off="1"><label>口径</label>
             <select id="cReinvest"><option value="0">单利（利润当期抽走）</option>
               <option value="1">复利（利润并回本金）</option></select></div>
-          <div class="field" data-direct-off="1"><label>上游付款占用 <span class="unit">天</span></label>
+          <div class="field"><label id="cUpDaysLb">上游付款占用 <span class="unit">天</span></label>
             <input id="cUpDays" type="number" step="1" value="0"></div>
           <div class="field" data-direct-off="1"><label>在途运输 <span class="unit">天</span></label>
             <input id="cTransitDays" type="number" step="1" value="2"></div>
@@ -1389,7 +1684,7 @@ details.card.fold-card{
             <input id="cTailDays" type="number" step="1" value="3"></div>
           <div class="field" data-direct-off="1"><label>回款在途 <span class="unit">天</span></label>
             <input id="cCollectDays" type="number" step="1" value="0"></div>
-          <div class="field"><label>实际日发车 <span class="unit">车/天 · 0 = 不限</span></label>
+          <div class="field"><label><span id="cRealCapLb">实际日发车 <span class="unit">车/天 · 0 = 不限</span></span></label>
             <input id="cRealCapDay" type="number" step="1" value="0"></div>
           <div class="field" data-direct-off="1"><label>预付款比例 <span class="unit">% · 磅单湿吨</span></label>
             <input id="cPreMoist" type="number" step="1" value="50"></div>
@@ -1402,9 +1697,12 @@ details.card.fold-card{
           <button type="button" data-fd="288" class="on">288</button>
           <button type="button" data-fd="250">250</button>
         </div>
-        <div class="notice" id="cDirectNote" hidden>厂家直送：木片厂借我方户头报价给纸厂、货运到厂，钱不进我方账户，
-          我方只按到厂绝干吨收通道费。<b>所以不需要投入资金</b>，也就不存在资金占用、单利复利、预付款折算——
-          灰色字段与上述无关，填了也不参与计算。这里只算「实际日发车 × 有效运营天数 = 年发车」，年利润 = 年发车 × 每车净利。</div>
+        <div class="notice" id="cDirectNote" hidden>厂家直送：木片厂借我方户头报价给纸厂、货直送纸厂，
+          纸厂把预付款和尾款付到我账上，<b>我再转付木片厂</b>。
+          <b>我方不垫本金</b>——所以「投入资金」灰掉了，不参与计算；
+          但<b>周转照算</b>：钱先进我账、再转出去，中间那几天我账上确实压着这笔钱，这叫「转付占用」。
+          「上游付款占用」这个框在直送下改读成<b>预付款转付木片厂天数</b>（手填）；
+          发车量由「实际日发车」定，不由本金定——这是直送唯一的人工约束。</div>
         <div class="notice" id="cTurnAudit">—</div>
 
         <div class="metrics" id="cTurnMetrics"></div>
@@ -1486,19 +1784,25 @@ details.card.fold-card{
       <div class="tabpane active" id="pane-mode1">
         <div class="notice">木片厂借我方户头直送纸厂，我方收通道费。<b>通道口径 A/B 由木片厂档案带出，可改。</b>通道费 = 到厂绝干吨 × 元/吨。</div>
         <div class="fld c3">
-          <div class="field"><label class="req">木片厂</label><select id="m1ChipMill"></select></div>
-          <div class="field"><label>通道口径</label><select id="m1ChannelType"><option value="A">A · 买断转销</option><option value="B">B · 服务费</option></select></div>
+          <div class="field"><label class="req">木片厂</label><input id="m1ChipMill" type="text" list="chipMillChList" placeholder="选或手填"><datalist id="chipMillChList"></datalist></div>
+          <div class="field"><label class="req">通道口径</label><select id="m1ChannelType"><option value="A">A · 差额票（我留价差）</option><option value="B">B · 全额票（厂付我服务费）</option></select></div>
           <div class="field"><label class="req">纸厂</label><select id="m1Mill"></select></div>
-          <div class="field"><label>品类</label><select id="m1Cat"></select></div>
+          <div class="field"><label class="req">品类</label><select id="m1Cat"></select></div>
           <div class="field"><label>纸厂价 <span class="unit">元/绝干吨</span></label><input id="m1Pd" type="number" step="0.01" placeholder="选纸厂+品类自动带出"></div>
-          <div class="field"><label>车号</label><select id="m1Plate"></select></div>
-          <div class="field"><label class="req">到厂湿吨</label><input id="m1Wet" type="number" step="0.001" placeholder="过磅湿吨"></div>
+          <div class="field"><label class="req">车号</label><input id="m1Plate" type="text" list="plateList" placeholder="选或手填车牌"></div>
+          <div class="field"><label>到厂湿吨 <span class="unit">吨</span></label><input id="m1Wet" type="number" step="0.001" placeholder="过磅后补"></div>
           <div class="field"><label>扣杂 <span class="unit">吨</span></label><input id="m1Imp" type="number" step="0.001" value="0"></div>
-          <div class="field"><label>含水率 <span class="unit">%</span></label><input id="m1M" type="number" step="0.1" value="12"></div>
-          <div class="field"><label class="req">通道费 <span class="unit">元/绝干吨</span></label><input id="m1Fee" type="number" step="0.01" placeholder="手填"></div>
+          <div class="field"><label>含水率 <span class="unit">%</span></label><input id="m1M" type="number" step="0.1" placeholder="报告出来后补"></div>
+          <div class="field"><label class="req">通道费 <span class="unit">元/绝干吨 · A 轨价差</span></label><input id="m1Fee" type="number" step="0.01" placeholder="手填"></div>
+          <div class="field" id="fSvcFromMill"><label>厂付我服务费 <span class="unit">元/绝干吨 · B 轨</span></label><input id="m1SvcFromMill" type="number" step="0.01" placeholder="B 轨才填"></div>
+          <div class="field" id="fMillSvcTk"><label>我开给厂的票种</label><select id="m1MillSvcTk"><option value="6">6% 专票</option><option value="3">3%</option><option value="1">1% 小规模</option><option value="0">免税</option></select></div>
+          <!-- 第 21 期：下游服务商与服务费不由业务录入，选纸厂后自动带出（只读） -->
+          <div class="field"><label>下游服务商 / 服务费</label><input id="m1SvcView" readonly value="选纸厂后自动带出"><div class="kv-note" id="m1SvcNote"></div></div>
           <div class="field"><label>日期</label><input id="m1Date" type="date"></div>
           <div class="field"><label>票号 <span class="hint">空=待收票</span></label><input id="m1Inv" type="text" placeholder="可后补"></div>
+          <div class="field"><label>服务费票号 <span class="hint">空=待收票</span></label><input id="m1SvcInv" type="text" placeholder="付给服务商的票"></div>
         </div>
+        <div class="notice req-tip" id="m1ReqTip" hidden></div>
         <div class="btn-row"><button class="btn primary" id="m1Save">记一笔通道业务</button><span class="kv-note" id="m1Preview"></span></div>
       </div>
 
@@ -1506,20 +1810,24 @@ details.card.fold-card{
       <div class="tabpane" id="pane-mode2">
         <div class="notice">我方从木片厂采购木片、自己找车送纸厂，付两笔款取两张票（采购 13% / 运费 9%）。</div>
         <div class="fld c3">
-          <div class="field"><label class="req">木片厂（供货方）</label><select id="m2ChipMill"></select></div>
+          <div class="field"><label class="req">木片厂（供货方）</label><input id="m2ChipMill" type="text" list="chipMillPuList" placeholder="选或手填"><datalist id="chipMillPuList"></datalist></div>
           <div class="field"><label class="req">纸厂</label><select id="m2Mill"></select></div>
-          <div class="field"><label>品类</label><select id="m2Cat"></select></div>
+          <div class="field"><label class="req">品类</label><select id="m2Cat"></select></div>
           <div class="field"><label>纸厂价 <span class="unit">元/绝干吨</span></label><input id="m2Pd" type="number" step="0.01" placeholder="自动带出可改"></div>
           <div class="field"><label class="req">采购价 <span class="unit">元/湿吨</span></label><input id="m2Pw" type="number" step="0.01"></div>
-          <div class="field"><label>采购票种</label><select id="m2Ticket"><option value="13">13% 专票</option><option value="3">3%</option><option value="1">1% 小规模</option><option value="0">免税</option></select></div>
-          <div class="field"><label class="req">到厂湿吨</label><input id="m2Wet" type="number" step="0.001"></div>
+          <div class="field"><label class="req">采购票种</label><select id="m2Ticket"><option value="13">13% 专票</option><option value="3">3%</option><option value="1">1% 小规模</option><option value="0">免税</option></select></div>
+          <div class="field"><label>木片厂磅 <span class="unit">湿吨 · 定采购款</span></label><input id="m2Wet" type="number" step="0.001" placeholder="过磅后补"></div>
+          <div class="field"><label>纸厂磅 <span class="unit">湿吨 · 只算预付款</span></label><input id="m2WetMill" type="number" step="0.001" placeholder="不填按木片厂磅"></div>
           <div class="field"><label>扣杂 <span class="unit">吨</span></label><input id="m2Imp" type="number" step="0.001" value="0"></div>
-          <div class="field"><label>含水率 <span class="unit">%</span></label><input id="m2M" type="number" step="0.1" value="12"></div>
-          <div class="field"><label>运费单价 <span class="unit">元/湿吨</span></label><input id="m2Fr" type="number" step="0.01" value="0"></div>
-          <div class="field"><label>车号</label><select id="m2Plate"></select></div>
+          <div class="field"><label>含水率 <span class="unit">%</span></label><input id="m2M" type="number" step="0.1" placeholder="报告出来后补"></div>
+          <div class="field"><label class="req">运费单价 <span class="unit">元/湿吨</span></label><input id="m2Fr" type="number" step="0.01" value="0"></div>
+          <div class="field"><label class="req">车号</label><input id="m2Plate" type="text" list="plateList" placeholder="选或手填车牌"></div>
+          <div class="field"><label>下游服务商 / 服务费</label><input id="m2SvcView" readonly value="选纸厂后自动带出"><div class="kv-note" id="m2SvcNote"></div></div>
           <div class="field"><label>日期</label><input id="m2Date" type="date"></div>
           <div class="field fw"><label>采购票号 <span class="hint">空=待收票</span></label><input id="m2Inv" type="text" placeholder="可后补"></div>
+          <div class="field fw"><label>服务费票号 <span class="hint">空=待收票</span></label><input id="m2SvcInv" type="text" placeholder="付给服务商的票"></div>
         </div>
+        <div class="notice req-tip" id="m2ReqTip" hidden></div>
         <div class="btn-row"><button class="btn primary" id="m2Save">记一笔车板价业务</button><span class="kv-note" id="m2Preview"></span></div>
       </div>
     </div>
@@ -1535,6 +1843,13 @@ details.card.fold-card{
         <button data-f="3">原木加工</button>
       </div>
       <div class="tbl-wrap"><table class="tbl" id="ledgerTable"></table></div>
+    </div>
+
+    <!-- 上游服务费月末结算（第 20 期）：按车计提、月底统一支付 -->
+    <div class="card" id="svcSettleCard">
+      <div class="card-h">上游服务费月末结算 <span class="badge" id="svcSettleBadge">0 元待付</span><span class="spacer"></span><button class="btn sm" id="svcSettleRefresh">刷新</button></div>
+      <div class="notice">服务商<b>按车计价</b>（绝干吨 × 单价），<b>每月月底支付一次</b>。每记一车就自动计提应付，记付款时在下方「按月结付」一键登记，<b>不摊到单车现金</b>。</div>
+      <div id="svcSettleBox"></div>
     </div>
 
     <!-- 待收票清单（第 3 期）：按票据精确到每一张，按票种分组小计 -->
@@ -1575,7 +1890,10 @@ details.card.fold-card{
     </div>
   </section>
 
-  <!-- 原木加工：模式三三页签 -->
+  <!-- 第 20 期：车号统一候选源（三处车号输入框共用；可下拉选也可直接手填） -->
+<datalist id="plateList"></datalist>
+
+<!-- 原木加工：模式三三页签 -->
   <section class="page" id="page-proc">
     <div class="card">
       <div class="card-h">原木加工台账 <span class="badge">入库 → 加工 → 发运，三池加权结转</span></div>
@@ -1623,16 +1941,19 @@ details.card.fold-card{
         <div class="notice">只填发运事实，<b>不填任何成本</b>。成本按木片池加权均价结转。</div>
         <div class="fld c3">
           <div class="field"><label class="req">纸厂</label><select id="shMill"></select></div>
-          <div class="field"><label>木片品类</label><select id="shCat"></select></div>
-          <div class="field"><label>车号</label><select id="shPlate"></select></div>
+          <div class="field"><label class="req">木片品类</label><select id="shCat"></select></div>
+          <div class="field"><label class="req">车号</label><input id="shPlate" type="text" list="plateList" placeholder="选或手填车牌"></div>
           <div class="field"><label class="req">木片湿吨</label><input id="shWet" type="number" step="0.001"></div>
           <div class="field"><label>扣杂 <span class="unit">吨</span></label><input id="shImp" type="number" step="0.001" value="0"></div>
-          <div class="field"><label>含水率 <span class="unit">%</span></label><input id="shM" type="number" step="0.1" value="12"></div>
+          <div class="field"><label>含水率 <span class="unit">%</span></label><input id="shM" type="number" step="0.1" placeholder="报告出来后补"></div>
           <div class="field"><label>纸厂价 <span class="unit">元/绝干吨</span></label><input id="shPd" type="number" step="0.01" placeholder="自动带出"></div>
           <div class="field"><label>运费 <span class="unit">元/湿吨</span></label><input id="shFr" type="number" step="0.01" value="0"></div>
+          <div class="field"><label>下游服务商 / 服务费</label><input id="shSvcView" readonly value="选纸厂后自动带出"><div class="kv-note" id="shSvcNote"></div></div>
           <div class="field"><label>日期</label><input id="shDate" type="date"></div>
           <div class="field fw"><label>票号 <span class="hint">空=待收票</span></label><input id="shInv" type="text"></div>
+          <div class="field fw"><label>服务费票号 <span class="hint">空=待收票</span></label><input id="shSvcInv" type="text" placeholder="付给服务商的票"></div>
         </div>
+        <div class="notice req-tip" id="shReqTip" hidden></div>
         <div class="btn-row"><button class="btn primary" id="shSave">记一笔装车发运</button><span class="kv-note" id="shPreview"></span></div>
       </div>
     </div>
@@ -1878,11 +2199,24 @@ details.card.fold-card{
   W.num = num;
 
   /* 含水率：输入百分数（如 12 表示 12%），输出小数并钳到 1%~95%。
-     与现有 compute()/procCalc() 完全同一口径。 */
+     与现有 compute()/procCalc() 完全同一口径。
+     ★第 20 期：留空（'' / null / undefined / 非数字）一律按纸厂默认 50% 计。
+       依据：木片到厂未出检测报告时，纸厂按扣 50% 水分给预付款；软件在没有真实
+       含水率时也只能用这个数。用户明确要求"不做任何预设定、留空按 50%"。
+       ★注意 clampM 是内部口径，绝不能把 0 也当留空 —— 用户真填 0 是有效的。 */
   function clampM(mPct) {
-    return Math.min(0.95, Math.max(0.01, num(mPct) / 100));
+    var blank = mPct === '' || mPct == null || (typeof mPct === 'string' && !mPct.trim());
+    var pct = blank ? 50 : num(mPct);
+    if (!isFinite(pct)) pct = 50;
+    return Math.min(0.95, Math.max(0.01, pct / 100));
   }
   W.clampM = clampM;
+
+  /* 判断含水率是否留空（供 UI 标"按50%估算"用） */
+  function mIsBlank(mPct) {
+    return mPct === '' || mPct == null || (typeof mPct === 'string' && !mPct.trim());
+  }
+  W.mIsBlank = mIsBlank;
 
   /* 绝干吨：D = (湿吨 − 扣杂) × (1 − 含水率小数)，负值归 0 */
   function dryTon(wet, impurity, mPct) {
@@ -2052,6 +2386,12 @@ details.card.fold-card{
     supplier: { label: '供货商',   fields: ['name'] },
     procMill: { label: '加工厂',   fields: ['name', 'owner', 'scale'] },
     plate:    { label: '车号',     fields: ['name'] },
+    /* 第 20 期：下游服务商。把木片送往纸厂要按车付服务费，同一家服务商对不同
+       厂区收的单价不同 —— 所以单价不是服务商的属性，而是服务商 × 纸厂这一对的属性。
+       存 charges:[{ mill:'纸厂名', fee:30 }]，按厂区查价，查不到就不带（手填）。
+       第 21 期：加 ticket（开给我们的服务费票种，默认 6%）。用户明确说
+       「下游服务商和服务费、服务费票种不用做业务录入」，所以票种放在档案里配一次。 */
+    svcProv:  { label: '下游服务商', fields: ['name', 'charges', 'ticket'] },
     expCat:   { label: '费用科目', fields: ['name'] }
   };
 
@@ -2067,6 +2407,9 @@ details.card.fold-card{
     expense: { label: '费用支出', mode: 0, pool: null,    required: ['amt'] },
     cash:    { label: '收付款',   mode: 0, pool: null,    required: ['amt', 'direction'] }
   };
+  /* 第 20 期：发车即记账。status 只在「先记发车、后补数据」的主路径上用，
+     历史事件没有这个字段 ⇒ 一律视为 'done'（见 statusOf），不必回刷数据库。 */
+  var EV_STATUS = ['shipped', 'weighed', 'settled', 'done'];
 
   /* 票号字段白名单：只有这些字段允许回填，杜绝借回填改成本/数量字段。
      inv       = 主进项票（channel/purchase=采购票，logIn=原木票，ship=运费票）
@@ -2403,6 +2746,132 @@ details.card.fold-card{
         return hit ? num(hit.price) : 0;
       },
 
+      /* ---------- 下游服务费单价（第 20 期，第 21 期改为主入口） ----------
+         单价是「服务商 × 纸厂」这一对的属性：同一家服务商，送往不同厂区收的费不同。
+         返回 { prov, fee, src }，src 说明这个价是从哪儿来的，UI 据此显示"自动带出/手填"。
+         找不到服务商或其厂区档价就返回 fee=0 —— 绝不猜一个价。 */
+      serviceFee: function (provName, millName) {
+        var pn = String(provName || ''), mn = String(millName || '');
+        if (!pn || !mn) return { prov: pn, fee: 0, src: 'none' };
+        var prov = api.findArchive('svcProv', function (x) { return x.name === pn; });
+        if (!prov) return { prov: pn, fee: 0, src: 'noProv' };
+        var ch = prov.charges || [];
+        for (var i = 0; i < ch.length; i++) {
+          if (String(ch[i].mill || '') === mn) {
+            return { prov: pn, fee: num(ch[i].fee), src: 'matched' };
+          }
+        }
+        return { prov: pn, fee: 0, src: 'noMill' };
+      },
+
+      /* ---------- 按纸厂反查下游服务商（第 21 期） ----------
+         ★用户口径：「只需在设置里添加下游服务商，然后对应的纸厂设置服务价，
+           在台账里只要选择了纸厂，就自动挑选下游服务商的服务价就可以，这个是每一车都会产生的。」
+         所以录入页不再让用户选服务商/填服务费，选完纸厂由这里反查。
+
+         返回 { prov, fee, ticket, src, multi }：
+           src='matched' 命中；'noProv' 档案里没有服务商；'noMill' 有服务商但没给该厂定价
+           multi=true 表示该纸厂被多家服务商覆盖（取档案顺序第一家，UI 提示可去设置调整）
+         ticket 取服务商档案的 ticket 字段（票种，默认 6%）。 */
+      svcByMill: function (millName) {
+        var mn = String(millName || '');
+        if (!mn) return { prov: '', fee: 0, ticket: '6', src: 'none', multi: 0 };
+        var list = (db.archives.svcProv || []), hit = [], seen = {};
+        for (var i = 0; i < list.length; i++) {
+          var p = list[i], ch = p.charges || [];
+          for (var j = 0; j < ch.length; j++) {
+            if (String(ch[j].mill || '') !== mn) continue;
+            var fee = num(ch[j].fee);
+            if (!(fee > 0)) continue;                 // 0 元档等于没定价，跳过
+            if (seen[p.name]) break;                   // 同一服务商对该厂只取第一条
+            seen[p.name] = 1;
+            hit.push({ prov: p.name, fee: fee, ticket: String(p.ticket || '6') });
+            break;
+          }
+        }
+        if (!hit.length) {
+          return { prov: '', fee: 0, ticket: '6', src: list.length ? 'noMill' : 'noProv', multi: 0 };
+        }
+        return { prov: hit[0].prov, fee: hit[0].fee, ticket: hit[0].ticket,
+          src: 'matched', multi: hit.length };
+      },
+
+      /* ---------- 事件生命周期（第 20 期） ----------
+         ★历史事件没有 status 字段，一律当 'done' 处理：不写迁移脚本、不回刷数据库，
+           老数据的行为与第 19 期完全一致（这是本项目处理"新增状态位"的一贯做法）。
+         ★但要区分「历史单据」和「今天新建的单据」：addEvent 会给带 life:true 的单据
+           写 status:'shipped'，那些不会被误判成 done。 */
+      statusOf: function (e) {
+        if (!e) return 'done';
+        var st = String(e.status || '');
+        return EV_STATUS.indexOf(st) >= 0 ? st : 'done';
+      },
+      setStatus: function (id, status) {
+        if (EV_STATUS.indexOf(status) < 0) throw new Error('未知状态: ' + status);
+        for (var i = 0; i < db.events.length; i++) {
+          if (db.events[i].id !== id) continue;
+          var e = db.events[i];
+          /* ★封存后只能先拆封再改，任何写入路径都要过这道闸 */
+          if (e.sealed) throw new Error('该单据已封存，先拆封才能修改');
+          e.status = status;
+          e.statusAt = new Date().toISOString();
+          flush(); return e;
+        }
+        throw new Error('事件不存在: ' + id);
+      },
+      sealEvent: function (id) {
+        for (var i = 0; i < db.events.length; i++) {
+          if (db.events[i].id !== id) continue;
+          db.events[i].sealed = true;
+          db.events[i].sealedAt = new Date().toISOString();
+          flush(); return db.events[i];
+        }
+        throw new Error('事件不存在: ' + id);
+      },
+      unsealEvent: function (id) {
+        for (var i = 0; i < db.events.length; i++) {
+          if (db.events[i].id !== id) continue;
+          db.events[i].sealed = false;
+          db.events[i].unsealedAt = new Date().toISOString();
+          db.events[i].sealCount = num(db.events[i].sealCount) + 1;
+          flush(); return db.events[i];
+        }
+        throw new Error('事件不存在: ' + id);
+      },
+
+      /* ---------- 补录计量与结算（第 20 期核心） ----------
+         ★这一层专供「发车先记账、之后再补」：只允许改计量/结算类字段，
+           绝不允许借补录改厂别、品类、车号这类归属字段 —— 归属错要整单冲正重开，
+           否则应收应付、存货池、往来核销会全部错位（第 19 期改名回滚的同一类教训）。
+         白名单写死在这里，UI 与引擎都从这一处取。 */
+      patchEvent: function (id, patch, opts) {
+        var o = opts || {};
+        var ALLOW = {
+          /* 各阶段可补的字段（全部是"事后才知道"的数，不含任何归属字段） */
+          shipped: ['wet', 'note'],
+          /* 第 22 期车板价双计量：纸厂磅在过磅阶段补（此时才知道纸厂地磅数），
+             它只影响预付款折算，不影响采购款/运费/绝干吨 —— 所以放这里安全。 */
+          weighed: ['wet', 'wetMill', 'prepaid', 'prepaidDate', 'payMethod'],
+          settled: ['m', 'imp', 'final', 'finalDate', 'rate'],
+          done:    []
+        };
+        var row = null, i;
+        for (i = 0; i < db.events.length; i++) if (db.events[i].id === id) { row = db.events[i]; break; }
+        if (!row) throw new Error('事件不存在: ' + id);
+        /* ★封存闸：唯一例外是显式传 force（拆封动作本身），别处一律拦住 */
+        if (row.sealed && !o.force) throw new Error('该单据已封存（' + (row.sealedAt || '').slice(0, 10) + '），先拆封才能修改');
+
+        var stage = String(o.stage || api.statusOf(row));
+        var allow = ALLOW[stage] || [];
+        var keys = Object.keys(patch || {});
+        var bad = keys.filter(function (k) { return allow.indexOf(k) < 0; });
+        if (bad.length) throw new Error('这些字段不允许在「' + stage + '」阶段补录：' + bad.join('、'));
+
+        keys.forEach(function (k) { row[k] = patch[k]; });
+        row.updatedAt = new Date().toISOString();
+        flush(); return row;
+      },
+
       /* 事件流水 */
       events: function (filter) {
         var list = db.events;
@@ -2430,6 +2899,11 @@ details.card.fold-card{
         row.inv = row.inv == null ? '' : String(row.inv); // 空 = 待收票
         row.reversed = false;
         row.reversalOf = row.reversalOf || '';
+        /* 第 20 期：木片类业务单据天然带生命周期，从「已发运」起步。
+           冲正单（reversalOf 非空）不带生命周期 —— 它是记账凭证，不是业务单据。 */
+        if (!row.reversalOf && ['channel', 'purchase', 'ship'].indexOf(row.type) >= 0) {
+          row.status = row.status || 'shipped';
+        }
         db.events.push(row); flush(); return row;
       },
 
@@ -2452,18 +2926,40 @@ details.card.fold-card{
         db.events.push(rev); flush(); return rev;
       },
 
-      /* 按票号字段精确回填（第 3 期）：仅限白名单字段，绝不触碰任何成本/数量/金额字段。
-         票账分离铁律下，这是唯一允许的"改"——票到了只勾稽，不动已结转成本。 */
+      /* 按票号字段精确回填（第 3 期；第 20 期起允许改）
+         ★仍是白名单，绝不触碰任何成本/数量/金额字段。
+         ★第 20 期改动：原来输入框一失焦就提交、已登记就不再显示输入框，输错了没有退路。
+           现在允许「改」和「清空」—— 但每改一次都记进 events[].invLog，谁在什么时候把
+           A 改成了 B 都留痕。票号是勾稽凭证，允许纠错，不允许无痕纠错。 */
       fillInvoiceField: function (id, field, invNo) {
         if (INV_FIELDS.indexOf(field) < 0) throw new Error('非票号字段不可回填: ' + field);
         for (var i = 0; i < db.events.length; i++) {
-          if (db.events[i].id === id) {
-            db.events[i][field] = String(invNo || '');
-            db.events[i][field + 'At'] = new Date().toISOString();
-            flush(); return db.events[i];
-          }
+          if (db.events[i].id !== id) continue;
+          var e = db.events[i];
+          /* ★封存的单据不允许再改票号 —— 封存的前提就是票已齐 */
+          if (e.sealed) throw new Error('该单据已封存，先拆封才能改票号');
+          var old = String(e[field] == null ? '' : e[field]);
+          var now = String(invNo == null ? '' : invNo).trim();
+          if (old === now) return e;                    // 没变就不写，避免刷出一堆无意义日志
+          e[field] = now;
+          e[field + 'At'] = new Date().toISOString();
+          /* 留痕：票号改动史。只在真变过时才追加，天然幂等 */
+          if (!Array.isArray(e.invLog)) e.invLog = [];
+          e.invLog.push({ f: field, from: old, to: now, at: new Date().toISOString() });
+          if (e.invLog.length > 50) e.invLog = e.invLog.slice(-50);   // 防无限增长
+          flush(); return e;
         }
         throw new Error('事件不存在: ' + id);
+      },
+
+      /* 票号改动史（供单据显示"本票改过 N 次"） */
+      invoiceLog: function (id, field) {
+        for (var i = 0; i < db.events.length; i++) {
+          if (db.events[i].id !== id) continue;
+          var log = db.events[i].invLog || [];
+          return field ? log.filter(function (x) { return x.f === field; }) : log;
+        }
+        return [];
       },
 
       /* 回填主票号（兼容第 1/2 期）：等价于 fillInvoiceField(id,'inv',no) */
@@ -2490,6 +2986,9 @@ details.card.fold-card{
   W.INV_FIELDS = INV_FIELDS;
   W.ARCHIVE_TYPES = ARCHIVE_TYPES;
   W.EVENT_TYPES = EVENT_TYPES;
+  W.EV_STATUS = EV_STATUS;
+  /* 待收票口径：哪个字段是必收的进项票（第 20 期把上游服务费票也纳入） */
+  W.INV_FIELDS = INV_FIELDS;
   W.DEFAULT_SETTINGS = DEFAULT_SETTINGS;
   W.STORE_KEY = STORE_KEY;
   W.SEED_MILLS = SEED_MILLS;
@@ -2647,77 +3146,185 @@ details.card.fold-card{
     return { surtax: surtax, stamp: stamp };
   }
 
+  /* ============ 上游服务费（第 20 期） ============
+     业务事实：我方把木片送往纸厂，下游服务商按「元/干吨」向我方收费，不同厂区单价不同。
+     口径（用户 2026-12-12 拍板）：**我方支付，计入成本，冲减利润**。
+
+     金额 = 绝干吨 D × 服务费单价。
+     进项 = 按服务费票种税率从含税额中价税分离，可抵扣。
+     印花：居间/服务合同不在《印花税法》税目表内（正列举），不征 —— 不进 stampBase。
+            ★这一条与第 4 期 D11「通道服务费合同不征印花」同一依据，不要另起一套。
+
+     ★唯一入口：三种模式都必须从这里取，别在各 calc 里各写一遍。 */
+  function svcFee(ev, settings) {
+    var fee = num(ev.svcFee);                       // 元/干吨，手填或按厂区自动带出
+    var rate = svcRate(ev.svcTicket);               // 服务费票种
+    var D = dryTon(ev.wet, ev.imp, ev.m);
+    var gross = D * fee;
+    var vat = vatFromGross(gross, rate);
+    return {
+      prov: ev.svcProv || '', fee: fee, D: D,
+      gross: gross, net: gross - vat, vat: vat, rate: rate,
+      ticket: ev.svcTicket || '6',
+      has: fee > 0 && gross > 0
+    };
+  }
+  /* 服务费票种 → 税率。6% 为一般纳税人现代服务；3%/1% 为小规模；免税无进项。 */
+  function svcRate(ticket) {
+    var t = String(ticket == null ? '6' : ticket);
+    if (t === '6') return C.service;
+    if (t === '3') return C.small;
+    if (t === '1') return 0.01;
+    if (t === '0' || t === 'free') return 0;
+    return C.service;
+  }
+  W.svcFee = svcFee;
+  W.svcRate = svcRate;
+
   /* ============ 模式一 · 通道业务 A/B 双轨 ============ */
-  /* 共同输入：wet W, imp, m, pd → D, S=D*pd(含税结算额), F=D*feePerDry
-     注意：单车不含期间费用，汇总层按收入比例分摊。 */
+  /* 共同输入：wet W, imp, m, pd → D, S=D*pd(含税结算额)
+     ============================================================
+     第 22 期：厂家直送两种方式的税额口径（用户逐条确认）
+     ------------------------------------------------------------
+     两种方式的**物流和资金流完全相同**，只有开票与收益形式不同：
+       纸厂付预付款 → 我（全额）转付木片厂
+       纸厂付尾款   → 我付木片厂
+
+     ★方式一 A（差额票）：
+       我扣掉通道费后再付木片厂 → 木片厂只对我实付部分开 13% 专票。
+       木片厂开票额 = 实付额 = S − F，我开给纸厂 = S。
+       我的收益 = 价差 F（隐含在两张票的差额里，不另开服务费票）。
+
+     ★方式二 B（全额票 + 木片厂付服务费）：
+       我全额转付木片厂 → 木片厂开全额 13% 专票（S），我也给纸厂开 S。
+       货的进销同额，增值税相抵为 0。
+       木片厂**另付我服务费** = 元/绝干吨 × 绝干吨，单价手填（字段 svcFromMill）。
+       我按档案配的票种（默认 6%）给木片厂开服务费票。
+
+     ★两种方式下，我方都要**付下游服务商**（SV），按车计提、月末汇总付。
+     ============================================================ */
   function calcChannel(ev, settings) {
     var cfg = taxCfg(settings, ev.date);
     var D = dryTon(ev.wet, ev.imp, ev.m);
     var S = D * num(ev.pd);
-    var F = D * num(ev.feePerDry);
+    /* 第 20 期：付给下游服务商的服务费。走 svcFee 唯一入口，三种模式同口径。 */
+    var SV = svcFee(ev, settings);
     var kind = String(ev.channelType || 'A').toUpperCase() === 'B' ? 'B' : 'A';
     var vatPay, surtax, stamp, netIncome, incomeBase, purchaseNet, saleNet, serviceVat;
 
+    /* 通道收益单价与金额：A 用 feePerDry（价差），B 用 svcFromMill（木片厂付我的服务费）。
+       ★B 没填 svcFromMill 时回落到 feePerDry —— 兼容第 21 期之前录的老单据，
+         那时 B 轨的服务费单价就存在 feePerDry 里。 */
+    var svcFromMillRate = num(ev.svcFromMill) || num(ev.feePerDry);
+    var F = kind === 'A' ? D * num(ev.feePerDry) : D * svcFromMillRate;
+    /* 木片厂开给我服务费票的票种（只 B 轨有）。默认 6%。 */
+    var millSvcRate = svcRate(ev.millSvcTicket || ev.svcFromMillTicket || '6');
+
     if (kind === 'A') {
-      /* 买断转销：木片厂开 (S−F) 13% 票，我方开 S 13% 票；价差即通道费 */
+      /* 差额票：木片厂开 (S−F) 13% 票，我方开 S 13% 票；价差即通道费 */
       var buyTax = S - F;
       var buyIn = vatFromGross(buyTax, C.goods);
       var outVat = vatFromGross(S, C.goods);
       purchaseNet = buyTax - buyIn;
       saleNet = S - outVat;
-      vatPay = Math.max(0, outVat - buyIn);           // = F/1.13*0.13
-      var b = taxBlock(purchaseNet, saleNet, vatPay, cfg);
-      /* A 印花基数 = 采购净 + 销售净 = (2S−F)/1.13（两张购销合同照贴；无运费合同） */
-      surtax = b.surtax; stamp = b.stamp;
+      /* 下游服务费进项可抵扣，故从应缴增值税里扣（不能只减利润不减税，否则税额虚高） */
+      vatPay = Math.max(0, outVat - buyIn - SV.vat);
+      var b = taxBlock(purchaseNet, saleNet, 0, cfg);
+      /* A 印花基数 = 采购净 + 销售净 = (2S−F)/1.13（两张购销合同照贴；无运费合同）
+         下游服务费属居间/服务合同，不在税目表内 → 不进 stampBase */
+      surtax = vatPay * cfg.surtax; stamp = b.stamp;
       netIncome = F / 1.13;                            // 通道费不含税收入
       incomeBase = netIncome;
       serviceVat = 0;
     } else {
-      /* 服务费：货物进销同额(S)增值税 0；木片厂另付 F，我方开 6% 服务费票 */
+      /* 全额票：货物进销同额(S) → 增值税相抵为 0；木片厂另付我服务费 F，我开服务费票 */
       var gIn = vatFromGross(S, C.goods);
       var gOut = vatFromGross(S, C.goods);
       purchaseNet = S - gIn; saleNet = S - gOut;
-      var sOut = vatFromGross(F, C.service);
+      var sOut = vatFromGross(F, millSvcRate);
       serviceVat = sOut;
-      vatPay = Math.max(0, sOut);                       // 货物进销相抵为 0，只剩服务费
+      /* 应缴 = 服务费销项 − 下游服务费进项（货物进销相抵为 0） */
+      vatPay = Math.max(0, sOut - SV.vat);
       /* 印花只按两张货物购销合同 2S/1.13；服务费合同不在税目表内，不征（D11），
          故不把 F 传入 stampBase —— 统一入口只乘一次，排除项由这里显式不传。 */
-      var bB = taxBlock(purchaseNet, saleNet, vatPay, cfg);
-      surtax = bB.surtax; stamp = bB.stamp;
-      netIncome = F / 1.06;                             // 服务费不含税收入
+      var bB = taxBlock(purchaseNet, saleNet, 0, cfg);
+      surtax = vatPay * cfg.surtax; stamp = bB.stamp;
+      netIncome = F / (1 + millSvcRate);                // 服务费不含税收入
       incomeBase = netIncome;
     }
 
-    var ebt = netIncome - surtax - stamp;
+    /* ★利润扣减付给下游服务商的净额（我方付、计成本） */
+    var ebt = netIncome - SV.net - surtax - stamp;
     var itax = Math.max(0, ebt) * cfg.incomeTax; // 参考，不进 net
     /* 第 5 期税负页签：逐模式给出「销项 / 进项」，才能解释应缴额是怎么来的。
        A：销项 = S/1.13×13%，进项 = (S−F)/1.13×13%，差额即通道费的销项；
-       B：货物购销同额，销项进项相抵为 0，只剩服务费 F/1.06×6% 的销项。 */
+       B：货物购销同额，销项进项相抵为 0，只剩服务费 F 按 millSvcRate 的销项。 */
     var outVatSum = kind === 'A' ? outVat : (gOut + sOut);
-    var inVatSum = kind === 'A' ? buyIn : gIn;
+    var inVatSum = kind === 'A' ? buyIn + SV.vat : gIn + SV.vat;
     return {
       type: 'channel', kind: kind, D: D, settle: S, fee: F,
+      svcFromMillRate: kind === 'B' ? svcFromMillRate : 0,
+      millSvcRate: millSvcRate,
+      svc: SV, svcNet: SV.net, svcVat: SV.vat,
       purchaseNet: purchaseNet, saleNet: saleNet, serviceVat: serviceVat,
       vatPay: vatPay, surtax: surtax, stamp: stamp,
       outVat: outVatSum, inVat: inVatSum,
       income: incomeBase, incomeNet: netIncome, ebt: ebt, itax: itax, net: ebt,
-      // 资金：A 收 S 付 S−F 自留 F；B 收 S+收 F 付 S
+      /* 资金：下游服务费按车计价、但**月底统一支付**，所以单车资金流里不扣它，
+         改为挂应付（见 calcProc 的 addAp 'svc'）。
+         单车现金只反映这车货本身的收付：
+           A 收 S 付 S−F 自留 F；B 收 S 付 S 再收木片厂的服务费 F。 */
       cash: kind === 'A'
         ? { in: S, out: S - F, net: F }
         : { in: S + F, out: S, net: F },
+      /* 厂家直送的钱是「先进我账、再转出去」的代收代付，
+         所以单车现金是分两笔走的（见 channelLegs）。 */
+      legs: channelLegs(kind, S, F),
+      cashSvc: SV.gross,                      // 本车计提、待月底支付的服务费
       pendingInvoice: !ev.inv
+    };
+  }
+  /* 厂家直送的资金分段（第 22 期）：钱先进我账、再转给木片厂。
+     ★这不是"零垫资"——预付款到账后到我转付之间有几天占用（手填）。
+     返回四段，供周转页按「转付时滞」算资金占用，也供单据页展示资金流。 */
+  function channelLegs(kind, S, F) {
+    var payMill = kind === 'A' ? S - F : S;
+    return {
+      /* 纸厂 → 我：预付款（磅单湿吨 × 50% × 80% × 当日价）+ 尾款 */
+      inPre: null, inTail: null,
+      /* 我 → 木片厂：A 扣通道费后付，B 全额付 */
+      outMill: payMill,
+      /* 收益留在我账上（A 是价差，B 是木片厂另付的服务费） */
+      keep: F
     };
   }
   W.calcChannel = calcChannel;
 
   /* ============ 模式二 · 车板价 ============ */
+  /* ============ 模式二 · 车板价（双计量） ============
+     ★第 22 期核心口径（用户逐条确认）：
+       一车木片有**两个磅单**，用途严格分开：
+         · 木片厂磅（wetBuy）：定我付木片厂多少钱、定运费多少。
+           采购价按它、运费按它 —— 因为车是从木片厂装出来的，按装车吨数结算。
+         · 纸厂磅（wetMill）：**只用来算纸厂付我的预付款**。
+           「无论含水率多少、湿吨多少，绝干吨是不变的」——所以结算口径（绝干吨）
+           只有一套，不因两个磅单而变。
+       ★两组数绝不混用：不能拿纸厂磅去算采购款，也不能拿木片厂磅去算预付款。
+       ★不做「运输损耗」行：中间差额就是我的毛利，不单列、不摊成本
+         （用户明确否决："第二条的改变也不能说是运输的损耗"）。
+       ★老单据兼容：wetMill 未填 → 回落到 wetBuy，退化成单计量，与第 21 期口径一致。 */
   function calcPurchase(ev, settings) {
     var cfg = taxCfg(settings, ev.date);
-    var D = dryTon(ev.wet, ev.imp, ev.m);
-    var buyTax = num(ev.wet) * num(ev.pw);
+    /* 结算湿吨与绝干吨：以木片厂磅为准（采购、运费、绝干吨三个都用它） */
+    var wetBuy = num(ev.wet);
+    /* 纸厂磅：只用于预付款折算。没填就沿用木片厂磅 */
+    var wetMill = num(ev.wetMill) > 0 ? num(ev.wetMill) : wetBuy;
+    var D = dryTon(wetBuy, ev.imp, ev.m);
+    var buyTax = wetBuy * num(ev.pw);
     var br = goodsRate(ev.ticket);
     var buyIn = vatFromGross(buyTax, br);
-    var frTax = num(ev.fr) * num(ev.wet);
+    /* ★运费按木片厂磅计算（车从木片厂装出，按装车吨数付运费） */
+    var frTax = num(ev.fr) * wetBuy;
     var frIn = vatFromGross(frTax, C.freight);
     var saleTax = D * num(ev.pd);
     var outVat = vatFromGross(saleTax, C.goods);
@@ -2725,21 +3332,30 @@ details.card.fold-card{
     var purchaseNet = buyTax - buyIn;
     var frNet = frTax - frIn;
     var saleNet = saleTax - outVat;
-    var costNet = purchaseNet + frNet;
-    var vatPay = Math.max(0, outVat - buyIn - frIn);
+    /* 第 20 期：上游服务费计入成本（我方支付） */
+    var SV = svcFee(ev, settings);
+    var costNet = purchaseNet + frNet + SV.net;
+    var vatPay = Math.max(0, outVat - buyIn - frIn - SV.vat);
     /* 印花：买卖 + 运输两类合同同为万分之三，统一走 taxBlock。
-       2026-12-10 第 4 期统一口径：补入运费净额（原按定稿 3.3 不含，与税目表「运输合同征」不符）。 */
-    var b = taxBlock(costNet, saleNet, vatPay, cfg);
-    var surtax = b.surtax, stamp = b.stamp;
+       2026-12-10 第 4 期统一口径：补入运费净额（原按定稿 3.3 不含，与税目表「运输合同征」不符）。
+       上游服务费属居间/服务合同，不在税目表内 → 不进 stampBase。 */
+    var b = taxBlock(purchaseNet + frNet, saleNet, 0, cfg);
+    var surtax = vatPay * cfg.surtax, stamp = b.stamp;
     var ebt = saleNet - costNet - surtax - stamp;
     return {
       type: 'purchase', D: D,
+      /* ★双计量：两个磅单各存各的，视图层要能分别展示，绝不合并成一个「湿吨」 */
+      wetBuy: wetBuy, wetMill: wetMill,
+      wetDiff: wetMill - wetBuy,
       purchaseTax: buyTax, purchaseNet: purchaseNet, purchaseIn: buyIn,
       freightTax: frTax, freightNet: frNet, freightIn: frIn,
-      saleTax: saleTax, saleNet: saleNet, outVat: outVat, inVat: buyIn + frIn,
+      saleTax: saleTax, saleNet: saleNet, outVat: outVat, inVat: buyIn + frIn + SV.vat,
+      svc: SV, svcNet: SV.net, svcVat: SV.vat,
       vatPay: vatPay, surtax: surtax, stamp: stamp, costNet: costNet,
       income: saleNet, ebt: ebt, itax: Math.max(0, ebt) * cfg.incomeTax, net: ebt,
+      /* 资金（第 20 期修正）：服务费月底统一付，不进单车现金，改挂应付 */
       cash: { in: saleTax, out: buyTax + frTax, net: saleTax - buyTax - frTax },
+      cashSvc: SV.gross,
       pendingInvoice: !ev.inv
     };
   }
@@ -2818,7 +3434,7 @@ details.card.fold-card{
     function addAp(party, amt, kind) {
       if (!(amt > 0)) return;
       var k = party || '未指定往来方';
-      if (!apByParty[k]) apByParty[k] = { party: k, amt: 0, log: 0, fee: 0, fr: 0 };
+      if (!apByParty[k]) apByParty[k] = { party: k, amt: 0, log: 0, fee: 0, fr: 0, svc: 0 };
       apByParty[k].amt += amt;
       apByParty[k][kind] += amt;
     }
@@ -2930,10 +3546,12 @@ details.card.fold-card{
         var D = dryTon(wet3, x.imp, x.m), revTax = D * num(x.pd);
         var outVat = vatFromGross(revTax, C.goods), revNet = revTax - outVat;
         var frAmt3 = wet3 * num(x.fr), frIn3 = vatFromGross(frAmt3, C.freight);
+        /* 第 20 期：上游服务费计入本车成本（我方支付，元/干吨 × 绝干吨） */
+        var SV3 = svcFee(x, settings);
         totalFreightNet += frAmt3 - frIn3;
-        outVatAll += outVat; inVatAll += v2 + frIn3;
+        outVatAll += outVat; inVatAll += v2 + frIn3 + SV3.vat;
         inShipFr += frIn3;
-        var costNet = c2 + frAmt3 - frIn3, costIn = v2 + frIn3;
+        var costNet = c2 + frAmt3 - frIn3 + SV3.net, costIn = v2 + frIn3 + SV3.vat;
         var vatPay = Math.max(0, outVat - costIn);
         /* 留抵：销项不足以抵扣进项的部分。这是资产（可结转下期抵扣），
            不留在成本里、也不进应缴增值税，必须单列，否则财务分析勾稽会差这个数。
@@ -2941,7 +3559,8 @@ details.card.fold-card{
         var vatCredit = Math.max(0, costIn - outVat);
         totalVatCredit += vatCredit;
         /* 合同级贴花：木片买卖合同（销售净额）+ 木片运输合同（运费净额）。
-           上游原木/承揽合同已在各自环节贴过，此处不再并入 costNet（旧口径会重复贴）。 */
+           上游原木/承揽合同已在各自环节贴过，此处不再并入 costNet（旧口径会重复贴）。
+           ★上游服务费属居间/服务合同，不在税目表内，不贴 —— 不进下方 stampBase。 */
         var stShipTrade = stampBase([revNet]) * cfg.stamp;
         var stShipFr = stampBase([frAmt3 - frIn3]) * cfg.stamp;
         var stShip = stShipTrade + stShipFr;
@@ -2949,11 +3568,19 @@ details.card.fold-card{
         stTrade += stShipTrade; stFreight += stShipFr;
         var ebt = revNet - costNet - vatPay * cfg.surtax - stShip;
         ships.push({ x: x, wet: wet3, D: D, rev: revNet, cost: costNet, carry: c2,
-          fr3: frAmt3, frNet: frAmt3 - frIn3, vat: vatPay, surtax: vatPay * cfg.surtax, stamp: stShip,
+          fr3: frAmt3, frNet: frAmt3 - frIn3, svc: SV3, svcNet: SV3.net, svcGross: SV3.gross,
+          vat: vatPay, surtax: vatPay * cfg.surtax, stamp: stShip,
           ebt: ebt, cat: x.cat, mill: x.mill, revTax: revTax, vatCredit: vatCredit, pendingInvoice: !x.inv });
-        /* 应收：欠纸厂（含税）= D × 纸厂价；应付：欠车主木片运费 */
+        /* 应收：欠纸厂（含税）= D × 纸厂价；应付：欠车主木片运费、欠下游服务商服务费 */
         addAr(x.mill, revTax);
         addAp(x.party, frAmt3, 'fr');
+        if (SV3.gross > 0) addAp(x.svcProv || '（未指定服务商）', SV3.gross, 'svc');
+      } else if (e.t === 'channel' || e.t === 'purchase') {
+        /* 模式一/二（第 20 期）：这两类事件的成本与利息由 calcChannel / calcPurchase 负责，
+           存货池这里不管；但**服务费应付要在这里挂**，否则月末结算单算不出欠谁多少钱。
+           服务费按车计价（绝干吨 × 单价）、月底统一付 → 现象金不扣，只累计应付。 */
+        var SVm = svcFee(x, settings);
+        if (SVm.gross > 0) addAp(x.svcProv || '（未指定服务商）', SVm.gross, 'svc');
       }
     });
 
@@ -3114,7 +3741,7 @@ details.card.fold-card{
     function pushAp(party, amt, kind) {
       if (!(amt > 0)) return;
       var k = party || '未指定往来方';
-      if (!apByParty[k]) apByParty[k] = { party: k, amt: 0, log: 0, fee: 0, fr: 0 };
+      if (!apByParty[k]) apByParty[k] = { party: k, amt: 0, log: 0, fee: 0, fr: 0, svc: 0 };
       apByParty[k].amt += amt;
       apByParty[k][kind] += amt;
     }
@@ -3124,17 +3751,20 @@ details.card.fold-card{
       var B = r.kind === 'B';
       pushAr(e.mill, r.settle + (B ? r.fee : 0));
       pushAp(e.party, B ? r.settle : (r.settle - r.fee), 'log');
+      /* 第 20 期：上游服务费按月结，挂应付（月末统一付），不进单车现金 */
+      pushAp(e.svcProv || '（未指定服务商）', (r.svc && r.svc.gross) || 0, 'svc');
     });
     pu.forEach(function (e, i) {
       var r = rPu[i];
       pushAr(e.mill, r.saleTax);
       pushAp(e.party, r.purchaseTax, 'log');
       pushAp(e.party, r.freightTax, 'fr');
+      pushAp(e.svcProv || '（未指定服务商）', (r.svc && r.svc.gross) || 0, 'svc');
     });
     Object.keys(rPr.arByMill).forEach(function (k) { pushAr(k, rPr.arByMill[k]); });
     Object.keys(rPr.apByParty).forEach(function (k) {
       var s = rPr.apByParty[k];
-      pushAp(k, s.log, 'log'); pushAp(k, s.fee, 'fee'); pushAp(k, s.fr, 'fr');
+      pushAp(k, s.log, 'log'); pushAp(k, s.fee, 'fee'); pushAp(k, s.fr, 'fr'); pushAp(k, s.svc, 'svc');
     });
 
     /* ---------- 二、现金核销 ----------
@@ -3158,14 +3788,14 @@ details.card.fold-card{
          余额 = net − cash。余额 > 0 = 应收，< 0 = 应付；现金超前于业务时自动落进预付/预收。 */
     var parties = {};
     function P(k) {
-      if (!parties[k]) parties[k] = { party: k, arConf: 0, apConf: 0, apLog: 0, apFee: 0, apFr: 0,
+      if (!parties[k]) parties[k] = { party: k, arConf: 0, apConf: 0, apLog: 0, apFee: 0, apFr: 0, apSvc: 0,
         cashIn: 0, cashOut: 0, net: 0, cash: 0, left: 0 };
       return parties[k];
     }
     Object.keys(arByMill).forEach(function (k) { P(k).arConf += arByMill[k]; });
     Object.keys(apByParty).forEach(function (k) {
       var s = apByParty[k], p = P(k);
-      p.apConf += s.amt; p.apLog += s.log; p.apFee += s.fee; p.apFr += s.fr;
+      p.apConf += s.amt; p.apLog += s.log; p.apFee += s.fee; p.apFr += s.fr; p.apSvc += s.svc;
     });
     /* 有现金没业务的往来方也要建行，否则那笔钱凭空消失 */
     cash.forEach(function (e) { P(e.party || ''); });
@@ -3955,10 +4585,14 @@ details.card.fold-card{
     var D = dryTon(p.wet, p.imp, p.m);
     var date = p.date || todayKeyStr();
 
+    /* 模式一 */
     if (mode === '1') {
       var evA = {
         type: 'channel', date: date, wet: num(p.wet), imp: num(p.imp), m: num(p.m),
         pd: num(p.pd), feePerDry: num(p.feePerDry), channelType: p.channelType || 'A',
+        /* ★B 轨专用：木片厂付我的服务费单价（元/绝干吨）与票种。
+           第 22 期新口径，之前漏传 → 沙盒算 B 轨时服务费恒 0，净利只剩「货同额过手」的 0。 */
+        svcFromMill: num(p.svcFromMill), millSvcTicket: p.millSvcTicket || '6',
         party: '（沙盒）', mill: '（沙盒）', inv: 'SANDBOX'
       };
       var rA = calcChannel(evA, st);
@@ -3966,6 +4600,7 @@ details.card.fold-card{
         mode: '1', D: D, rev: rA.settle, revNet: rA.saleNet, outVat: rA.outVat, inVat: rA.inVat,
         vatPay: rA.vatPay, vatCredit: 0, surtax: rA.surtax, stamp: rA.stamp,
         ebt: rA.ebt, itax: rA.itax, net: rA.net,
+        cash: rA.cash,
         items: [
           { k: '通道费（不含税收入）', amt: rA.incomeNet, vat: 0, income: true },
           { k: '附加税', amt: rA.surtax, vat: 0, tax: true },
@@ -4062,6 +4697,8 @@ details.card.fold-card{
     /* 模式二 */
     var evB = {
       type: 'purchase', date: date, wet: num(p.wet), imp: num(p.imp), m: num(p.m),
+      /* ★车板价双计量：wet = 木片厂磅（定采购款与运费），wetMill = 纸厂磅（只算预付款） */
+      wetMill: num(p.wetMill),
       pd: num(p.pd), pw: num(p.pw), fr: num(p.fr), ticket: p.ticket || '13',
       party: '（沙盒）', mill: '（沙盒）', inv: 'SANDBOX'
     };
@@ -4071,6 +4708,11 @@ details.card.fold-card{
       vatPay: rB.vatPay,
       vatCredit: Math.max(0, rB.purchaseIn + rB.freightIn - rB.outVat),
       surtax: rB.surtax, stamp: rB.stamp, ebt: rB.ebt, itax: rB.itax, net: rB.net,
+      /* ★供周转用的双计量口径：预付款按纸厂磅算，不按木片厂磅。
+         只有用户真的填了纸厂磅才给 advWet —— 否则 fundCalc 会以为「按纸厂磅」
+         （实际拿到的是回落值），口径标记就不是真话了。 */
+      advWet: num(p.wetMill) > 0 ? rB.wetMill : 0, pd: num(p.pd),
+      wetBuy: rB.wetBuy, wetMill: rB.wetMill, wetDiff: rB.wetDiff,
       items: [
         { k: '木片采购', amt: rB.purchaseTax, vat: rB.purchaseIn, cost: true },
         { k: '运费', amt: rB.freightTax, vat: rB.freightIn, cost: true }
@@ -4178,6 +4820,55 @@ details.card.fold-card{
   }
   W.daySim = daySim;
 
+  /* 直送专用逐日模拟：钱先进我账、再转出去，没有「够不够钱发车」这回事。
+     ★为什么不能复用 daySim：daySim 的核心是「手上有几整车的钱就发几整车」，
+       发车量由现金决定。直送的钱本来就不是我的，发车量只由手填日发车决定；
+       硬套 daySim 会出现「第 2 天账上没钱、回款没到 → 停摆」，实测 288 天 × 3 车/天
+       只跑出 433 车（应为 864）。
+     这里模拟的是「转付在途」：每车在 d 天发出，
+       d + t1 收到纸厂预付款、d + T 收到尾款；
+       d + t1 + payGap 把预付款转给木片厂、d + T + payGap 转出尾款。
+     在途（lock）= 已收到但还没转出的钱；可用（cashAvail）= 账上实有余额。
+     稳态下这个余额会回到 0（钱只是过路），只有 payGap 那几天压着钱。 */
+  function daySimDirect(perDay, D, adv, rest, t1, T, payGap, step) {
+    var days = Math.max(1, Math.round(D));
+    var pd = Math.max(0, Math.floor(num(perDay) + 1e-9));
+    var t1i = Math.max(1, Math.round(t1));
+    var Ti = Math.max(t1i, Math.round(T));
+    var pg = Math.max(0, Math.round(num(payGap)));
+    /* ★按「金额」记，不按「车数」记：预付款与尾款金额不同（adv vs rest），
+       按车数记再乘统一单价会把尾款也当预付款算，在途虚高或虚低。 */
+    var cash = 0, cars = 0, peak = 0;
+    var inFlow = {}, outFlow = {}, rows = [], daily = [];
+    var stSet = Array.isArray(step) ? new Set(step) : null;
+    var rowCars = 0;
+    for (var d = 1; d <= days; d++) {
+      cash += (inFlow[d] || 0); delete inFlow[d];
+      cash -= (outFlow[d] || 0); delete outFlow[d];
+      if (pd > 0) {
+        var a = d + t1i, b = d + Ti;
+        var oa = a + pg, ob = b + pg;
+        if (a <= days) inFlow[a] = (inFlow[a] || 0) + pd * adv;
+        if (b <= days) inFlow[b] = (inFlow[b] || 0) + pd * rest;
+        if (oa <= days) outFlow[oa] = (outFlow[oa] || 0) + pd * adv;
+        if (ob <= days) outFlow[ob] = (outFlow[ob] || 0) + pd * rest;
+        cars += pd; rowCars += pd;
+      }
+      daily.push(pd);
+      /* 在途 = 未来 1..pg 天内确定要转出的钱（钱已在我账上、只是还没转走） */
+      var pend = 0;
+      for (var q = 1; q <= pg; q++) pend += (outFlow[d + q] || 0);
+      if (pend > peak) peak = pend;
+      if (stSet ? stSet.has(d) : (d === days)) {
+        rows.push({ to: d, cars: rowCars, lock: pend, cashAvail: cash });
+        rowCars = 0;
+      }
+    }
+    return { cars: cars, pending: 0, peak: peak, rows: rows, daily: daily,
+      cashFlow: cash, peakCars: peak };
+  }
+  W.daySimDirect = daySimDirect;
+
   /* 自然月切分：首档到今天月底，之后每个自然月一档，末档截到第 days 天。
      回传 labels（'M/D–M/D' 真实日历区间）—— 视图层直接显示，
      不要拿「第几天」自己去加日期，那样会跨月错位（曾把 12/11–12/31 写成 12/11–1/1）。 */
@@ -4216,17 +4907,20 @@ details.card.fold-card{
 
   /* 周转沙盒主函数。f 是表单参数，base 是 carCalc 的结果（一辆车的账）。 */
   /* ---------- 厂家直送口径（模式一通道业务专用） ----------
-     口径来源：木片厂借我方户头报价给纸厂、货直送纸厂；钱由纸厂付、我方转付木片厂，
-     我方不垫资，只收到厂绝干吨 × 通道费。
+     第 22 期修正：用户明确说「这个周转计算应该不用跳过，毕竟这还是赚钱的，只是没有垫付钱而已」。
+     ------------------------------------------------------------
+     上一版（第 7 期）把直送当成「不占用资金」直接跳过整个周转计算，只留
+     「日发车 × 净利」，连周转天数、月表在途、收益率全部置 0。这是错的：
+       · 直送**确实赚钱**，赚钱就该有周转、有年化、有月表；
+       · 直送**确实不垫本金**，所以「本金够不够发车」这个问题不存在
+         —— 这是唯一该跳过的判断，不是整个计算。
+       · 钱是「先进我账、再转给木片厂」，中间那几天我账上确实有这笔钱在途，
+         这叫资金占用（虽然占用的是别人的钱，但占位是真的）。
 
-     ★为什么不复用普通口径、只把 M 设成无穷大：
-       普通口径的一切数字（年化收益率、扣息后年利润、峰值占用、单利/复利…）
-       都建立在"本金会被占住 T 天"这个前提上。直送没有本金，这些指标不但算不出来，
-       摆出来还会误导 —— 收益率分母是 0、"峰值占用"永远是 0、单利复利结果完全一样。
-       与其显示一堆 0，不如直说：这条业务只看「一年能发几车 × 每车赚多少」。
-
-     回传结构与普通口径保持一致（视图层不用分叉），但 state 单独标成 'direct'，
-     让视图把「资金类」指标整块换成直送口径的说明。 */
+     所以现在：账期照算（t1 / T / 周转轮数 / 月表在途与可用），
+     只把「本金约束」拿掉 —— 发车量由手填的日发车决定，不由本金决定。
+     ★新增入参 payMillDays：纸厂预付款到账后，我转付木片厂要几天（手填）。
+       这个天数决定「转付在途占用」，也决定直送的真实资金效率。 */
   function fundCalcDirect(f, base) {
     f = f || {}; base = base || {};
     var net = num(base.net);
@@ -4237,33 +4931,85 @@ details.card.fold-card{
     /* 日发车上限：手填优先；没填按 1 车/天兜底（否则年发车恒为 0，整块数字全空） */
     var realCap = Math.max(0, num(f.realCapDay));
     var perDay = realCap > 0 ? realCap : 1;
-    var carsYr = Math.round(perDay * D);
-    var profitYr = carsYr * net;
+
+    /* ---- 账期：与普通口径同一套公式，只是「上游付款天数」换成手填的转付天数 ---- */
+    var C = Math.max(0, num(base.capNeed != null ? base.capNeed : base.costTax));
+    var dPayMill = Math.max(0, num(f.payMillDays));    // 预付款到账 → 转付木片厂（手填）
+    var dTr = Math.max(0, num(f.transitDays));
+    var preDay = Math.max(0, Math.min(3, Math.round(num(f.preDay))));
+    var dLab = Math.max(0, num(f.labDays));
+    var dTail = Math.max(0, num(f.tailDays));
+    var dCo = Math.max(0, num(f.collectDays));
+    var seq = dLab + dTail + dCo;
+    var dMl = Math.max(0.5, seq);
+    var t1 = Math.max(0.5, dTr + preDay);              // 车发出 → 纸厂预付款到账
+    /* 收齐尾款：车发出 → 报告 → 尾款 → 回款。直送不涉及"我垫上游"，故不含 dPayMill */
+    var T = Math.max(t1 + 0.5, dTr + dMl);
+    var tap = Math.max(0, T - t1);
+    /* 转付在途占用：预付款到我账上之后、转给木片厂之前的这几天 */
+    var payGap = Math.min(dPayMill, t1 + tap);
+    var turnsYr = T > 0 ? D / T : 0;
+
+    /* ---- 预付款额：磅单湿吨 × preMoist% × 当日价 × prePct% ---- */
+    var m = num(base.moist != null ? base.moist : f.moist);
+    m = Math.min(0.95, Math.max(0.01, m > 1 ? m / 100 : m));
+    var pm = Math.max(1, Math.min(100, num(f.preMoist) > 0 ? num(f.preMoist) : 50)) / 100;
+    var pp = Math.max(1, Math.min(100, num(f.prePct) > 0 ? num(f.prePct) : 80)) / 100;
+    var cov = (pm * pp) / Math.max(0.05, 1 - m);
+    var rev = num(base.rev) > 0 ? num(base.rev) : (C > 0 ? C / 0.9 : 0);
+    var adv = Math.max(0, rev * cov);
+    var rest = Math.max(0, rev - adv);
+
+    /* ---- 逐日模拟：直送专用（发车量不受资金约束，只模拟转付在途）----
+       ★不能用 daySim：它的核心是「手上有几整车钱就发几整车」，会把发车量卡在
+         虚拟池上限。直送的钱不是我的，发车量只由手填日发车决定。
+       ★转付在途 = 钱已进我账、但还没转给木片厂的那几天的车数；乘单价即占用金额。 */
     var spans = monthSpans(D);
-    /* 月表按「每月运营天数 × 日发车」拆，与普通口径的月表列结构一致 */
-    var rows = [];
-    var cum = 0;
-    spans.spans.forEach(function (span) {
-      var c = Math.round(perDay * span);
-      cum += c * net;
-      rows.push({ cars: c, lock: 0, cashAvail: 0, cumProfit: cum });
+    var reinvest = !!f.reinvest;
+    var sim = daySimDirect(perDay, D, adv, rest, t1, T, payGap, spans.ends);
+    /* 补齐 daySim 的字段形状，视图层读的是同一套键，不必分叉 */
+    sim.profit = perDay * D * net;
+    var runCum = 0;
+    sim.rows.forEach(function (row) {
+      runCum = Math.round(perDay * row.to) * net;
+      row.cumProfit = runCum;
+      /* lock 已是金额（daySimDirect 按 adv/rest 分别记），不再乘单价 */
     });
-    var sim = { cars: carsYr, profit: profitYr, peak: 0, peakFull: 0, peakAll: 0, maxQ: perDay,
-      capAt: 0, rows: rows, daily: [], end: 0 };
+    sim.peak = sim.peakCars;
+    var carsYr = sim.cars;
+    var profitYr = sim.profit;
+
+    /* ---- 收益率：分母用「单车占用」而不是虚拟本金 ----
+       直送没有自有本金，用 M 做分母会算出几千个百分点，纯属误导。
+       真正有意义的是「每车净利 ÷ 单车占用」，即这笔过路生意每占用一元赚多少。 */
+    var perCarRate = C > 0 ? net / C : 0;
+    var interest = adv * (payGap / 365) * 0.0;         // 直送不计利息（钱不是我的）
+    var netYr = profitYr;
+
     return {
       state: 'direct', direct: true,
-      M: 0, C: Math.max(0, num(base.capNeed != null ? base.capNeed : base.costTax)), net: net,
-      T: 0, t1: 0, tap: 0, dUp: 0, dTr: 0, dMl: 0, dLab: 0, dTail: 0, dCo: 0, preDay: 0,
+      /* M/C 只是「一车过账金额」，不是本金；本金约束在直送下不存在（qCap = -1）。 */
+      M: C, virtualCap: 0, C: C, net: net,
+      T: T, t1: t1, tap: tap, dUp: dPayMill, dTr: dTr, dMl: dMl,
+      dLab: dLab, dTail: dTail, dCo: dCo, preDay: preDay,
+      dPayMill: dPayMill, payGap: payGap,
       D: D, dayRaw: dayRaw, dayCapped: dayCapped,
-      m: 0, cov: 0, rev: 0, adv: 0, rest: 0, gap: 0, I: 0,
-      realCap: realCap, perDay: perDay, r: 0, seq: 0,
-      qCap: 0, q: perDay, cars: carsYr, binding: 'direct',
-      turnsYr: 0, profitYr: profitYr, rateYr: 0, rTurn: 0, profitCycle: 0,
-      nFull: perDay, nAll: perDay, advCover: 0, util: 0, idle: 0,
-      interest: 0, netYr: profitYr, realRate: 0, beRate: 0,
-      profitMonth: profitYr / 12, peak: 0, headroom: 0, lateTol: 0, peakPct: 0,
+      m: m, cov: cov, rev: rev, adv: adv, rest: rest, gap: 0, I: adv * payGap,
+      realCap: realCap, perDay: perDay, r: 0, seq: seq,
+      /* 本金不构成约束 → qCap 显示为「不限」用 -1 表示，q 就是日发车 */
+      qCap: -1, q: perDay, cars: carsYr, binding: 'direct',
+      turnsYr: turnsYr, profitYr: profitYr,
+      /* 收益率用每车占用做分母；rateYr 保留同名字段供视图层统一取值 */
+      rateYr: perCarRate, perCarRate: perCarRate,
+      rTurn: turnsYr > 0 ? profitYr / turnsYr : 0,
+      profitCycle: turnsYr > 0 ? profitYr / turnsYr : 0,
+      nFull: perDay, nAll: perDay, advCover: rev > 0 ? adv / rev : 0,
+      util: 1, idle: 0,
+      interest: interest, netYr: netYr, realRate: perCarRate, beRate: 0,
+      profitMonth: profitYr / 12, peak: sim.peak, headroom: 0,
+      lateTol: T > 0 ? Math.max(0, T - 1) : 0, peakPct: 0,
       profitPerCar: net,
-      sim: sim, spans: spans, reinvest: false
+      sim: sim, spans: spans, reinvest: reinvest
     };
   }
   W.fundCalcDirect = fundCalcDirect;
@@ -4271,14 +5017,8 @@ details.card.fold-card{
   function fundCalc(f, base) {
     f = f || {}; base = base || {};
     var M = Math.max(0, num(f.cap));
-    /* ★厂家直送（模式一通道业务）：钱全程不进我方口袋 —— 木片厂借我方户头报给纸厂、
-       直送纸厂，我方只按到厂绝干吨收通道费。所以：
-         · 不需要投入资金，本金不构成约束（qCap 无意义）；
-         · 没有垫资，就谈不上"资金占用/周转/利息"——单利复利、预付款比例、预付款折算
-           这些**全是计息口径的产物**，直送下无意义；
-         · 唯一还能算的是：手填「实际日发车」× 运营天数 = 年发车，年利润 = 年发车 × 每车净利。
-       兜底：手填了本金也不当约束（口径上不存在"够不够钱发车"这个问题），
-       但若手填了日发车上限就用它；没填就按 1 车/天，至少让年发车有个数。 */
+    /* ★厂家直送（模式一通道业务）：本金不构成约束，但周转照算。
+       详见 fundCalcDirect 的注释——第 22 期用户明确否掉了"跳过周转"的做法。 */
     var direct = !!f.direct;
     if (direct) return fundCalcDirect(f, base);
     /* 单车垫资优先取 capNeed（模式一按付款额算），没有就退回含税成本 */
@@ -4311,7 +5051,15 @@ details.card.fold-card{
     var pp = Math.max(1, Math.min(100, num(f.prePct) > 0 ? num(f.prePct) : 80)) / 100;
     var cov = (pm * pp) / Math.max(0.05, 1 - m);
     var rev = num(base.rev) > 0 ? num(base.rev) : (C > 0 ? C / 0.9 : 0);
-    var adv = Math.max(0, rev * cov);
+    /* ★第 22 期：车板价双计量 —— 预付款按**纸厂磅**算，不按木片厂磅。
+       用户原话：「送到纸厂出的吨数，只是为了计算预付款而已。」
+       base.advWet（纸厂磅湿吨）与 base.pd（纸厂价）都有值时直接乘，不走 cov 反推
+       —— 反推用的是木片厂磅，会把预付款按错的湿吨算（差一个 wetMill/wetBuy 的比值）。
+       其他模式（一、三）没有 advWet，仍走 cov，口径不变。 */
+    var advWet = num(base.advWet), advPd = num(base.pd);
+    var adv = (advWet > 0 && advPd > 0)
+      ? advWet * pm * advPd * pp
+      : Math.max(0, rev * cov);
     var rest = Math.max(0, rev - adv);
     var gap = Math.max(0, C - adv);
     var I = C * t1 + gap * tap;
@@ -4319,7 +5067,9 @@ details.card.fold-card{
     var o = { M: M, C: C, net: net, T: T, t1: t1, tap: tap, dUp: dUp, dTr: dTr, dMl: dMl,
       dLab: dLab, dTail: dTail, dCo: dCo, preDay: preDay, D: D,
       dayRaw: dayRaw, dayCapped: dayCapped,
-      m: m, cov: cov, rev: rev, adv: adv, rest: rest, gap: gap, I: I, realCap: realCap, r: r, seq: seq };
+      m: m, cov: cov, rev: rev, adv: adv, rest: rest, gap: gap, I: I, realCap: realCap, r: r, seq: seq,
+      /* 双计量口径回传：视图层要能说清「预付款按纸厂磅 advWet、采购按木片厂磅」 */
+      advWet: advWet, advPd: advPd, basis: advWet > 0 ? 'mill' : 'est' };
 
     var zero = { qCap: 0, q: 0, cars: 0, binding: 'money', turnsYr: 0, profitYr: 0, rateYr: 0,
       rTurn: 0, profitCycle: 0, nFull: 0, nAll: 0, advCover: 0, util: 0, idle: 0,
@@ -4386,6 +5136,67 @@ details.card.fold-card{
     });
   }
   W.fundCalc = fundCalc;
+
+  /* ============================================================
+   * 上游服务费月末结算单（第 20 期）
+   * ------------------------------------------------------------
+   * 用户确认的口径：「服务商是按车（绝干吨×单价）计价，然后每月月底支付一次」。
+   * 所以：每记一车就计提一笔应付款（按服务商挂账），月底汇总一次性付款核销。
+   *
+   * 返回按月分组、组内按服务商分组：
+   *   [{ ym:'2026-12', provs:[{prov, cars, dry, gross, paid, open, rows:[...]}], gross, paid, open }]
+   * paid 取 cash 事件里 memo/kind 标记为服务费的付款（或往来方=服务商的付款）。
+   * ★核销采用「按服务商按月净额冲减」：付多了就是预付（open 为负），绝不吞掉。
+   * ============================================================ */
+  function svcSettle(events, settings) {
+    var st = settings || {};
+    var rows = [], byKey = {};
+    (events || []).forEach(function (e) {
+      if (!e || e.reversed) return;
+      if (['channel', 'purchase', 'ship'].indexOf(e.type) < 0) return;
+      var SV = svcFee(e, st);
+      if (!(SV.gross > 0)) return;
+      var ym = String(e.date || '').slice(0, 7) || '未定月份';
+      var prov = e.svcProv || '（未指定服务商）';
+      var k = ym + '|' + prov;
+      if (!byKey[k]) {
+        byKey[k] = { ym: ym, prov: prov, cars: 0, dry: 0, gross: 0, paid: 0, rows: [] };
+        rows.push(byKey[k]);
+      }
+      var g = byKey[k];
+      g.cars++; g.dry += SV.D; g.gross += SV.gross;
+      g.rows.push({ evId: e.id, date: e.date || '', plate: e.plate || '', type: e.type,
+        mill: e.mill || '', cat: e.cat || '', D: SV.D, fee: SV.fee, gross: SV.gross });
+    });
+    /* 付款核销：cash 事件里 direction='out' 且往来方命中服务商名的，按当月归组
+       （付款日期所在月）。服务费付款通常就是次月月初付上月，故按付款月归组后
+       在月度层做净额，不强行匹配到具体车 —— 车级对账由服务商结算单原件承担。 */
+    (events || []).forEach(function (e) {
+      if (!e || e.reversed || e.type !== 'cash') return;
+      if (String(e.direction || '') !== 'out') return;
+      var isSvc = String(e.cashKind || '') === 'svc' || /服务费/.test(String(e.memo || ''));
+      if (!isSvc) return;
+      var ym = String(e.date || '').slice(0, 7) || '未定月份';
+      var prov = e.party || '（未指定服务商）';
+      var k = ym + '|' + prov;
+      if (!byKey[k]) { byKey[k] = { ym: ym, prov: prov, cars: 0, dry: 0, gross: 0, paid: 0, rows: [] }; rows.push(byKey[k]); }
+      byKey[k].paid += num(e.amt);
+    });
+    rows.forEach(function (g) { g.open = g.gross - g.paid; });
+    /* 按月份聚合并倒序（最近月在前） */
+    var months = {}, out = [];
+    rows.forEach(function (g) {
+      if (!months[g.ym]) { months[g.ym] = { ym: g.ym, provs: [], gross: 0, paid: 0, open: 0, cars: 0 }; out.push(months[g.ym]); }
+      var m = months[g.ym];
+      m.provs.push(g); m.gross += g.gross; m.paid += g.paid; m.open += g.open; m.cars += g.cars;
+    });
+    out.sort(function (a, b) { return String(b.ym).localeCompare(String(a.ym)); });
+    out.forEach(function (m) {
+      m.provs.sort(function (a, b) { return b.gross - a.gross; });
+    });
+    return out;
+  }
+  W.svcSettle = svcSettle;
 
   W.C = C;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -4470,8 +5281,13 @@ details.card.fold-card{
       evId: ev.id, field: o.field, name: o.name, group: o.group,
       dir: o.dir, amt: num(o.amt), rate: num(o.rate),
       invNo: invNo, pending: o.dir === 'in' && !invNo && num(o.amt) > 0,
+      invLog: ev.invLog || [],
       kind: kindOf(ev), date: ev.date || '', party: ev.party || '',
-      mill: ev.mill || '', cat: ev.cat || '', note: o.note || ''
+      mill: ev.mill || '', cat: ev.cat || '', note: o.note || '',
+      /* 第 20 期补：车号与湿吨随票槽一起带出去。
+         用户原话「我不知道哪些票是出自同一车货」—— 一车的多张进项票共享同一个
+         evId，把车号带到清单上，同车的票才能被认出来。 */
+      plate: ev.plate || '', wet: num(ev.wet)
     };
   }
 
@@ -4479,6 +5295,17 @@ details.card.fold-card{
   function slotsOf(ev, settings) {
     var s = settings || {}, o = [];
     var wet = num(ev.wet), D = dryTon(ev.wet, ev.imp, ev.m);
+
+    /* 第 20 期：上游服务费票（三种模式都有）。放在最前面推入，
+       让"我付给服务商的钱"在票据表里紧跟主票，用户扫一眼就看到。
+       金额 = 绝干吨 × 服务费单价（含税），税率按 svcTicket。 */
+    var SV = W.svcFee ? W.svcFee(ev, settings) : { gross: 0, rate: 0, has: false };
+    if (SV.has && num(ev.svcFee) > 0) {
+      o.push(slot(ev, { field: 'svcInv', name: '上游服务费进项票 ' + ticketLabel(SV.rate),
+        group: '上游服务费票 ' + ticketLabel(SV.rate),
+        dir: 'in', amt: SV.gross, rate: SV.rate,
+        note: '付给 ' + (ev.svcProv || '下游服务商') + '；' + fmt(num(ev.svcFee), 2) + ' 元/干吨 × ' + fmt(D, 3) + ' 干吨' }));
+    }
 
     if (ev.type === 'channel') {
       var S = D * num(ev.pd), F = D * num(ev.feePerDry);
@@ -4536,9 +5363,35 @@ details.card.fold-card{
   }
   W.allSlots = allSlots;
 
-  /* ★ 待收票清单：精确到每张票（进项 + 票号空 + 金额>0） */
+  /* ★ 待收票清单：精确到每张票（进项 + 票号空 + 金额>0）
+     ★第 20 期：按「事件（=一车货）」聚在一起，同车的票连续排。
+       用户原话「我只知道一共有多少张票我还没收，但是不知道哪些票是出自同一车货」。
+       排序键 = 日期升序 + evId，保证同一车的多张票物理相邻；
+       再给每条槽位打上「本车第 N 张 / 共 M 张」与「同车合计」，
+       让用户一眼看出这几张票是同一车货开的。 */
   function pendingTickets(store) {
-    return allSlots(store).filter(function (x) { return x.pending; });
+    var list = allSlots(store).filter(function (x) { return x.pending; });
+    /* 统计每车（evId）总共几张待收票 */
+    var perCar = {};
+    list.forEach(function (x) { perCar[x.evId] = (perCar[x.evId] || 0) + 1; });
+    list.forEach(function (x) {
+      x.carTotal = perCar[x.evId] || 1;
+      x.carKey = x.plate || ('#' + String(x.evId).slice(-6));
+    });
+    /* 同车票连续：先按日期，再按 evId，最后按票槽在事件里的原始顺序 */
+    list.sort(function (a, b) {
+      var d = String(a.date).localeCompare(String(b.date));
+      if (d) return d;
+      var e = String(a.evId).localeCompare(String(b.evId));
+      if (e) return e;
+      return 0;
+    });
+    var seq = {};
+    list.forEach(function (x) {
+      seq[x.evId] = (seq[x.evId] || 0) + 1;
+      x.carSeq = seq[x.evId];
+    });
+    return list;
   }
   W.pendingTickets = pendingTickets;
 
@@ -4589,9 +5442,13 @@ details.card.fold-card{
     ];
 
     /* 02 到厂计量 */
+    /* ★第 20 期：含水率留空时按纸厂默认 50% 计，必须在单据上写明"这是估算"，
+       否则事后看单据会以为当时真有检测值。纸厂预付款阶段本就按扣 50% 水分结算。 */
+    var mBlank = W.mIsBlank ? W.mIsBlank(ev.m) : false;
     doc.s2 = [
       kv('到厂湿吨', fmt(ev.wet, 3) + ' t'), kv('扣杂', fmt(ev.imp, 3) + ' t'),
-      kv('含水率', fmt(ev.m, 1) + ' %'), kv('绝干吨 D', fmt(D, 4) + ' t', 'em')
+      kv('含水率', mBlank ? '按 50% 估算（未检测）' : fmt(ev.m, 1) + ' %', mBlank ? 'dang' : ''),
+      kv('绝干吨 D', fmt(D, 4) + ' t', 'em')
     ];
 
     var calc = null;
@@ -4728,6 +5585,16 @@ details.card.fold-card{
     /* 06 段票齐：用本单涉及事件的进项票槽（含已收），给出 need/got */
     doc.s6.stat = ticketStat(slots);
     doc.tickets = slots;
+    /* ★第 20 期：上游服务费单独一行挂在款项表末尾。
+       用户要求「所有模式随车自动带，单据列一行」—— 所以不管哪种模式都在这里补一行，
+       只在真有钱付出去（gross>0）时才出现，服务费为 0 的历史单据行为完全不变。 */
+    var svcD = W.svcFee ? W.svcFee(ev, settings) : { gross: 0, has: false };
+    if (svcD.has && svcD.gross > 0) {
+      doc.s4.items.push(pay('上游服务费（付 ' + (ev.svcProv || '服务商') + '）', 'out',
+        svcD.gross, svcD.rate, 'svcInv', findInv(slots, 'svcInv'),
+        fmt(num(ev.svcFee), 2) + ' 元/干吨 × ' + fmt(svcD.D, 3) + ' 干吨；计入成本、冲减利润；服务合同不征印花'));
+      doc.svc = svcD;
+    }
     return doc;
   }
   W.docOf = docOf;
@@ -4804,12 +5671,31 @@ details.card.fold-card{
       + kvHtml('本车收款', money(doc.s6.cashIn), 'em') + kvHtml('本车付款', money(doc.s6.cashOut))
       + kvHtml('资金净额', money(doc.s6.cashNet), 'em') + kvHtml('进项票齐备', btxt, st.done ? 'ok' : 'pend')
       + '</div>';
+    /* 上游服务费：按车计提、月末统一支付 —— 必须在本车说清楚，
+       否则看单据的人会以为这车现金流出里已经含了服务费。 */
+    var svcTxt = '';
+    if (doc.svc && doc.svc.gross > 0) {
+      svcTxt = '<div class="doc-note doc-svc">'
+        + '<b>上游服务费 ¥' + fmt(doc.svc.gross, 2) + '</b>'
+        + '（' + esc(doc.svc.prov || '未指定服务商') + '　' + fmt(doc.svc.D, 4) + ' 干吨 × '
+        + fmt(doc.svc.fee, 2) + ' 元/干吨，含 ' + esc(rateTxt(doc.svc.rate)) + ' 进项）'
+        + '　<span class="muted">按车计提、<b>月末统一支付</b>，不计入本车现金流出；已在往来账挂应付。</span>'
+        + '</div>';
+    }
     var tks = doc.tickets.length
       ? '<div class="tbl-wrap" style="margin-top:10px"><table class="tbl doc-tk"><thead><tr>'
         + '<th>票据</th><th>性质</th><th class="num">金额（含税）</th><th>税率</th><th>票号</th><th>状态</th></tr></thead><tbody>'
         + doc.tickets.map(function (t) {
-          var cell = t.invNo ? esc(t.invNo)
-            : '<input class="doc-inv" data-fill="' + esc(t.evId) + '|' + esc(t.field) + '" placeholder="填票号" autocomplete="off">';
+          /* ★第 20 期：已登记的票号也渲染成可编辑输入框 —— 用户反馈「输错了不能改」。
+             原实现一旦有票号就只输出纯文本，等于把纠错的路堵死。
+             改动史在 data.fillInvoiceField 里留痕，这里只显示"改过 N 次"。 */
+          var chg = Array.isArray(t.invLog) ? t.invLog.filter(function (x) { return x.f === t.field; }).length : 0;
+          var cell = '<input class="doc-inv' + (t.invNo ? ' has' : '') + '"'
+            + ' data-fill="' + esc(t.evId) + '|' + esc(t.field) + '"'
+            + ' value="' + esc(t.invNo || '') + '"'
+            + ' placeholder="填票号" autocomplete="off"'
+            + (chg ? ' title="已修改 ' + chg + ' 次"' : '') + '>'
+            + (chg ? '<span class="doc-chg">改' + chg + '</span>' : '');
           var state = t.dir === 'out' ? '<span class="muted">我方开票</span>'
             : (t.invNo ? '<span class="doc-ok">已收</span>' : (t.amt > 0 ? '<span class="doc-pend">待收</span>' : '<span class="muted">金额待定</span>'));
           return '<tr><td>' + esc(t.name) + '</td><td>' + (t.dir === 'in' ? '进项' : '销项') + '</td>'
@@ -4818,7 +5704,7 @@ details.card.fold-card{
         }).join('') + '</tbody></table></div>'
       : '<div class="doc-note">本单无进项票（自有厂内部加工：无进项、无应付）。</div>';
     var note6 = doc.s6.note ? '<div class="doc-note">' + esc(doc.s6.note) + '</div>' : '';
-    h += seg('06', '资金与票据齐备', s6 + tks + note6, '收付实现制');
+    h += seg('06', '资金与票据齐备', s6 + svcTxt + tks + note6, '收付实现制');
 
     h += '<div class="doc-foot">单据数字全部由事件流水 + 计算引擎派生，票号回填只做勾稽、不改已结转成本。</div>';
     h += '</div>';
@@ -4850,12 +5736,32 @@ details.card.fold-card{
       h += '<div class="empty">✓ 所有进项票已登记（或本单无进项票）。</div>';
       return h;
     }
+    /* 明细表（第 20 期：加「车号」列 + 同车合并分组）
+       同一车的多张票物理相邻，并在车号格里标「1/2、2/2」，
+       用户不用点进单据就知道这几张票是同一车货开的。 */
+    var multiCar = list.filter(function (x) { return x.carTotal > 1; }).length;
+    if (multiCar) {
+      h += '<div class="pd-tip">本列表按车聚合：<b>' + multiCar + ' 张票</b>分属某车的多张进项票。'
+        + '同一车的票已排在相邻行，车号后标注「第几张 / 共几张」。</div>';
+    }
     h += '<div class="tbl-wrap"><table class="tbl pd-tbl"><thead><tr>'
-      + '<th>日期</th><th>业务</th><th>往来方 / 厂</th><th>票据</th><th class="num">金额（含税）</th>'
+      + '<th>日期</th><th>车号</th><th>业务</th><th>往来方 / 厂</th><th>票据</th><th class="num">金额（含税）</th>'
       + '<th>税率</th><th>票号回填</th><th>操作</th></tr></thead><tbody>';
-    list.forEach(function (t) {
-      h += '<tr data-pdrow="' + esc(t.evId) + '|' + esc(t.field) + '">'
-        + '<td>' + esc(t.date) + '</td><td>' + esc(MODE_NAME[t.kind] || t.kind) + '</td>'
+    list.forEach(function (t, i) {
+      var carTxt = esc(t.carKey || '—');
+      if (t.carTotal > 1) {
+        carTxt += '<span class="pd-car-tag">' + t.carSeq + '/' + t.carTotal + '</span>';
+      }
+      /* 同车视觉分组：同 evId 的行加左侧竖条，一车结束时加虚线分隔 */
+      var prev = list[i - 1], next = list[i + 1];
+      var cls = '';
+      if (t.carTotal > 1 || (prev && prev.evId === t.evId) || (next && next.evId === t.evId)) cls += ' pd-grp';
+      if (prev && prev.evId === t.evId && (!next || next.evId !== t.evId)) cls += ' pd-grp-b';
+      h += '<tr class="' + cls.trim() + '" data-pdrow="' + esc(t.evId) + '|' + esc(t.field) + '"'
+        + ' data-pdcar="' + esc(t.evId) + '">'
+        + '<td>' + esc(t.date) + '</td>'
+        + '<td class="pd-car">' + carTxt + '</td>'
+        + '<td>' + esc(MODE_NAME[t.kind] || t.kind) + '</td>'
         + '<td>' + esc(t.party || t.mill || '—') + '</td><td>' + esc(t.name) + '</td>'
         + '<td class="num">' + money(t.amt) + '</td><td>' + esc(rateTxt(t.rate)) + '</td>'
         + '<td><input class="pd-inv" data-pdfill="' + esc(t.evId) + '|' + esc(t.field) + '" placeholder="输入票号" autocomplete="off"></td>'
@@ -4863,9 +5769,49 @@ details.card.fold-card{
     });
     h += '</tbody></table></div>';
     h += '<div class="btn-row" style="margin-top:10px"><button class="btn" id="pdSaveAll">批量登记已填票号</button>'
-      + '<span class="kv-note" id="pdHint">共 ' + list.length + ' 张待收票；可逐张登记，也可一次填多个票号后批量登记。</span></div>';
+      + '<span class="kv-note" id="pdHint">共 ' + list.length + ' 张待收票、涉 '
+      + Object.keys(list.reduce(function (m, x) { m[x.evId] = 1; return m; }, {})).length
+      + ' 车货；可逐张登记，也可一次填多个票号后批量登记。</span></div>';
+    h += doneTicketHTML(store);
     return h;
   }
+
+  /* ============================================================
+   * 已登记票号（可改）—— 第 20 期
+   * ------------------------------------------------------------
+   * 用户第 6 条原话：「待收票清单里…如果不小心输错票号的话也是不可以更改，对吗？」
+   * 票号一登记就从「待收」清单里消失，纠正入口随之消失。
+   * 这里把已登记的进项票单独列出来，票号直接可编辑（可改、可清空=退回待收票）。
+   * 默认折叠，不干扰「还有几张没收」这个主诉求。
+   * ============================================================ */
+  function doneTicketHTML(store) {
+    var list = allSlots(store).filter(function (x) { return x.dir === 'in' && x.amt > 0 && x.invNo; });
+    if (!list.length) return '';
+    list.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    list.forEach(function (x) {
+      var k = x.plate || ('#' + String(x.evId).slice(-6));
+      x.carKey = k;
+    });
+    var h = '<details class="card fold-card pd-done"><summary>已登记票号（' + list.length
+      + ' 张，可修改）<span class="kv-note">输错了在这里改，清空=退回待收票</span></summary>';
+    h += '<div class="tbl-wrap"><table class="tbl pd-tbl"><thead><tr>'
+      + '<th>日期</th><th>车号</th><th>业务</th><th>票据</th><th class="num">金额（含税）</th>'
+      + '<th>票号（可直接改）</th></tr></thead><tbody>';
+    list.forEach(function (t) {
+      var chg = Array.isArray(t.invLog) ? t.invLog.filter(function (y) { return y.f === t.field; }).length : 0;
+      h += '<tr><td>' + esc(t.date) + '</td>'
+        + '<td class="pd-car">' + esc(t.carKey) + '</td>'
+        + '<td>' + esc(MODE_NAME[t.kind] || t.kind) + '</td>'
+        + '<td>' + esc(t.name) + '</td>'
+        + '<td class="num">' + money(t.amt) + '</td>'
+        + '<td><input class="pd-inv has" data-pdfill="' + esc(t.evId) + '|' + esc(t.field) + '"'
+        + ' value="' + esc(t.invNo) + '" autocomplete="off">'
+        + (chg ? '<span class="doc-chg">改' + chg + '</span>' : '') + '</td></tr>';
+    });
+    h += '</tbody></table></div></details>';
+    return h;
+  }
+  W.doneTicketHTML = doneTicketHTML;
   W.pendingHTML = pendingHTML;
 
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -4932,11 +5878,30 @@ details.card.fold-card{
   function fillCatSel(id, millName, blank, keep) {
     var el = $(id); if (!el) return [];
     var rows = millName ? store.catRows(millName) : [];
+    /* ★第 20 期：品类控件有三种宿主 —— 录入页是「input+datalist」（可手填），
+       原木加工页仍是 select。这里按实际元素类型分派，别再一律写 <option>，
+       否则往 input.innerHTML 里塞 option 等于什么都没做（静默失效，最难查）。 */
+    if (el.tagName === 'INPUT') {
+      var dlId = { m1Cat: 'm1CatList', m2Cat: 'm2CatList', shCat: 'shCatList' }[id];
+      if (dlId) fillDl(dlId, rows.map(function (r) { return r.n; }));
+      var want2 = keep || el.value;
+      if (!want2) {
+        var f2 = null;
+        for (var j = 0; j < rows.length; j++) if (rows[j].p > 0) { f2 = rows[j]; break; }
+        if (f2 || rows.length) el.value = (f2 || rows[0]).n;
+      }
+      return rows;
+    }
     var html = blank ? '<option value="">' + (typeof blank === 'string' ? blank : '请选择') + '</option>' : '';
     rows.forEach(function (r) {
       html += '<option value="' + esc(r.n) + '">' + esc(r.n + (r.p > 0 ? '' : '（停收）')) + '</option>';
     });
     if (!millName) html = '<option value="">先选纸厂</option>';
+    /* 第 21 期：纸厂一个品类都没设时给明确指引，别只留一个空下拉让人无从下手。
+       品类是必填项，用户看到这句就知道该去设置页补档案。 */
+    else if (!rows.length) {
+      html += '<option value="">（该纸厂还没设品类，请到设置 → 纸厂档案里添加）</option>';
+    }
     el.innerHTML = html;
     var want = keep || el.value;
     if (want && Array.prototype.some.call(el.options, function (o) { return o.value === want; })) el.value = want;
@@ -4957,6 +5922,9 @@ details.card.fold-card{
     for (var i = 0; i < rows.length; i++) if (rows[i].p > 0) { pick = rows[i]; break; }
     setv(catSel, pick ? pick.n : '');
     setv(priceInput, pick && pick.p > 0 ? pick.p : '');
+    /* 第 20 期：品类改成输入框后，候选源也要跟着这个厂刷新 */
+    var dlId = { m1Cat: 'm1CatList', m2Cat: 'm2CatList', shCat: 'shCatList' }[catSel];
+    if (dlId) fillDl(dlId, rows.map(function (r) { return r.n; }));
     return pick;
   }
   function chipMillNames(coop) {
@@ -4971,6 +5939,36 @@ details.card.fold-card{
     if (!pid || pid.value.trim() !== '') return; // 用户已填就不覆盖
     var p = store.priceAt(mill, cat, today());
     if (p > 0) setv(priceInput, p);
+  }
+
+  /* ---------- 上游服务费：按「服务商 × 纸厂」自动带出单价（第 20 期） ----------
+     用户口径：所有模式随车自动带；同一家服务商对不同厂区收费不同。
+     ★只在输入框为空时带出，绝不覆盖用户手改过的值 —— 服务商临时调价时用户要能手改。
+     服务商没选或该厂区没配档价时不清空、不猜价，留空让用户看到"没带出来"自己去填。 */
+  /* 下游服务商与服务费：第 21 期起不再由用户录入，改为「选完纸厂自动带出」。
+     ★用户口径：「在台账里只要选择了纸厂，就自动挑选下游服务商的服务价就可以，
+       这个是每一车都会产生的。」
+     所以这里只负责把结果写进只读展示框 + 备注，真正的值在保存时由
+     store.svcByMill(mill) 现查一次（避免展示与入库不一致）。 */
+  function autoSvcFee(millSel, viewId, noteId) {
+    var mill = val(millSel);
+    var r = store.svcByMill(mill);
+    var note = noteId ? $(noteId) : null;
+    var v = $(viewId);
+    if (v) {
+      v.value = !mill ? '选纸厂后自动带出'
+        : r.src === 'matched' ? (r.prov + '　¥' + fmt(r.fee, 2) + ' 元/干吨')
+        : '该纸厂未配服务商，本车不计服务费';
+    }
+    if (note) {
+      note.textContent = !mill ? ''
+        : r.src === 'matched'
+          ? ('开 ' + (r.ticket === '0' ? '免税/无票' : r.ticket + '% 票') + '，按绝干吨 × 单价计提、月末统一付'
+             + (r.multi > 1 ? '（该纸厂有 ' + r.multi + ' 家服务商，取档案第一家，可在设置里调整顺序）' : ''))
+        : r.src === 'noProv' ? '设置里还没有下游服务商，本车不计服务费'
+        : '该纸厂没配服务商单价，到设置 → 下游服务商里给它定价';
+    }
+    return r;
   }
 
   /* ---------- 设置页：档案合并维护 ---------- */
@@ -5003,6 +6001,9 @@ details.card.fold-card{
      旁边直接挂该厂的报价档位。 */
   var ARCH_DEFS = [
     { type: 'mill', label: '纸厂与报价', ph: '纸厂名称', special: 'millPx' },
+    /* 第 20 期：下游服务商。名字 + 按厂区的服务单价（元/干吨），放左栏跟着报价走，
+       因为这两张卡是同一件事的两面：一张管「卖多少」，一张管「送这家的路上要付多少」。 */
+    { type: 'svcProv', label: '下游服务商与厂区服务费', ph: '服务商名称', special: 'svcProv' },
     { type: 'chipMill', label: '木片厂', ph: '木片厂名称', special: 'chipMill' },
     { type: 'supplier', label: '供货商（原木）', ph: '供货商名称' },
     { type: 'procMill', label: '加工厂', ph: '加工厂名称', special: 'procMill' },
@@ -5026,11 +6027,13 @@ details.card.fold-card{
       var title = '<div class="card-h">' + esc(def.label) + ' <span class="badge">' + n + ' 项</span></div>';
       var body = '';
       if (def.special === 'millPx') body = archMillPx(def);
+      else if (def.special === 'svcProv') body = archSvcProv(def);
       else if (def.special === 'chipMill') body = archChipMill(def);
       else if (def.special === 'procMill') body = archProcMill(def);
       else body = archSimple(def);
       wrap.innerHTML = title + body;
-      (def.special === 'millPx' ? colL : colR).appendChild(wrap);
+      /* 第 20 期：服务商卡也进左栏（与纸厂/报价同栏，业务上强相关） */
+      ((def.special === 'millPx' || def.special === 'svcProv') ? colL : colR).appendChild(wrap);
     });
     bindArchiveEvents();
     renderPxBoard();
@@ -5053,6 +6056,52 @@ details.card.fold-card{
     }
     html += archPx(def);
     return html;
+  }
+
+  /* 下游服务商卡（第 20 期）：一家服务商一组，组内按厂区配服务单价（元/干吨）。
+     为什么长这样：用户说「不同厂区收取的服务费不一样」，所以单价必须挂在
+     「服务商 × 纸厂」这一对上，不能只挂在服务商身上，也不能只挂在纸厂身上。 */
+  function archSvcProv(def) {
+    var html = '<div class="arch-add"><input data-add="svcProv" placeholder="' + esc(def.ph) + '">'
+      + '<button class="btn sm primary" data-addbtn="svcProv">添加服务商</button></div>';
+    var provs = store.archives('svcProv') || [];
+    if (!provs.length) {
+      return html + '<div class="empty">还没有服务商。添加后可为每个厂区分别设服务单价（元/干吨）。</div>';
+    }
+    var mills = (store.archives('mill') || []).map(function (m) { return m.name; });
+    html += '<div class="arch-svc">';
+    provs.forEach(function (p) {
+      var ch = p.charges || [];
+      html += '<div class="svc-row" data-svc="' + esc(p.id) + '">'
+        + '<div class="svc-head"><b>' + esc(p.name) + '</b>'
+        + '<span class="kv-note">' + ch.length + ' 个厂区</span>'
+        /* 第 21 期：服务费票种在档案里配一次，录入页不再问（用户要求不做业务录入） */
+        + '<select class="svc-tk" data-svctk="' + esc(p.id) + '">'
+        + ['6', '3', '1', '0'].map(function (v) {
+            var lb = v === '6' ? '6% 专票' : v === '3' ? '3%' : v === '1' ? '1% 小规模' : '免税/无票';
+            return '<option value="' + v + '"' + (String(p.ticket || '6') === v ? ' selected' : '') + '>' + lb + '</option>';
+          }).join('')
+        + '</select>'
+        + '<button class="btn sm" data-svcadd="' + esc(p.id) + '">＋厂区</button>'
+        + '<span class="x" data-del="svcProv" data-id="' + esc(p.id) + '">×</span></div>';
+      if (!ch.length) html += '<div class="kv-note">还没配厂区单价，这个厂的车不计服务费。</div>';
+      ch.forEach(function (c, i) {
+        html += '<div class="svc-chg">'
+          + '<select data-svcmill="' + esc(p.id) + '" data-i="' + i + '">'
+          + '<option value="">选厂区</option>'
+          + mills.map(function (mn) {
+              return '<option value="' + esc(mn) + '"' + (mn === c.mill ? ' selected' : '') + '>' + esc(mn) + '</option>';
+            }).join('')
+          + '</select>'
+          + '<input type="number" step="0.01" data-svcfee="' + esc(p.id) + '" data-i="' + i
+          + '" value="' + (num(c.fee) || '') + '" placeholder="元/干吨">'
+          + '<span class="unit">元/干吨</span>'
+          + '<span class="x" data-svcdel="' + esc(p.id) + '" data-i="' + i + '">×</span>'
+          + '</div>';
+      });
+      html += '</div>';
+    });
+    return html + '</div>';
   }
 
   function archSimple(def) {
@@ -5164,6 +6213,60 @@ details.card.fold-card{
         if (row) { row[field] = s.value; store.setSettings({}); renderArchives(); refreshAllSelects(); toast('已更新'); }
       };
     });
+    /* ---------- 下游服务商：厂区单价增删改（第 20 期） ----------
+       ★每次改动都要让「同厂区不许重复」生效，否则同一服务商同一厂区两条档价，
+         录入时先命中哪条全凭数组顺序，等于价格的隐性 bug。 */
+    function svcSave(id, mutate) {
+      var p = store.findArchive('svcProv', function (r) { return r.id === id; });
+      if (!p) return;
+      if (!Array.isArray(p.charges)) p.charges = [];
+      mutate(p);
+      /* 同厂区去重：保留最后一条（用户刚改的那条） */
+      var seen = {}, keep = [];
+      p.charges.slice().reverse().forEach(function (c) {
+        var k = String(c.mill || '');
+        if (!k || seen[k]) return;
+        seen[k] = 1; keep.push(c);
+      });
+      p.charges = keep.reverse();
+      store.setSettings({});            // 借用一次 flush，把档案改动落盘
+      renderArchives(); refreshAllSelects();
+    }
+    box.querySelectorAll('[data-svcadd]').forEach(function (b) {
+      b.onclick = function () {
+        svcSave(b.getAttribute('data-svcadd'), function (p) { p.charges.push({ mill: '', fee: 0 }); });
+        toast('已加一行，选厂区后填单价');
+      };
+    });
+    box.querySelectorAll('[data-svcdel]').forEach(function (x) {
+      x.onclick = function () {
+        var id = x.getAttribute('data-svcdel'), i = num(x.getAttribute('data-i'));
+        svcSave(id, function (p) { p.charges.splice(i, 1); });
+        toast('已删除该厂区档价');
+      };
+    });
+    box.querySelectorAll('[data-svcmill]').forEach(function (s) {
+      s.onchange = function () {
+        var id = s.getAttribute('data-svcmill'), i = num(s.getAttribute('data-i'));
+        svcSave(id, function (p) { if (p.charges[i]) p.charges[i].mill = s.value; });
+      };
+    });
+    box.querySelectorAll('[data-svcfee]').forEach(function (inp) {
+      /* 失焦才写库：边打边写会把 "3" → "30" 的中间态也存一遍，日志与去重都乱 */
+      inp.onblur = function () {
+        var id = inp.getAttribute('data-svcfee'), i = num(inp.getAttribute('data-i'));
+        var v = num(inp.value);
+        svcSave(id, function (p) { if (p.charges[i]) p.charges[i].fee = v; });
+        toast(v > 0 ? '已更新服务单价' : '服务单价须大于 0', !(v > 0));
+      };
+    });
+    box.querySelectorAll('[data-svctk]').forEach(function (s) {
+      s.onchange = function () {
+        var id = s.getAttribute('data-svctk');
+        svcSave(id, function (p) { p.ticket = s.value; });
+        toast('服务费票种已改为 ' + (s.value === '0' ? '免税/无票' : s.value + '%'));
+      };
+    });
     var pxRef = box.querySelector('[data-pxrefresh]');
     if (pxRef) pxRef.onclick = function () { refreshQuotes(true); };
     /* 粘贴正文解析：这条是真能用的路 —— 微信正文复制出来是纯文本，直接认厂/品类/价 */
@@ -5228,15 +6331,37 @@ details.card.fold-card{
 
   /* ---------- 刷新所有录入页下拉 ---------- */
   function refreshAllSelects() {
-    var mills = names('mill'), plates = names('plate'), cats = catsOf(val('m1Mill'));
+    var mills = names('mill'), plates = names('plate');
     var sups = names('supplier'), procs = names('procMill');
-    fillSel('m1Mill', mills, '请选择'); fillSel('m1Cat', cats, '请选择'); fillSel('m1Plate', plates, '—'); fillSel('m1ChipMill', chipMillNames('channel'), '请选择');
-    fillSel('m2Mill', mills, '请选择'); fillSel('m2Cat', catsOf(val('m2Mill')), '请选择'); fillSel('m2Plate', plates, '—'); fillSel('m2ChipMill', chipMillNames('purchase'), '请选择');
+    fillDl('plateList', plates);
+    /* 木片厂可手填：空档案时 select 只有空选项，配必填会把入口锁死 */
+    fillDl('chipMillChList', chipMillNames('channel'));
+    fillDl('chipMillPuList', chipMillNames('purchase'));
+    fillSel('m1Mill', mills, '请选择');
+    fillSel('m2Mill', mills, '请选择');
     fillSel('plSup', sups, '请选择'); fillSel('plMill', procs, '请选择'); fillSel('plCat', catsOf(val('plMill')), '请选择');
     fillSel('prMill', procs, '请选择'); fillSel('prCat', catsOf(val('prMill')), '请选择');
-    fillSel('shMill', mills, '请选择'); fillSel('shCat', catsOf(val('shMill')), '请选择'); fillSel('shPlate', plates, '—');
+    fillSel('shMill', mills, '请选择');
     fillSel('exCat', names('expCat'), '请选择');
+    /* 第 21 期：品类改回 <select>（完整下拉）。用户反馈「纸厂品类不完整」——
+       原来是 input+datalist，点开是空的、要手打才出候选，看起来就像档位丢了。
+       现在按当前纸厂把全部档位列全（含停收标注）。 */
+    fillCatSel('m1Cat', val('m1Mill'), '请选择');
+    fillCatSel('m2Cat', val('m2Mill'), '请选择');
+    fillCatSel('shCat', val('shMill'), '请选择');
+    /* 下游服务商与服务费：随纸厂同步刷新只读展示 */
+    autoSvcFee('m1Mill', 'm1SvcView', 'm1SvcNote');
+    autoSvcFee('m2Mill', 'm2SvcView', 'm2SvcNote');
+    autoSvcFee('shMill', 'shSvcView', 'shSvcNote');
     syncProcMill();
+  }
+
+  /* 填充 datalist（第 20 期）：品类/车号的可选提示源 */
+  function fillDl(id, list) {
+    var el = $(id); if (!el) return;
+    el.innerHTML = (list || []).map(function (n) {
+      return '<option value="' + esc(typeof n === 'string' ? n : n.name) + '"></option>';
+    }).join('');
   }
 
   function syncProcMill() {
@@ -5249,47 +6374,140 @@ details.card.fold-card{
     ['prFee', 'prFeeTk', 'prFeeInv'].forEach(function (id) { var e = $(id); if (e) e.disabled = !!own; });
   }
 
+  /* ---------- 必填校验（第 20 期） ----------
+     用户原话：「凡是带星号的信息都要录入完成后才可以记一笔，没有完成的项将用红字提醒还有哪项没有完成」。
+     做法：把每个页签的「字段 id → 中文名」列成表，保存前逐项检查。
+     ★为什么不靠 HTML required：本软件大量控件是 select + 数字框，原生校验气泡在手机上会挡住表单，
+       且 v1 起就没用过 required，混用两套提示会让用户看到两种风格的报错。统一走这一处。 */
+  /* 必填清单（第 21 期重定）
+     ★只列「发车当下就一定知道」的字段。到厂湿吨、含水率、扣杂要等过磅和检测报告，
+       发车时根本不知道 —— 把它们设成必填会把「发车先记一笔」这条路直接堵死，
+       与第 8 条「没过磅不知湿吨、没报告不知含水率」矛盾。
+       这两项改由单据生命周期的「过磅 / 出报告」阶段强制补齐（见 lifeMissing）。
+     ★下游服务商与服务费也不再必填 —— 选完纸厂自动带出，不需要用户填。 */
+  var REQ = {
+    mode1: [
+      ['m1ChipMill', '木片厂'], ['m1ChannelType', '通道口径'], ['m1Mill', '纸厂'],
+      ['m1Cat', '品类'], ['m1Plate', '车号'], ['m1Fee', '通道费']
+    ],
+    mode2: [
+      ['m2ChipMill', '木片厂（供货方）'], ['m2Mill', '纸厂'], ['m2Cat', '品类'],
+      ['m2Pw', '采购价'], ['m2Ticket', '采购票种'], ['m2Fr', '运费单价'], ['m2Plate', '车号']
+    ],
+    ship: [
+      ['shMill', '纸厂'], ['shCat', '木片品类'], ['shPlate', '车号']
+    ]
+  };
+  /* 返回缺失项中文名数组；同时把缺的字段标红并写入提示条 */
+  function checkReq(key) {
+    var miss = [];
+    (REQ[key] || []).forEach(function (pair) {
+      var id = pair[0], label = pair[1], e = $(id);
+      if (!e) return;
+      var v = String(e.value == null ? '' : e.value).trim();
+      /* 数字框：0 是有效值（运费可以是 0？—— 不行，用户要求运费单价必填，
+         但 "0" 作为明确录入的值应视为已填，缺的是空白。这里只判空白。 */
+      var lack = (v === '');
+      e.classList.toggle('req-miss', lack);
+      /* 字段容器也标红，让"哪一个框"一眼可见 */
+      var box = e.closest ? e.closest('.field') : null;
+      if (box) box.classList.toggle('req-miss-box', lack);
+      if (lack) miss.push(label);
+    });
+    var tip = $({ mode1: 'm1ReqTip', mode2: 'm2ReqTip', ship: 'shReqTip' }[key]);
+    if (tip) {
+      if (miss.length) {
+        tip.hidden = false;
+        tip.className = 'notice req-tip dang';
+        tip.innerHTML = '<b>还有 ' + miss.length + ' 项没填，填完才能记一笔：</b>'
+          + miss.map(function (x) { return '<span class="req-miss-item">' + esc(x) + '</span>'; }).join('');
+      } else {
+        tip.hidden = true; tip.innerHTML = '';
+      }
+    }
+    return miss;
+  }
+  function clearReq(key) {
+    (REQ[key] || []).forEach(function (pair) {
+      var e = $(pair[0]); if (!e) return;
+      e.classList.remove('req-miss');
+      var box = e.closest ? e.closest('.field') : null;
+      if (box) box.classList.remove('req-miss-box');
+    });
+    var tip = $({ mode1: 'm1ReqTip', mode2: 'm2ReqTip', ship: 'shReqTip' }[key]);
+    if (tip) { tip.hidden = true; tip.innerHTML = ''; }
+  }
+  /* 保存入口统一走这里：缺项就不写库，并把明细写进红字条 */
+  function guardReq(key) {
+    var miss = checkReq(key);
+    if (miss.length) { toast('还有 ' + miss.length + ' 项没填：' + miss.slice(0, 3).join('、') + (miss.length > 3 ? ' 等' : ''), true); return false; }
+    return true;
+  }
+
   /* ---------- 录入：模式一通道 ---------- */
   function saveMode1() {
+    if (!guardReq('mode1')) return;
     try {
       var cm = val('m1ChipMill');
       var chip = store.findArchive('chipMill', function (x) { return x.name === cm; });
+      var SV1 = store.svcByMill(val('m1Mill'));
       var ev = store.addEvent({
         type: 'channel', date: val('m1Date') || today(),
         party: cm, mill: val('m1Mill'), cat: val('m1Cat'), plate: val('m1Plate'),
         wet: num(val('m1Wet')), imp: num(val('m1Imp')), m: num(val('m1M')),
         pd: num(val('m1Pd')), feePerDry: num(val('m1Fee')),
-        channelType: val('m1ChannelType'), inv: val('m1Inv')
+        /* 第 22 期：B 轨（全额票）——木片厂付我服务费，单价手填、票种可选。
+           A 轨不用这两个字段（收益是两张票的价差）。 */
+        svcFromMill: num(val('m1SvcFromMill')), millSvcTicket: val('m1MillSvcTk'),
+        channelType: val('m1ChannelType'), inv: val('m1Inv'),
+        /* 第 20 期：上游服务费（元/干吨）＋服务商＋票种＋服务费票号 */
+        svcProv: SV1.prov, svcFee: SV1.fee, svcTicket: SV1.ticket, svcInv: val('m1SvcInv')
       });
       var r = W.calcChannel(ev, store.settings());
-      toast('已记账：绝干吨 ' + fmt(r.D) + '，通道费 ¥' + fmt(r.fee, 0));
+      toast('已记账：绝干吨 ' + fmt(r.D) + '，通道费 ¥' + fmt(r.fee, 0)
+        + (r.svc.has ? '，扣服务费 ¥' + fmt(r.svc.gross, 0) : ''));
       clearMode1(); refreshAfterTicket();
     } catch (e) { toast(e.message, true); }
   }
-  function clearMode1() { ['m1Wet', 'm1Pd', 'm1Fee', 'm1Inv'].forEach(function (id) { setv(id, ''); }); }
+  function clearMode1() {
+    ['m1Wet', 'm1Pd', 'm1Fee', 'm1Inv', 'm1SvcInv', 'm1SvcFromMill'].forEach(function (id) { setv(id, ''); });
+    clearReq('mode1');
+  }
 
   function previewMode1() {
     var D = W.dryTon(val('m1Wet'), val('m1Imp'), val('m1M'));
-    var fee = D * num(val('m1Fee'));
-    setText('m1Preview', '到厂绝干吨 ' + fmt(D) + ' · 通道费 ¥' + fmt(fee, 0));
+    var isB = String(val('m1ChannelType')).toUpperCase() === 'B';
+    /* A 轨读通道费（价差），B 轨读厂付我服务费 —— 两个字段不能互相顶替 */
+    var rate = isB ? (num(val('m1SvcFromMill')) || num(val('m1Fee'))) : num(val('m1Fee'));
+    var fee = D * rate;
+    setText('m1Preview', '到厂绝干吨 ' + fmt(D) + ' · ' + (isB ? '厂付服务费' : '通道费') + ' ¥' + fmt(fee, 0));
   }
 
   /* ---------- 录入：模式二车板价 ---------- */
   function saveMode2() {
+    if (!guardReq('mode2')) return;
     try {
+      var SV2 = store.svcByMill(val('m2Mill'));
       var ev = store.addEvent({
         type: 'purchase', date: val('m2Date') || today(),
         party: val('m2ChipMill'), mill: val('m2Mill'), cat: val('m2Cat'), plate: val('m2Plate'),
         wet: num(val('m2Wet')), imp: num(val('m2Imp')), m: num(val('m2M')),
+        /* ★车板价双计量：纸厂磅只算预付款；不填则 calcPurchase 回落到木片厂磅 */
+        wetMill: num(val('m2WetMill')),
         pd: num(val('m2Pd')), pw: num(val('m2Pw')), fr: num(val('m2Fr')),
-        ticket: val('m2Ticket'), inv: val('m2Inv')
+        ticket: val('m2Ticket'), inv: val('m2Inv'),
+        svcProv: SV2.prov, svcFee: SV2.fee, svcTicket: SV2.ticket, svcInv: val('m2SvcInv')
       });
       var r = W.calcPurchase(ev, store.settings());
-      toast('已记账：绝干吨 ' + fmt(r.D) + '，税前利润 ¥' + fmt(r.ebt, 0));
+      toast('已记账：绝干吨 ' + fmt(r.D) + '，税前利润 ¥' + fmt(r.ebt, 0)
+        + (r.svc.has ? '（已扣服务费 ¥' + fmt(r.svc.gross, 0) + '）' : ''));
       clearMode2(); refreshAfterTicket();
     } catch (e) { toast(e.message, true); }
   }
-  function clearMode2() { ['m2Wet', 'm2Pw', 'm2Pd', 'm2Fr', 'm2Inv'].forEach(function (id) { setv(id, ''); }); }
+  function clearMode2() {
+    ['m2Wet', 'm2WetMill', 'm2Pw', 'm2Pd', 'm2Fr', 'm2Inv', 'm2SvcInv'].forEach(function (id) { setv(id, ''); });
+    clearReq('mode2');
+  }
 
   /* ---------- 录入：模式三 ---------- */
   function saveLogIn() {
@@ -5322,17 +6540,21 @@ details.card.fold-card{
     } catch (e) { toast(e.message, true); }
   }
   function saveShip() {
+    if (!guardReq('ship')) return;
     try {
+      var SV3 = store.svcByMill(val('shMill'));
       var ev = store.addEvent({
         type: 'ship', date: val('shDate') || today(),
         mill: val('shMill'), cat: val('shCat'), plate: val('shPlate'),
         wet: num(val('shWet')), imp: num(val('shImp')), m: num(val('shM')),
-        pd: num(val('shPd')), fr: num(val('shFr')), inv: val('shInv')
+        pd: num(val('shPd')), fr: num(val('shFr')), inv: val('shInv'),
+        svcProv: SV3.prov, svcFee: SV3.fee, svcTicket: SV3.ticket, svcInv: val('shSvcInv')
       });
       var c = W.calcProc(store.events({ type: 'ship' }).concat(store.events({ type: 'logIn' }), store.events({ type: 'process' })), store.settings());
       var last = c.ships.filter(function (s) { return s.x && s.x.id === ev.id; })[0];
       toast(last && last.wet > 0 ? '发运已记账：结转账面成本 ¥' + fmt(last.carry, 0) : '发运已登记（待库存充足后结转）');
-      ['shWet', 'shPd', 'shInv'].forEach(function (id) { setv(id, ''); });
+      ['shWet', 'shPd', 'shInv', 'shSvcInv'].forEach(function (id) { setv(id, ''); });
+      clearReq('ship');
       refreshAfterTicket();
     } catch (e) { toast(e.message, true); }
   }
@@ -5408,8 +6630,9 @@ details.card.fold-card{
     if (!ev) { toast('事件不存在', true); return; }
     curDocId = evId;
     try {
-      $('docBody').innerHTML = W.docHTML(W.docOf(store, ev));
+      $('docBody').innerHTML = W.docHTML(W.docOf(store, ev)) + lifeHTML(ev);
       bindDocFill($('docBody'));
+      bindLife($('docBody'), ev);
       $('docMask').classList.add('show');
       $('docDrawer').classList.add('show');
       $('docDrawer').setAttribute('aria-hidden', 'false');
@@ -5421,17 +6644,168 @@ details.card.fold-card{
     $('docDrawer').setAttribute('aria-hidden', 'true');
     curDocId = '';
   }
+
+  /* ============================================================
+   * 单据生命周期（第 20 期）
+   * ------------------------------------------------------------
+   * 用户原话定的流程（一字不差照此实现）：
+   *   「只要发车就记一笔 → 过磅后记录湿吨与预付款 → 检测单出来记录真实
+   *     数据和尾款 → 待所有真实数据记录完成和票据收集完整之后整张单据
+   *     封存不可更改 → 集中在单据里做，一单里没完成的项都有明细提示」
+   *
+   * 四个阶段：已发运(shipped) → 已过磅(weighed) → 已出报告(settled) → 已完成(done)
+   * ★封存后整单只读，要改必须先「拆封」——拆封次数记在 sealCount 里留痕。
+   * ★补录白名单在 data.patchEvent 里写死，这里只负责给出输入框，绝不自己判断。
+   * ============================================================ */
+  var LIFE_STEPS = [
+    { key: 'shipped', label: '发车', desc: '只知车牌、厂别、品类' },
+    { key: 'weighed', label: '过磅', desc: '补湿吨 + 预付款' },
+    { key: 'settled', label: '出报告', desc: '补含水率、扣杂、尾款' },
+    { key: 'done', label: '完成', desc: '票齐后可封存' }
+  ];
+  /* 各阶段还缺什么、下一步该补什么。只对木片相关单据生效（费用/收付款没有生命周期） */
+  function lifeStages(ev) {
+    var has = ev.type === 'channel' || ev.type === 'purchase' || ev.type === 'ship';
+    return has;
+  }
+  function lifeMissing(ev) {
+    var out = [], wet = num(ev.wet);
+    if (!wet) out.push('到厂湿吨');
+    if (!num(ev.m)) out.push('含水率');
+    if (!ev.inv) out.push('票号');
+    if (ev.type === 'purchase' && !num(ev.pw)) out.push('采购价');
+    if (!ev.party && !ev.mill) out.push('往来方');
+    return out;
+  }
+  function lifeHTML(ev) {
+    if (!lifeStages(ev)) return '';
+    var st = store.statusOf(ev);
+    var idx = LIFE_STEPS.map(function (s) { return s.key; }).indexOf(st);
+    if (idx < 0) idx = 3;
+    var sealed = !!ev.sealed;
+    var miss = lifeMissing(ev);
+    var done = st === 'done';
+    var canSeal = done && miss.length === 0;
+
+    var html = '<section class="life' + (sealed ? ' life-sealed' : '') + '" data-life="' + esc(ev.id) + '">';
+    html += '<div class="life-h"><b>单据生命周期</b>'
+      + (sealed
+        ? '<span class="life-badge sealed">已封存 ' + esc((ev.sealedAt || '').slice(0, 10)) + '</span>'
+        : '<span class="life-badge">' + esc(LIFE_STEPS[idx].label) + '</span>')
+      + '</div>';
+    /* 阶段进度条 */
+    html += '<div class="life-steps">';
+    LIFE_STEPS.forEach(function (s, i) {
+      html += '<div class="life-step' + (i <= idx ? ' on' : '') + (i === idx ? ' cur' : '') + '">'
+        + '<span class="dot">' + (i + 1) + '</span><span class="lb">' + esc(s.label) + '</span>'
+        + '<span class="ds">' + esc(s.desc) + '</span></div>';
+    });
+    html += '</div>';
+
+    /* 未完成项：红字逐条列出（用户要求「一单里没完成的项都有明细提示」） */
+    if (!sealed) {
+      if (miss.length) {
+        html += '<div class="life-miss"><b>还差 ' + miss.length + ' 项：</b>'
+          + miss.map(function (m) { return '<span class="req-miss-item">' + esc(m) + '</span>'; }).join('')
+          + '</div>';
+      } else {
+        html += '<div class="life-ok">全部数据已齐、票据已收，可以封存这张单据。</div>';
+      }
+    }
+
+    /* 分段补录表单：封存后整块不渲染 */
+    if (!sealed) {
+      if (st === 'shipped') {
+        html += lifeField(ev, 'weighed', [
+          { k: 'wet', label: '到厂湿吨（磅单）', unit: 't', step: '0.001' },
+          { k: 'prepaid', label: '预付款', unit: '元', step: '0.01' }
+        ], '过磅后登记湿吨与预付款');
+      } else if (st === 'weighed') {
+        html += lifeField(ev, 'settled', [
+          { k: 'm', label: '含水率（检测报告）', unit: '%', step: '0.1' },
+          { k: 'imp', label: '扣杂', unit: 't', step: '0.001' },
+          { k: 'final', label: '尾款', unit: '元', step: '0.01' }
+        ], '检测报告出来后登记真实含水率、扣杂与尾款');
+      } else if (st === 'settled') {
+        html += '<div class="life-act"><button class="btn sm primary" data-life-done="' + esc(ev.id) + '">确认真实数据无误，标记完成</button></div>';
+      }
+    }
+
+    /* 封存 / 拆封 */
+    html += '<div class="life-act">';
+    if (sealed) {
+      html += '<button class="btn sm" data-unseal="' + esc(ev.id) + '">拆封修改</button>'
+        + '<span class="kv-note">已拆封 ' + num(ev.sealCount) + ' 次（留痕）</span>';
+    } else {
+      html += '<button class="btn sm primary" data-seal="' + esc(ev.id) + '"'
+        + (canSeal ? '' : ' disabled title="真实数据与票据都齐了才能封存"') + '>封存本单</button>';
+    }
+    html += '</div></section>';
+    return html;
+  }
+  function lifeField(ev, stage, fields, tip) {
+    var h = '<div class="life-form"><div class="kv-note">' + esc(tip) + '</div>';
+    fields.forEach(function (f) {
+      /* ★0 视同"没填"：发车时的湿吨/预付款本来就是 0（过磅后才知道），
+         把 0 直接显示在框里，用户得先删掉才能填，等于白多一步手。 */
+      var v = num(ev[f.k]);
+      h += '<div class="life-f"><label>' + esc(f.label) + ' <span class="unit">' + esc(f.unit) + '</span></label>'
+        + '<input type="number" step="' + f.step + '" data-lifef="' + esc(f.k) + '" value="'
+        + (v ? esc(String(v)) : '') + '" placeholder="0"></div>';
+    });
+    h += '<div class="life-act"><button class="btn sm primary" data-lifestage="' + esc(stage) + '">保存并进入下一阶段</button></div></div>';
+    return h;
+  }
+  function bindLife(box, ev) {
+    var sec = box.querySelector('[data-life]');
+    if (!sec) return;
+    var btn = sec.querySelector('[data-lifestage]');
+    if (btn) btn.onclick = function () {
+      var patch = {};
+      sec.querySelectorAll('[data-lifef]').forEach(function (i) {
+        if (i.value.trim() !== '') patch[i.getAttribute('data-lifef')] = num(i.value);
+      });
+      if (!Object.keys(patch).length) { toast('请先填写要登记的数据', true); return; }
+      try {
+        store.patchEvent(ev.id, patch, { stage: btn.getAttribute('data-lifestage') });
+        store.setStatus(ev.id, btn.getAttribute('data-lifestage'));
+        refreshAfterTicket(); openDoc(ev.id); toast('已登记，进入下一阶段');
+      } catch (e) { toast(e.message, true); }
+    };
+    var dn = sec.querySelector('[data-life-done]');
+    if (dn) dn.onclick = function () {
+      try { store.setStatus(ev.id, 'done'); refreshAfterTicket(); openDoc(ev.id); toast('已标记完成'); }
+      catch (e) { toast(e.message, true); }
+    };
+    var sl = sec.querySelector('[data-seal]');
+    if (sl) sl.onclick = function () {
+      if (!confirm('封存后本单不可修改，确认封存？')) return;
+      try { store.sealEvent(ev.id); refreshAfterTicket(); openDoc(ev.id); toast('已封存'); }
+      catch (e) { toast(e.message, true); }
+    };
+    var us = sec.querySelector('[data-unseal]');
+    if (us) us.onclick = function () {
+      if (!confirm('拆封后本单可再修改，操作会计次留痕。确认拆封？')) return;
+      try { store.unsealEvent(ev.id); refreshAfterTicket(); openDoc(ev.id); toast('已拆封'); }
+      catch (e) { toast(e.message, true); }
+    };
+  }
   /* 单据内的票号回填输入：失焦或回车即登记，登记后重开本单刷新票齐状态 */
   function bindDocFill(box) {
     box.querySelectorAll('[data-fill]').forEach(function (inp) {
       function commit() {
         var parts = inp.getAttribute('data-fill').split('|');
-        var no = inp.value.trim(); if (!no) return;
+        var no = inp.value.trim();
+        /* ★第 20 期：已登记的票号允许改写，也允许清空（清空=退回待收票）。
+           原来这里 `if(!no) return;` 会让"填错了想删掉"完全做不到。 */
         try {
+          var cur = store.events().filter(function (e) { return e.id === parts[0]; })[0];
+          var old = cur ? String(cur[parts[1]] == null ? '' : cur[parts[1]]) : '';
+          if (no === old) return;                       // 没动过就别刷库
           store.fillInvoiceField(parts[0], parts[1], no);
           refreshAfterTicket();
           if (curDocId) openDoc(curDocId);
-          toast('票号已登记');
+          toast(no ? (old ? '票号已修改' : '票号已登记') : '票号已清空，退回待收票');
         } catch (e) { toast(e.message, true); }
       }
       inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); commit(); } };
@@ -5452,7 +6826,13 @@ details.card.fold-card{
         var no = inp ? inp.value.trim() : '';
         if (!no) { toast('请先填写票号', true); return; }
         var parts = key.split('|');
-        try { store.fillInvoiceField(parts[0], parts[1], no); refreshAfterTicket(); toast('票号已登记'); }
+        try {
+          var cur = store.events().filter(function (e) { return e.id === parts[0]; })[0];
+          var old = cur ? String(cur[parts[1]] == null ? '' : cur[parts[1]]) : '';
+          store.fillInvoiceField(parts[0], parts[1], no);
+          refreshAfterTicket();
+          toast(old ? '票号已修改' : '票号已登记');
+        }
         catch (e) { toast(e.message, true); }
       };
     });
@@ -5468,12 +6848,100 @@ details.card.fold-card{
       if (!n) { toast('没有填写任何票号', true); return; }
       refreshAfterTicket(); toast('已登记 ' + n + ' 张票号');
     };
+    /* 已登记票号区（可改）：失焦即保存，清空=退回待收票 */
+    box.querySelectorAll('.pd-done [data-pdfill]').forEach(function (inp) {
+      inp.onchange = function () {
+        var parts = inp.getAttribute('data-pdfill').split('|');
+        var no = inp.value.trim();
+        var cur = store.events().filter(function (e) { return e.id === parts[0]; })[0];
+        var old = cur ? String(cur[parts[1]] == null ? '' : cur[parts[1]]) : '';
+        if (no === old) return;
+        try {
+          store.fillInvoiceField(parts[0], parts[1], no);
+          refreshAfterTicket();
+          toast(no ? '票号已修改' : '票号已清空，退回待收票');
+        } catch (e) { toast(e.message, true); }
+      };
+    });
+  }
+
+  /* ============================================================
+   * 上游服务费月末结算单（第 20 期）
+   * ------------------------------------------------------------
+   * 用户口径：「按车（绝干吨×单价）计价，然后每月月底支付一次」。
+   * 每车计提 → 按月按服务商汇总 → 月底一键登记付款（走 cash 事件，带 cashKind:'svc'）。
+   * ★付款只按「月 + 服务商」净额冲减，不逐车勾稽：服务商结算单原件才是车级凭据，
+   *   软件里逐车挂账会逼用户把一张月度发票拆成几十条，反而更容易错。
+   * ============================================================ */
+  function renderSvcSettle() {
+    var box = $('svcSettleBox'); if (!box) return;
+    var months = [];
+    try { months = W.svcSettle(store.events(), store.settings()) || []; } catch (e) { months = []; }
+    var totalOpen = 0;
+    months.forEach(function (m) { totalOpen += Math.max(0, m.open); });
+    setText('svcSettleBadge', '¥' + fmt(totalOpen, 2) + ' 待付');
+
+    if (!months.length) {
+      box.innerHTML = '<div class="empty">还没有服务费。到「设置 → 下游服务商」给纸厂配好单价，之后每次选纸厂就会自动计提，这里按月汇总。</div>';
+      return;
+    }
+    var html = '<div class="svc-set">';
+    months.forEach(function (m) {
+      var openCls = m.open > 0.005 ? 'pend' : (m.open < -0.005 ? 'pre' : 'ok');
+      html += '<div class="svc-set-m">'
+        + '<div class="svc-set-h"><b>' + esc(m.ym) + '</b>'
+        + '<span class="kv-note">' + m.cars + ' 车　计提 ¥' + fmt(m.gross, 2)
+        + (m.paid > 0 ? '　已付 ¥' + fmt(m.paid, 2) : '') + '</span>'
+        + '<span class="svc-open ' + openCls + '">'
+        + (m.open > 0.005 ? '待付 ¥' + fmt(m.open, 2) : (m.open < -0.005 ? '预付 ¥' + fmt(-m.open, 2) : '已结清'))
+        + '</span></div>';
+      html += '<div class="tbl-wrap"><table class="tbl"><thead><tr>'
+        + '<th>服务商</th><th class="num">车数</th><th class="num">干吨</th>'
+        + '<th class="num">计提</th><th class="num">已付</th><th class="num">待付</th><th></th></tr></thead><tbody>';
+      m.provs.forEach(function (g, gi) {
+        var oc = g.open > 0.005 ? 'doc-pend' : (g.open < -0.005 ? 'muted' : 'doc-ok');
+        html += '<tr><td>' + esc(g.prov) + '</td>'
+          + '<td class="num">' + g.cars + '</td>'
+          + '<td class="num">' + fmt(g.dry, 3) + '</td>'
+          + '<td class="num">' + fmt(g.gross, 2) + '</td>'
+          + '<td class="num">' + fmt(g.paid, 2) + '</td>'
+          + '<td class="num ' + oc + '">' + fmt(g.open, 2) + '</td>'
+          + '<td>' + (g.open > 0.005
+              ? '<button class="btn sm" data-svcpay="' + esc(m.ym) + '|' + esc(g.prov) + '|' + g.open.toFixed(2) + '">结付</button>'
+              : '') + '</td></tr>';
+      });
+      html += '</tbody></table></div></div>';
+    });
+    html += '</div>';
+    box.innerHTML = html;
+
+    box.querySelectorAll('[data-svcpay]').forEach(function (b) {
+      b.onclick = function () {
+        var p = b.getAttribute('data-svcpay').split('|');
+        var ym = p[0], prov = p[1], amt = num(p[2]);
+        var d = today();
+        /* 默认付上月：若汇总月不是本月，付款日取该月最后一天（月底支付）；
+           若就是本月，用今天。日期用户仍可在收付款登记里改。 */
+        if (ym && ym < d.slice(0, 7)) {
+          var y = num(ym.slice(0, 4)), mo = num(ym.slice(5, 7));
+          var last = new Date(y, mo, 0).getDate();
+          d = ym + '-' + (last < 10 ? '0' + last : last);
+        }
+        if (!confirm('登记支付 ' + prov + ' ' + ym + ' 服务费 ¥' + fmt(amt, 2) + '（日期 ' + d + '）？')) return;
+        try {
+          store.addEvent({ type: 'cash', date: d, direction: 'out', amt: amt,
+            party: prov, memo: ym + ' 服务费', cashKind: 'svc' });
+          refreshAfterTicket(); toast('已登记服务费付款 ¥' + fmt(amt, 2));
+        } catch (e) { toast(e.message, true); }
+      };
+    });
   }
 
   /* 票号回填 / 冲正后：流水 + 待收票清单 + 三池 + 财务分析一起刷新，保证各处数字同源 */
   function refreshAfterTicket() {
     renderLedger(); renderPending(); renderProc();
     renderCash(); renderExpense(); renderFin();
+    renderSvcSettle();
   }
 
   /* ---------- 三池盘点 ---------- */
@@ -5557,19 +7025,112 @@ details.card.fold-card{
         refreshFin(); toast('已冲正');
       };
     });
-    /* 往来方候选：从已有档案 + 历史往来方补全，避免手打错名导致核销对不上 */
+    /* 往来方候选（第 20 期按方向分流 / 第 21 期加属性标签）
+       ★用户第 7 条：「选付款就显示我该付的单位」；第 21 期追加：「名称后面要加属性，
+         不然数量多的时候我分不清哪家是原木供应商、哪家是代加工厂、哪家是木片厂」。
+       所以候选是 {name, tags}，渲染时把属性拼进 option 的 label ——
+       value 始终是纯名称，绝不把「（通道）」这种后缀写进事件，否则档案匹配全错。
+
+       属性来源两级：
+         ① 档案类型给基础属性（chipMill→木片厂、supplier→原木供货商…）
+         ② 业务事实给细化属性（channel→木片厂（通道）、purchase→木片厂（采购）…）
+       有细化属性时丢掉同前缀的基础属性，避免显示成「木片厂 · 木片厂（通道）」。 */
     var dl = $('csPartyList');
     if (dl) {
-      var seen = {}, opts = '';
-      ['mill', 'chipMill', 'procMill', 'supplier', 'plate'].forEach(function (t) {
-        (store.archives(t) || []).forEach(function (x) {
-          if (x.name && !seen[x.name]) { seen[x.name] = 1; opts += '<option value="' + esc(x.name) + '"></option>'; }
-        });
+      var inMap = {}, outMap = {};
+      function add(map, name, tag) {
+        var n = String(name || '').trim();
+        if (!n) return;
+        if (!map[n]) map[n] = { name: n, tags: [] };
+        if (tag && map[n].tags.indexOf(tag) < 0) map[n].tags.push(tag);
+      }
+      /* 收：纸厂 */
+      (store.archives('mill') || []).forEach(function (x) { add(inMap, x.name, '纸厂'); });
+      /* 付：档案基础属性 */
+      [['chipMill', '木片厂'], ['procMill', '代加工厂'], ['supplier', '原木供货商'],
+       ['plate', '车主'], ['svcProv', '下游服务商']].forEach(function (p) {
+        (store.archives(p[0]) || []).forEach(function (x) { add(outMap, x.name, p[1]); });
       });
+      /* 历史收付：按实际方向归组，保证老数据里的名字仍在候选里 */
       store.events().forEach(function (e) {
-        if (e.party && !seen[e.party]) { seen[e.party] = 1; opts += '<option value="' + esc(e.party) + '"></option>'; }
+        if (e.type === 'cash' && e.party) add(e.direction === 'in' ? inMap : outMap, e.party, '');
       });
-      dl.innerHTML = opts;
+      /* ★全新用户的兜底：预设只有纸厂，木片厂/供货商/车主/服务商都要自建。
+         一个档案都没建时付款候选是空的 —— 从业务事实里补，不虚构名字。 */
+      store.events().forEach(function (e) {
+        if (e.type === 'cash') return;
+        if (e.type === 'channel') {
+          if (e.party) add(outMap, e.party, '木片厂（通道）');
+          if (e.mill) add(inMap, e.mill, '纸厂');
+        } else if (e.type === 'purchase') {
+          if (e.party) add(outMap, e.party, '木片厂（采购）');
+          if (e.mill) add(inMap, e.mill, '纸厂');
+        } else if (e.type === 'ship') {
+          if (e.party) add(outMap, e.party, '木片厂（发运）');
+          if (e.mill) add(inMap, e.mill, '纸厂');
+        } else {
+          if (e.mill) add(outMap, e.mill, '代加工厂');
+          if (e.party) add(outMap, e.party, '原木供货商');
+        }
+        if (e.svcProv) add(outMap, e.svcProv, '下游服务商');
+        if (e.plate) add(outMap, e.plate, '车主');
+      });
+      /* 细化属性优先：有「xx（yy）」形式就不再显示裸的「xx」 */
+      function refine(map) {
+        Object.keys(map).forEach(function (k) {
+          var t = map[k].tags;
+          if (t.some(function (x) { return /（/.test(x); })) {
+            map[k].tags = t.filter(function (x) { return /（/.test(x); });
+          }
+        });
+      }
+      refine(inMap); refine(outMap);
+      /* 同一名字两边都出现过就两边都留，不做互斥（强行剔除会让人有单位却选不到） */
+      _csPartyIn = mapToList(inMap); _csPartyOut = mapToList(outMap);
+      paintCsParty();
+    }
+  }
+
+  /* 把 name→{tags} 的映射转成稳定顺序的数组（按名称排序，数量多时好找） */
+  function mapToList(map) {
+    return Object.keys(map).sort().map(function (k) { return map[k]; });
+  }
+  /* 属性文案：同前缀的括号标签合并，如「木片厂（通道）」「木片厂（采购）」→「木片厂（通道/采购）」 */
+  function tagText(tags) {
+    var pre = {}, other = [];
+    (tags || []).forEach(function (t) {
+      var m = /^(.+?)（(.+)）$/.exec(String(t));
+      if (m) { if (!pre[m[1]]) pre[m[1]] = []; pre[m[1]].push(m[2]); }
+      else other.push(t);
+    });
+    var parts = other.slice();
+    Object.keys(pre).forEach(function (k) { parts.push(k + '（' + pre[k].join('/') + '）'); });
+    return parts.join(' · ');
+  }
+
+  /* 往来方候选：按当前选中的收付方向渲染，并同步 placeholder 提示该填谁 */
+  var _csPartyIn = [], _csPartyOut = [];
+  function paintCsParty() {
+    var dl = $('csPartyList'), inp = $('csParty');
+    if (!dl || !inp) return;
+    var dir = val('csDir') === 'in' ? 'in' : 'out';
+    var list = dir === 'in' ? _csPartyIn : _csPartyOut;
+    /* 留空才给默认提示；用户已手打的字不覆盖 */
+    var ph = dir === 'in' ? '选纸厂（只收纸厂的钱）' : '选往来方（名称后标着它的身份）';
+    inp.setAttribute('placeholder', ph);
+    /* 第 21 期：option 的 value 只放纯名称，label 放「名称 · 属性」。
+       Chrome/Edge 的下拉列表显示 label、选中后填 value —— 用户看得到身份，
+       存进事件的仍是干净的名称，档案匹配与改名级联都不受影响。 */
+    dl.innerHTML = list.map(function (x) {
+      var tt = tagText(x.tags);
+      return '<option value="' + esc(x.name) + '"'
+        + (tt ? ' label="' + esc(x.name + ' · ' + tt) + '"' : '') + '></option>';
+    }).join('');
+    /* 方向切换后若原填的名字不在新候选里，清掉并提示 —— 否则会带着错误的往来方记账 */
+    var cur = String(inp.value || '').trim();
+    if (cur && !list.some(function (x) { return x.name === cur; })) {
+      inp.value = '';
+      if (dir === 'in') toast('收款方向只记纸厂，已清空往来方', true);
     }
   }
 
@@ -6414,6 +7975,10 @@ details.card.fold-card{
         pdEl.value = p > 0 ? p : '';
       }
       if (pdEl) pdEl.setAttribute('data-pxold', String(store.priceAt(val('cMill'), val('cCat'), null)));
+      /* ★顺序要紧：先灌下拉、再建档案卡。
+         renderArchives() 内部会「先建 DOM，最后才 bindArchiveEvents()」，
+         而纸厂卡里的纸厂删除/新增按钮与下拉都靠那次绑定；
+         反过来写（renderArchives 在前）会让刚建出来的节点漏掉事件绑定。 */
       refreshAllSelects(); renderArchives(); syncCalcPxNote(); renderCalc();
       var n = st.updPx + st.newPx;
       _pxNetMsg = '线上 ' + (st.at || '—') + ' · 本机 ' + (st.at || '—') + '：'
@@ -6688,6 +8253,8 @@ details.card.fold-card{
       channelType: val('cChannelType') || 'A', feePerDry: num(val('cFeePerDry')),
       /* 模式二 */
       pw: num(val('cPw')), ticket: val('cTicket') || '13', fr: num(val('cFr')),
+      /* ★车板价双计量：纸厂磅只用于算预付款，不参与采购/运费/绝干吨 */
+      wetMill: num(val('cWetMill')),
       /* 模式三 */
       logWet: num(val('cLogWet')), plog: num(val('cPlog')), logTicket: val('cLogTicket') || '9',
       frLog: num(val('cFrLog')), rate: num(val('cRate')), fee: num(val('cFee')),
@@ -6703,6 +8270,16 @@ details.card.fold-card{
     ['1', '2', '3'].forEach(function (m) {
       var p = $('calM' + m); if (p) p.hidden = (m !== calcMode);
     });
+    /* ★湿吨这个公共字段在不同模式下含义不同，标签必须跟着改，否则口径自相矛盾：
+       · 车板价（模式二）：它就是**木片厂磅**——定采购款、定运费；纸厂磅另有专框。
+       · 原木加工（模式三）：它是**发运木片湿吨**，由原木 × 出片率派生（只读）。
+       · 厂家直送（模式一）：到厂湿吨，木片厂借我户头送到纸厂的那个数。 */
+    var wlb = $('fWetLb'), wun = $('fWetUnit');
+    if (wlb) wlb.textContent = calcMode === '2' ? '木片厂磅'
+      : (calcMode === '3' ? '发运木片湿吨' : '到厂湿吨');
+    if (wun) wun.textContent = calcMode === '2' ? '湿吨 · 定采购款与运费' : '吨';
+    var wIn = $('cWet');
+    if (wIn) wIn.placeholder = calcMode === '2' ? '木片厂地磅数' : '过磅湿吨';
 
     /* 出片量（模式三）：由「原木 × 出片率」派生，同时回写到「到厂湿吨」并置只读。
        为什么不让两者各自可填：产 60 吨却只发 50 吨时，剩下 10 吨留在存货，
@@ -6959,9 +8536,24 @@ details.card.fold-card{
     });
     var dn = $('cDirectNote');
     if (dn) dn.hidden = !on;
+    /* ★「上游付款占用」这一个框两种含义，不新增字段：
+       直送下我方不垫付上游，真正决定资金效率的是「纸厂预付款到我账后几天转给木片厂」，
+       所以同一个输入框改标「预付款转付木片厂」。不新增字段的理由是排版——
+       周转卡 .fld.c3 恰好 12 个框（3 的倍数），多插一个会变成 13 个，
+       触发末格跨整行规则，与「所有字段框宽度一致」硬约束冲突。 */
+    var lb = $('cUpDaysLb');
+    if (lb) lb.innerHTML = on
+      ? '预付款转付木片厂 <span class="unit">天 · 手填</span>'
+      : '上游付款占用 <span class="unit">天</span>';
+    var ud = $('cUpDays');
+    if (ud) ud.title = on ? '纸厂预付款到我账后，几天转付给木片厂（这几天钱在我账上压着）' : '';
     /* 直送下「实际日发车」从"0=不限"变成"必填"：没有本金约束，不限就没边界了 */
     var rc = $('cRealCapDay');
     if (rc) rc.placeholder = on ? '如 3（直送唯一约束）' : '';
+    var rl = $('cRealCapLb');
+    if (rl) rl.innerHTML = on
+      ? '实际日发车 <span class="unit">车/天 · 必填</span>'
+      : '实际日发车 <span class="unit">车/天 · 0 = 不限</span>';
   }
 
   function renderCalcTurn(r) {
@@ -6969,10 +8561,16 @@ details.card.fold-card{
     var tb = $('cTurnTable'), nt = $('cTurnNote');
     if (!mm) return;
 
+    /* 直送下「上游付款占用」一框两用 → 转付木片厂天数。
+       同一个输入框，直送时读成 payMillDays，普通模式读成 upDays（引擎侧分别消费）。 */
+    var directNow = isDirect();
+    var upVal = num(val('cUpDays'));
     var f = {
       cap: num(val('cCap')) * 10000,          // 万元 → 元
       activeDays: num(val('cActiveDays')),
-      upDays: num(val('cUpDays')), transitDays: num(val('cTransitDays')),
+      upDays: directNow ? 0 : upVal,
+      payMillDays: directNow ? upVal : 0,
+      transitDays: num(val('cTransitDays')),
       preDay: num(val('cPreDay')), labDays: num(val('cLabDays')),
       tailDays: num(val('cTailDays')), collectDays: num(val('cCollectDays')),
       realCapDay: num(val('cRealCapDay')),
@@ -6981,7 +8579,7 @@ details.card.fold-card{
     };
     var reinvest = val('cReinvest') === '1';
     f.reinvest = reinvest;                    /* 传给 fundCalc，复利/单利由引擎统一模拟 */
-    f.direct = isDirect();                    /* 厂家直送：本金不参与，只算日发车 × 净利 */
+    f.direct = directNow;                     /* 厂家直送：本金不参与，但周转照算 */
 
     syncTurnDirect();
     var t;
@@ -7004,12 +8602,17 @@ details.card.fold-card{
     /* 自检条：差额恒等式 差额 = 多发车数 × 每车净利 */
     if (au) {
       if (t.state === 'direct') {
-        /* 直送：没有本金、没有账期，唯一约束就是手填日发车 */
+        /* 直送：本金不构成约束，但账期照算——钱先进我账再转出去，中间有转付占用 */
         au.className = 'notice';
-        au.innerHTML = '✓ <b>厂家直送口径</b>：不占用我方资金，全年发 <b>' + fmt(t.cars, 0) + '</b> 车'
+        au.innerHTML = '✓ <b>厂家直送口径</b>：我方不垫本金，全年发 <b>' + fmt(t.cars, 0) + '</b> 车'
           + '（' + fmt(t.perDay, 0) + ' 车/天 × ' + fmt(t.D, 0) + ' 天），每车通道费净利 '
           + money2(t.net) + '，年利润 <b>' + money2(t.profitYr) + '</b>。'
-          + '　<b>这里的钱不进我方账户</b>，所以没有周转天数、没有单利复利。';
+          + '　一轮 <b>' + fmt(t.T, 1) + ' 天</b>（预付款到账 ' + fmt(t.t1, 1) + ' 天），年周转 '
+          + fmt(t.turnsYr, 2) + ' 轮。'
+          + (t.payGap > 0
+            ? '　纸厂钱到我账后压 <b>' + fmt(t.payGap, 1) + '</b> 天才转付木片厂，这段是「转付占用」——'
+              + '钱不是我的，但占位是真的。'
+            : '');
       } else if (t.state !== 'ok') {
         au.className = 'notice warn';
         au.innerHTML = t.state === 'noMoney'
@@ -7034,15 +8637,20 @@ details.card.fold-card{
     }
 
     if (t.state === 'direct') {
-      /* 直送：只留"跟车走"的四个数。收益率/峰值占用/一轮利润全部无意义
-         （分母是 0、占用恒 0、没有"一轮"这个概念），摆出来只会让人以为算错了。 */
+      /* 直送：本金不是约束，所以「投入资金/年化收益率(按本金)」都不摆。
+         但周转是有意义的——每车占用多少、一轮几天、年周转几轮、转付压几天，
+         这四个数才说明「过路生意」的钱效率。收益率改用「每车净利 ÷ 单车占用」。 */
       mm.innerHTML = ''
         + metric('年发车', fmt(t.cars, 0) + ' 车', fmt(t.perDay, 0) + ' 车/天 × ' + fmt(t.D, 0) + ' 天')
-        + metric('每车净利', money2(t.net), '通道费扣除税费后的净额')
+        + metric('每车净利', money2(t.net), '通道收益扣除税费后的净额')
         + metric('年利润', money2(t.profitYr), '年发车 × 每车净利')
         + metric('月均利润', money2(t.profitMonth), '年利润 ÷ 12')
-        + metric('投入资金', '无需投入', '直送不占用我方资金')
-        + metric('资金占用', '0', '钱不进我方账户');
+        + metric('一轮天数', fmt(t.T, 1) + ' 天', '车发出 → 收齐尾款')
+        + metric('年周转', fmt(t.turnsYr, 2) + ' 轮', '有效运营天数 ÷ 一轮天数')
+        + metric('每车占用', money2(t.C), '我方不垫本金，但一车过账金额')
+        + metric('每车占用收益率', pct1(t.perCarRate * 100), '每车净利 ÷ 每车占用')
+        + metric('转付占用', fmt(t.payGap, 1) + ' 天', '预付款到我账 → 转付木片厂')
+        + metric('垫付本金', '无需垫付', '车辆款由纸厂先付');
     } else {
       mm.innerHTML = ''
         + metric('年发车', fmt(t.cars, 0) + ' 车', '整车口径，不发半车')
@@ -7053,11 +8661,14 @@ details.card.fold-card{
         + metric('峰值占用', money2(t.peak), '一轮内自有资金最高占用');
     }
 
-    /* 月表：自然月切分。直送下没有「在途/可用」（钱不进我方账户），只留发车与利润。 */
+    /* 月表：自然月切分。直送也出完整月表，但**不出「期末可用」**——
+       直送的钱只是过路，收多少转多少，账上余额稳态回 0，摆一列恒 0 会让人以为算错了。
+       真正有意义的是「转付在途」：钱已进我账、还没转给木片厂的那几天的车数×款额。 */
     if (tb && sim && sim.rows && sim.rows.length) {
       var directT = t.state === 'direct';
       var h = '<thead><tr><th data-l="期间">期间</th><th data-l="本期发车" class="num">本期发车</th>'
-        + (directT ? '' : '<th data-l="期末在途" class="num">期末在途</th>')
+        + '<th data-l="' + (directT ? '转付在途' : '期末在途') + '" class="num">'
+        + (directT ? '转付在途' : '期末在途') + '</th>'
         + '<th data-l="本期利润" class="num">本期利润</th>'
         + (directT ? '' : '<th data-l="期末可用" class="num">期末可用</th>')
         + '<th data-l="累计利润" class="num">累计利润</th></tr></thead><tbody>';
@@ -7071,7 +8682,7 @@ details.card.fold-card{
         var per = num(row.cumProfit) - prevCum;
         h += '<tr><td data-l="期间">' + esc(label) + '</td>'
           + '<td class="num" data-l="本期发车">' + fmt(row.cars, 0) + '</td>'
-          + (directT ? '' : '<td class="num" data-l="期末在途">' + money2(num(row.lock)) + '</td>')
+          + '<td class="num" data-l="' + (directT ? '转付在途' : '期末在途') + '">' + money2(num(row.lock)) + '</td>'
           + '<td class="num" data-l="本期利润">' + money2(per) + '</td>'
           + (directT ? '' : '<td class="num" data-l="期末可用">' + money2(num(row.cashAvail)) + '</td>')
           + '<td class="num" data-l="累计利润">' + money2(num(row.cumProfit)) + '</td></tr>';
@@ -7079,7 +8690,8 @@ details.card.fold-card{
       });
       h += '<tr class="tot"><td data-l="期间">合计</td>'
         + '<td class="num" data-l="本期发车">' + fmt(sim.cars, 0) + '</td>'
-        + (directT ? '' : '<td class="num" data-l="期末在途">' + money2(sim.peak) + '<small> 峰值</small></td>')
+        + '<td class="num" data-l="' + (directT ? '转付在途' : '期末在途') + '">' + money2(sim.peak)
+        + '<small> 峰值</small></td>'
         + '<td class="num" data-l="本期利润">' + money2(sim.profit) + '</td>'
         + (directT ? '' : '<td class="num" data-l="期末可用">' + money2(sim.cash) + '</td>')
         + '<td class="num" data-l="累计利润">' + money2(sim.profit) + '</td></tr>';
@@ -7090,11 +8702,17 @@ details.card.fold-card{
 
     if (nt) {
       if (t.state === 'direct') {
-        nt.innerHTML = '口径：<b>厂家直送</b>——木片厂借我方户头报价、货直送纸厂，钱由纸厂付、我方转付，'
-          + '<b>我方不垫资</b>。全年发车 = <code>实际日发车 × 有效运营天数</code> = '
+        nt.innerHTML = '口径：<b>厂家直送</b>——木片厂借我方户头报价、货直送纸厂，'
+          + '纸厂把预付款和尾款付到我账上，<b>我再转付木片厂</b>。'
+          + '　<b>我方不垫本金</b>，所以「投入资金」不参与计算；但<b>周转照算</b>：'
+          + '钱先进我账、再转出去，中间那段我账上确实压着这笔钱。'
+          + '全年发车 = <code>实际日发车 × 有效运营天数</code> = '
           + fmt(t.perDay, 0) + ' × ' + fmt(t.D, 0) + ' = ' + fmt(t.cars, 0) + ' 车；'
-          + '年利润 = 年发车 × 每车通道费净利 = ' + fmt(t.cars, 0) + ' × ' + money2(t.net) + '。'
-          + '　直送没有资金占用，所以没有周转天数、单利复利、收益率与峰值占用。';
+          + '年利润 = 年发车 × 每车通道收益净利 = ' + fmt(t.cars, 0) + ' × ' + money2(t.net) + '。'
+          + '　一轮 <code>T = 在途 ' + fmt(t.dTr, 1) + ' + 化验 ' + fmt(t.dLab, 1) + ' + 付尾款 '
+          + fmt(t.dTail, 1) + ' + 回款 ' + fmt(t.dCo, 1) + ' = ' + fmt(t.T, 1) + ' 天</code>，'
+          + '其中预付款到账 <code>t1 = ' + fmt(t.t1, 1) + ' 天</code>。'
+          + (t.payGap > 0 ? '　转付占用 <b>' + fmt(t.payGap, 1) + '</b> 天（手填）。' : '');
       } else {
         nt.innerHTML = '口径：<b>逐日整车现金模拟</b>——手上有多少整车钱就发几整车，'
           + '预付款 <code>磅单湿吨 × ' + fmt(num(val('cPreMoist')), 0) + '% × 当日厂价 × ' + fmt(num(val('cPrePct')), 0) + '%</code>，'
@@ -7276,7 +8894,7 @@ details.card.fold-card{
     });
     $('calcClear').onclick = function () {
       ['cWet', 'cImp', 'cPd', 'cFeePerDry', 'cPw', 'cFr', 'cLogWet', 'cPlog', 'cFrLog',
-       'cFee', 'cFr3', 'cCap'].forEach(function (id) { setv(id, id === 'cImp' || id === 'cFr' || id === 'cFrLog' || id === 'cFee' || id === 'cFr3' ? '0' : ''); });
+       'cFee', 'cFr3', 'cCap', 'cWetMill'].forEach(function (id) { setv(id, id === 'cImp' || id === 'cFr' || id === 'cFrLog' || id === 'cFee' || id === 'cFr3' ? '0' : ''); });
       setv('cM', '12'); setv('cRate', '60'); renderCalc(); toast('沙盒已清空（不影响业务账）');
     };
     // 单据抽屉关闭
@@ -7298,12 +8916,31 @@ details.card.fold-card{
       };
     });
     $('m1Save').onclick = saveMode1; $('m2Save').onclick = saveMode2;
-    ['m1Wet', 'm1Imp', 'm1M', 'm1Fee'].forEach(function (id) { $(id).addEventListener('input', previewMode1); });
+    ['m1Wet', 'm1Imp', 'm1M', 'm1Fee', 'm1SvcFromMill'].forEach(function (id) { $(id).addEventListener('input', previewMode1); });
+    /* 第 22 期：A 轨用「通道费」，B 轨用「厂付我服务费」。
+       切口径时把另一个置灰并清空，避免两个单价同时有值、算出来双份收益。 */
+    $('m1ChannelType').onchange = function () {
+      var isB = String(val('m1ChannelType')).toUpperCase() === 'B';
+      ['m1Fee', 'm1SvcFromMill', 'm1MillSvcTk'].forEach(function (id) {
+        var e = $(id); if (e) e.disabled = isB ? (id === 'm1Fee') : (id !== 'm1Fee');
+      });
+      if (isB) setv('m1Fee', ''); else { setv('m1SvcFromMill', ''); }
+      previewMode1();
+    };
     // 纸厂变化 → 联动品类下拉（自动选首个有价品类）+ 带出该厂当前挂牌价
-    $('m1Mill').onchange = function () { autoPickCat('m1Mill', 'm1Cat', 'm1Pd'); };
+    $('m1Mill').onchange = function () { autoPickCat('m1Mill', 'm1Cat', 'm1Pd'); autoSvcFee('m1Mill', 'm1SvcView', 'm1SvcNote'); };
     $('m1Cat').onchange = function () { setv('m1Pd', ''); autoPrice('m1Mill', 'm1Cat', 'm1Pd'); };
-    $('m2Mill').onchange = function () { autoPickCat('m2Mill', 'm2Cat', 'm2Pd'); };
+    $('m2Mill').onchange = function () { autoPickCat('m2Mill', 'm2Cat', 'm2Pd'); autoSvcFee('m2Mill', 'm2SvcView', 'm2SvcNote'); };
     $('m2Cat').onchange = function () { setv('m2Pd', ''); autoPrice('m2Mill', 'm2Cat', 'm2Pd'); };
+    /* 第 21 期：服务商与服务费不再手选/手填，选纸厂即带出（三种模式同一口径） */
+    /* 必填提示随输入实时消项：填好一项就少一条红字，不用等点保存 */
+    Object.keys(REQ).forEach(function (k) {
+      REQ[k].forEach(function (pair) {
+        var e = $(pair[0]); if (!e) return;
+        e.addEventListener('input', function () { if (!$(pair[0]).classList.contains('req-miss')) return; checkReq(k); });
+        e.addEventListener('change', function () { checkReq(k); });
+      });
+    });
 
     // 原木加工页签
     $('procTabs').querySelectorAll('button').forEach(function (b) {
@@ -7320,7 +8957,7 @@ details.card.fold-card{
     $('prMill').onchange = function () {
       fillSel('prCat', catsOf(val('prMill')), '请选择'); syncProcMill();
     };
-    $('shMill').onchange = function () { autoPickCat('shMill', 'shCat', 'shPd'); };
+    $('shMill').onchange = function () { autoPickCat('shMill', 'shCat', 'shPd'); autoSvcFee('shMill', 'shSvcView', 'shSvcNote'); };
     $('shCat').onchange = function () { setv('shPd', ''); autoPrice('shMill', 'shCat', 'shPd'); };
 
     // 设置
@@ -7345,9 +8982,14 @@ details.card.fold-card{
     };
     $('ledgerRefresh').onclick = function () { refreshAfterTicket(); toast('已刷新'); };
     $('pendingRefresh').onclick = function () { renderPending(); toast('待收票清单已刷新'); };
+    var svcR = $('svcSettleRefresh');
+    if (svcR) svcR.onclick = function () { renderSvcSettle(); toast('服务费结算单已刷新'); };
 
     // 第 4 期：收付款 / 期间费用 / 财务分析
     $('csSave').onclick = saveCash;
+    /* 第 20 期：收付方向一变，往来方候选立刻跟着换（只显示该付/该收的那几家） */
+    var csDirSel = $('csDir');
+    if (csDirSel) csDirSel.onchange = function () { paintCsParty(); };
     $('exSave').onclick = saveExpense;
     $('finRefresh').onclick = function () { refreshAfterTicket(); toast('财务分析已刷新'); };
     $('finTabs').querySelectorAll('button').forEach(function (b) {
@@ -7403,7 +9045,8 @@ details.card.fold-card{
     calcLast: function () { return calcLast; },
     getReportTab: function () { return rptTab; }, setReportTab: function (t) { rptTab = t; },
     refreshFin: refreshFin,
-    openDoc: openDoc, closeDoc: closeDoc, refreshAfterTicket: refreshAfterTicket
+    openDoc: openDoc, closeDoc: closeDoc, refreshAfterTicket: refreshAfterTicket,
+    renderSvcSettle: renderSvcSettle
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
